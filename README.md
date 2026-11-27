@@ -11,6 +11,20 @@
 
 ---
 
+## 在线玩（手机点下面这个链接就行）
+
+### 👉 **<https://liangyanzhang603-pixel.github.io/elementary-math-games/>**
+
+- **在线玩**：不用下载、不用注册，手机点开就能玩（需要联网）
+- **完全离线**：把整个仓库下载到本地，双击 `index.html` 即可，断网也能玩
+- **进度**只存在你自己的设备上，不上传任何数据
+
+<img src="docs/img/hub-390.png" width="240" alt="入口页"> <img src="docs/img/a1-390.png" width="240" alt="小数点借还"> <img src="docs/img/a3-390.png" width="240" alt="移项过桥">
+
+> 入口页 / 小数点借还 / 移项过桥（手机 390px 宽的真实截图，平板布局见 `docs/img/hub-768.png`）
+
+---
+
 ## 零、从哪个文件开始
 
 **双击 `index.html`** —— 统一入口（Hub）：

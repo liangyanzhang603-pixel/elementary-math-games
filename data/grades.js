@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.3.1',
+  appVersion: 'v0.3.2',
   defaultGrade: 5,
   grades: [
     {

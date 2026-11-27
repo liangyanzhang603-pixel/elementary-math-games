@@ -9,11 +9,12 @@
 
 | 项 | 内容 |
 | --- | --- |
-| **版本** | **v0.3.1** |
+| **版本** | **v0.3.2** |
 | 更新时间 | 2026-11-27 |
 | 项目名 | **小学数学游戏**（repo：`elementary-math-games`）—— 入口页 `index.html` 自由切换一~六年级 |
 | 一句话状态 | 结构升级完成：统一入口 + 年级切换；五年级已交付 A1 / A3 + 综合练习，其余 12 个待建 |
-| 仓库状态 | **可公开发布**：无本机路径、无内部措辞、中文文件名已英文化、MIT + CC BY-NC-SA 双许可 |
+| 线上地址 | **<https://liangyanzhang603-pixel.github.io/elementary-math-games/>**（GitHub Pages，HTTP 200） |
+| 仓库状态 | 已开源发布：public、main 分支、MIT + CC BY-NC-SA 双许可、Issues 模板就位 |
 | 下一个目标 | **A2 小数除法 · 除号搬家**（剧本已定，等确认后进入设计与开发） |
 
 ## 二、版本号规则
@@ -63,6 +64,16 @@
 ---
 
 ## 五、变更日志（倒序，最新的在最上面）
+
+### v0.3.2 · 2026-11-27 · 上线（GitHub Pages）
+
+- **节点类型**：PATCH（发布）
+- **线上地址**：<https://liangyanzhang603-pixel.github.io/elementary-math-games/> —— 无头浏览器实测 HTTP 200
+- **README**：顶部加「在线玩」入口 + 3 张真机截图（`docs/img/`：hub-390 / a1-390 / a3-390 / hub-768）
+- **LICENSE**：去掉中文附注 → 纯 MIT（GitHub 侧栏可正确显示 MIT license）；中文说明并入 `LICENSE-CONTENT`
+- **线上验收（14/14）**：Hub 渲染、6 个年级 tab、五年级 15 张卡、进度 0/14、页脚版本、无横向滚动、
+  从 Hub 点进 A1、A1 数据自检、A1 第 1 关渲染、返回链接可见、**线上读取 levels/A1.json 成功（非兜底）**、0 JS 异常、0 资源加载失败
+- **同步**：`docs/06-requirements.md §11`、本文件
 
 ### v0.3.1 · 2026-11-27 · 开源前清扫（PATCH，不改玩法）
 
