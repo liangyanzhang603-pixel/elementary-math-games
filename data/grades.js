@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.3.2',
+  appVersion: 'v0.4.0',
   defaultGrade: 5,
   grades: [
     {
@@ -39,7 +39,7 @@ window.GRADES = {
     },
     {
       id: 5, name: '五年级', short: '五', status: 'active',
-      note: '现在就可以玩：小数乘法、简易方程已上线，小数除法剧本已定。',
+      note: '现在可以玩：小数点借还、除号搬家、移项过桥（3 个游戏 + 综合练习）。',
       terms: [
         {
           term: '上', name: '五年级上册',
@@ -47,8 +47,7 @@ window.GRADES = {
             { code: 'A1', name: '小数点借还', topic: '小数乘法', star: '★★☆', icon: '🔟',
               status: 'ready', play: 'prototypes/A1/index.html', progress: 'a1.done', levels: 6 },
             { code: 'A2', name: '除号搬家', topic: '小数除法', star: '★★☆', icon: '🏪',
-              status: 'designed', story: 'docs/games/A2-storyboard.md',
-              pitch: '拖一根双头搬家杠，被除数和除数一起搬家，商不变。' },
+              status: 'ready', play: 'prototypes/A2/index.html', progress: 'a2.done', levels: 5 },
             { code: 'A3', name: '移项过桥', topic: '简易方程', star: '★★☆', icon: '🌉',
               status: 'ready', play: 'prototypes/A3/index.html', progress: 'a3.done', levels: 6 },
             { code: 'A8', name: '生活翻译配对', topic: '用字母表示数', star: '★★☆', icon: '🔤',

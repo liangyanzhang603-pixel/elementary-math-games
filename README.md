@@ -35,7 +35,7 @@ hub.css / hub.js 入口页的样式与逻辑
 data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这里）
 ```
 
-> 也可以直接打开某个游戏：`prototypes/A1/index.html`、`prototypes/A3/index.html`、
+> 也可以直接打开某个游戏：`prototypes/A1/index.html`、`prototypes/A2/index.html`、`prototypes/A3/index.html`、
 > `suite/space-thinking.html`（五年级综合练习，8 合 1）。
 
 ---
@@ -47,7 +47,7 @@ data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这
 | **统一入口页（Hub）**：一~六年级切换、游戏卡、进度、继续上次 | `index.html` + `hub.css` + `hub.js` + `data/grades.js` | ✅ v0.3.0 |
 | 项目文档（简介 / 路线图 / 模板 / 知识点地图 / 游戏总览 / 多年级架构） | `docs/`（`00`~`05` 六份） | ✅ |
 | **A1 小数乘法：小数点借还** | `docs/games/A1-decimal-multiply.md` + `levels/A1.json` + `prototypes/A1/` | ✅ 可玩 |
-| **A2 小数除法：除号搬家** | `docs/games/A2-storyboard.md`（剧本与页面架构） | 📝 剧本已定，等确认后开发 |
+| **A2 小数除法：除号搬家** | `docs/games/A2-decimal-divide.md` + `levels/A2.json` + `prototypes/A2/` | ✅ 可玩（5 关） |
 | **A3 简易方程：移项过桥** | `docs/games/A3-equation-bridge.md` + `levels/A3.json` + `prototypes/A3/` | ✅ 可玩 |
 | 其余 12 个知识点（A4~A8、B1~B3、C1/C2、D1/D2） | `docs/04-game-index.md` | 已归纳成游戏形式，逐个开工 |
 | 孩子日常练习用的**整合版**（单文件 8 个游戏） | `suite/space-thinking.html` | ✅ 已有（Hub 里的「综合练习」卡） |
@@ -103,6 +103,19 @@ python -m http.server 8000
 
 **A1 错误路径**：拖借条到已经是整数的因数（提示"已经是整数了"，不扣星）；整数积选错；最终选错三种（没还完 `100` / 还少了 `1` / 还多了 `0.01`）。
 
+**A2 正确路径（答案依次 4.2 / 5 / 24 / 0.6 / 30）**
+每关四步：**① 看要搬几位 → ② 拖把手一起搬 → ③ 选商 → ④ 验商比被除数大/小**。
+
+| 关 | 算式 | 搬几位 | 变成 | 答案 |
+| --- | --- | --- | --- | --- |
+| 1 | `12.6 ÷ 3` | 0（除数是整数） | `12.6 ÷ 3` | **4.2** |
+| 2 | `2.5 ÷ 0.5` | 1 | `25 ÷ 5` | **5** |
+| 3 | `6 ÷ 0.25` | 2（补 0） | `600 ÷ 25` | **24** |
+| 4 | `1.8 ÷ 3` | 0 | `1.8 ÷ 3` | **0.6** |
+| 5 | `1.5 ÷ 0.05` | 2（补 0） | `150 ÷ 5` | **30** |
+
+**A2 错误路径**：① 位数数错；② 拖不够（"还差 n 位"）/拖多（"搬多了"）；③ 选"只搬除数"的值；④ 大小选反。
+
 **A3 正确路径（答案依次 5 / 11 / 4 / 10 / 4 / 18）**
 
 | 关 | 操作 | 期望 |
@@ -133,6 +146,8 @@ python -m http.server 8000
 
 开发时用**无头 Edge + CDP** 驱动真实 Pointer 事件跑完了上面全部用例，结论：
 
+- **A2 功能用例 50/50 通过**，在 **390 / 375 / 360 / 320** 四种宽度下均 0 失败、0 运行时异常；
+  （覆盖 5 关四步全流程、补 0、位数数错、拖不够/拖多、只搬除数、大小反了、撤销/提示/清除进度）
 - **A1 功能用例 73/73 通过**，在 **390 / 375 / 360 / 320** 四种宽度下均 0 失败、0 运行时异常；
   （覆盖 6 关四步流程、拖到整数因数的提示、整数积答错、三种最终答错、撤销/重来/提示/关卡点/清除进度、轻点借条也能借）
 - **A3 功能用例 85/85 通过**，同样四种宽度均 0 失败；
@@ -181,13 +196,16 @@ elementary-math-games/
 │  ├─ 06-requirements.md           需求原文（§0~§10）+ §11 执行记录（版本/进度/节点）
 │  └─ games/
 │     ├─ A1-decimal-multiply.md    A1 设计文档（小数点借还）
-│     ├─ A2-storyboard.md          A2 剧本与场景 + 页面架构（待确认）
+│     ├─ A2-storyboard.md          A2 剧本与场景 + 页面架构
+│     ├─ A2-decimal-divide.md      A2 设计文档（除号搬家，11 章）
 │     └─ A3-equation-bridge.md     A3 设计文档（移项过桥）
 ├─ levels/
 │  ├─ A1.json                      A1 的 6 关数据
+│  ├─ A2.json                      A2 的 5 关数据
 │  └─ A3.json                      A3 的 6 关数据
 ├─ prototypes/
 │  ├─ A1/                          index.html + styles.css + game.js
+│  ├─ A2/                          三屏原型（开始页 / 四步主屏 / 结算）
 │  └─ A3/                          index.html + styles.css + game.js
 ├─ suite/
 │  └─ space-thinking.html          五年级综合练习（8 个游戏合集，Hub 里的「综合练习」卡）
