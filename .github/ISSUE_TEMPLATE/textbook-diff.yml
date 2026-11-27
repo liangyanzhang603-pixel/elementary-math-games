@@ -1,0 +1,38 @@
+name: 📚 教材差异
+description: 你孩子的教材顺序 / 讲法与这里的关卡不一致
+title: "[教材差异] "
+labels: ["textbook"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这个项目按**人教版**标注年级与学期（例如简易方程 = 五年级上册、分数 = 五年级下册）。
+        其他版本（北师大 / 苏教 / 沪教 / 青岛版等）**知识点相同、顺序不同**，一般仍然适用。
+        如果某一关的讲法与你们课本不一样，请告诉我，我会补一条说明或改掉。
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 教材版本
+      options:
+        - 人教版
+        - 北师大版
+        - 苏教版
+        - 沪教版
+        - 青岛版
+        - 其他 / 不确定
+    validations:
+      required: true
+  - type: dropdown
+    id: grade
+    attributes:
+      label: 年级
+      options: ["一", "二", "三", "四", "五", "六"]
+    validations:
+      required: true
+  - type: textarea
+    id: diff
+    attributes:
+      label: 哪里不一样
+      placeholder: 例如：我们五年级上还没学方程，六年级上才学；或者 0.25×0.4 老师要求先估算再算。
+    validations:
+      required: true

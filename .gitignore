@@ -1,0 +1,11 @@
+# 本地临时测试 / 构建目录（不入库）
+_*/
+node_modules/
+
+# 系统与编辑器杂项
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak

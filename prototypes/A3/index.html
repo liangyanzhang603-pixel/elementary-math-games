@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#eef3ff" />
+<title>A3 移项过桥 · 五年级简易方程</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <a class="hubback" id="hubback" href="../../index.html" hidden>← 游戏列表</a>
+
+  <header class="top">
+    <h1>🌉 A3 移项过桥</h1>
+    <div class="sp"></div>
+    <div class="stars" id="stars" aria-label="星级">⭐⭐⭐</div>
+  </header>
+
+  <main class="board">
+    <div class="hud">
+      <span class="pill" id="levelPill">第 1 / 6 关</span>
+      <span class="pill quiet" id="trainPill">加变减</span>
+      <span class="pill quiet" id="stepPill">第 1 / 1 步</span>
+      <div class="sp"></div>
+      <button class="btn ghost" id="undoBtn" type="button">↶ 撤销</button>
+      <button class="btn ghost" id="resetBtn" type="button">↺ 重来</button>
+      <button class="btn ghost" id="hintBtn" type="button">💡 提示</button>
+    </div>
+
+    <div class="lvs">
+      <span class="lvsTitle">关卡</span>
+      <div class="lvchips" id="lvchips"></div>
+      <button class="btn ghost small" id="clearBtn" type="button">清除进度</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="side left" id="leftSide"></div>
+      <div class="bridge" id="bridge">
+        <span class="eq">=</span>
+        <span class="bname">等号桥</span>
+      </div>
+      <div class="side right" id="rightSide"></div>
+    </div>
+
+    <div class="eqline" id="eqline">x + 3 = 8</div>
+    <div class="principle" id="principle"></div>
+
+    <div class="panel chooser" id="chooser" hidden>
+      <div class="pq" id="cq"></div>
+      <div class="pbtns" id="cbtns"></div>
+    </div>
+
+    <div class="panel calc" id="calcBox" hidden>
+      <div class="pq" id="calcQ"></div>
+      <div class="pbtns" id="calcBtns"></div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="calcBtn" type="button" disabled>🧮 计算</button>
+      <button class="btn primary" id="nextBtn" type="button" hidden>下一关 →</button>
+    </div>
+  </main>
+
+  <p class="foot">拖左边的项过「等号桥」→ 自己判断它变成什么符号 → 点「🧮 计算」求出 x</p>
+</div>
+<script src="game.js"></script>
+<script>
+/* 从入口页（index.html）点进来时，显示「← 游戏列表」 */
+(function () {
+  if (location.search.indexOf('from=hub') < 0) return;
+  var a = document.getElementById('hubback');
+  a.hidden = false;
+  a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;min-height:38px;' +
+    'padding:0 14px;border-radius:12px;background:#f2f5fd;color:#41527d;font:800 13px/1 system-ui;' +
+    'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
+})();
+</script>
+</body>
+</html>

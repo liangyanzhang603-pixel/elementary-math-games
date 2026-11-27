@@ -1,0 +1,136 @@
+/* =========================================================
+   小学数学游戏 · 入口页（Hub）样式
+   与各游戏原型同一套视觉语言：圆角卡片、蓝主色、柔光背景
+   ========================================================= */
+:root{
+  --ink:#1e2433; --ink2:#5c657a; --line:#e3e9f7; --card:#fff;
+  --pri:#4f6ef7; --pri-d:#3a55d9; --ok:#16a34a; --okbg:#e8f8ee;
+  --warn:#ea8a2c; --warnbg:#fff6e8; --plan:#8b97b6; --planbg:#f5f7fc;
+  --gold:#f5a524;
+  --r:20px; --sh:0 10px 26px rgba(40,60,120,.10), 0 2px 6px rgba(40,60,120,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink); min-height:100vh; min-height:100dvh;
+  background:
+    radial-gradient(900px 500px at 10% -10%, #dfe9ff 0%, rgba(223,233,255,0) 62%),
+    radial-gradient(700px 500px at 100% 0%, #ffe9f2 0%, rgba(255,233,242,0) 58%),
+    linear-gradient(165deg,#eef3ff,#f8f5fb 55%,#f2f7ff);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:820px;margin:0 auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+
+/* 顶栏 */
+.hdr{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+.hdr h1{font-size:21px;margin:0;font-weight:900;letter-spacing:.5px}
+.sp{flex:1}
+.iconbtn{
+  width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;
+  font-size:16px;cursor:pointer;color:#475a94;font-family:inherit;
+}
+.iconbtn:active{transform:scale(.96)}
+
+/* 年级条 */
+.gradebar{
+  display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.gradebar::-webkit-scrollbar{display:none}
+.gtab{
+  flex:0 0 auto;min-width:56px;min-height:52px;padding:6px 12px;border-radius:14px;
+  border:1.5px solid #dfe6f7;background:#fff;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:15px;font-weight:900;color:#5c6b96;transition:transform .1s ease,background .16s,border-color .16s;
+}
+.gtab:active{transform:scale(.97)}
+.gtab .gsub{font-size:10px;font-weight:700;color:#9aa5bd}
+.gtab.on{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 8px 18px rgba(79,110,247,.28)}
+.gtab.on .gsub{color:#dbe4ff}
+.gtab.soon{background:#f7f9ff;border-style:dashed;color:#8b97b6}
+.gtab.soon .gsub{color:#b3bccd}
+
+.gradenote{margin:0 2px 12px;font-size:12.5px;font-weight:700;color:#6b7aa1;line-height:1.7;min-height:18px}
+
+/* 学期分组 */
+.term{margin-bottom:16px}
+.termhd{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
+.termhd h2{font-size:15px;margin:0;font-weight:900;color:#2c3a6b}
+.termhd .cnt{font-size:11.5px;font-weight:700;color:#9aa5bd}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:700px){ .grid{grid-template-columns:1fr 1fr 1fr} }
+
+/* 游戏卡 */
+.gcard{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);
+  padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;
+  font-family:inherit;text-align:left;cursor:pointer;color:inherit;width:100%;
+  transition:transform .12s ease,box-shadow .12s ease,border-color .16s;
+}
+.gcard:active{transform:scale(.985)}
+.gcard:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(40,60,120,.14)}
+.gcard .top{display:flex;align-items:center;gap:8px;width:100%}
+.gcard .ico{font-size:22px;line-height:1}
+.gcard .name{font-size:15px;font-weight:900;color:#22306b;line-height:1.25}
+.gcard .topic{font-size:11.5px;font-weight:700;color:#8b97b6}
+.gcard .star{font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:.5px;margin-left:auto;white-space:nowrap}
+.gcard .badge{
+  font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;
+}
+.badge.ready{background:var(--okbg);color:#0f7a45;border:1px solid #bfe9cf}
+.badge.designed{background:#eef3ff;color:#3a55d9;border:1px solid #cddcff}
+.badge.wip{background:var(--warnbg);color:#a86a12;border:1px solid #ffe0a8}
+.badge.planned{background:var(--planbg);color:#7b87a3;border:1px dashed #dfe4f0}
+.gcard[data-status="planned"],.gcard[data-status="wip"]{border-style:dashed;box-shadow:none;background:#fbfcff}
+
+/* 规划中面板 */
+.planbox{
+  background:#fff;border:1px dashed #c9d5f2;border-radius:18px;padding:16px;box-shadow:none;
+}
+.planbox h3{margin:0 0 6px;font-size:15px;color:#2c3a6b}
+.planbox p{margin:0 0 10px;font-size:13px;color:var(--ink2);line-height:1.7}
+.planbox ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.9}
+
+/* 进度条 */
+.progressbar{
+  display:flex;align-items:center;gap:10px;margin-top:6px;padding:12px 14px;
+  background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);
+}
+.ptext{font-size:13px;font-weight:800;color:#475a94}
+.ptext b{color:var(--pri-d);font-size:15px}
+.progressbar .btn{margin-left:auto}
+.btn{
+  border:none;border-radius:14px;min-height:44px;padding:0 16px;font-size:14px;font-weight:800;
+  font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .1s ease;
+}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,#5a78f8,#4f6ef7);color:#fff;box-shadow:0 8px 18px rgba(79,110,247,.3)}
+.btn.ghost{background:#f2f5fd;color:#41527d;box-shadow:inset 0 0 0 1px #dde5f8}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+.ftr{margin:14px 4px 0;text-align:center;font-size:11.5px;color:#9aa5bd;line-height:1.8}
+
+/* 浮层 */
+.overlay{position:fixed;inset:0;background:rgba(26,34,64,.38);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.overlay[hidden]{display:none}
+.sheet{
+  width:100%;max-width:720px;background:#fff;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  max-height:82vh;overflow:auto;box-shadow:0 -10px 30px rgba(20,30,60,.2);
+  animation:sheetup .22s ease;
+}
+@keyframes sheetup{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 8px;font-size:17px;color:#22306b}
+.sheet .sub{font-size:12px;font-weight:800;color:#8b97b6;margin-bottom:10px}
+.sheet p{margin:0 0 10px;font-size:14px;line-height:1.8;color:#33406b}
+.sheet .row{display:flex;gap:10px;margin-top:6px}
+.sheet .row .btn{flex:1}
+
+@media (max-width:380px){
+  .grid{grid-template-columns:1fr 1fr;gap:8px}
+  .gcard{padding:10px 10px 8px;border-radius:14px}
+  .gcard .name{font-size:14px}
+  .gtab{min-width:50px;min-height:48px;font-size:14px}
+}

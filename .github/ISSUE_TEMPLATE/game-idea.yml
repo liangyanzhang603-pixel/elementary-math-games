@@ -1,0 +1,42 @@
+name: 💡 游戏建议 / 想要哪个知识点
+description: 提一个新游戏的点子，或说你家孩子卡在哪个知识点
+title: "[建议] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        最有用的一条信息其实是：**孩子具体卡在哪一步**（例如"知道 0.25 要借两位，但不知道要还回去"）。
+        有了这句话，我就能把游戏设计到那个点上。
+  - type: dropdown
+    id: want
+    attributes:
+      label: 想要什么
+      options:
+        - 新增一个知识点（游戏）
+        - 改进现有游戏的玩法 / 文案
+        - 想要更多关卡
+        - 想要别的年级的内容
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: 知识点或关卡
+      placeholder: 例如：五年级下 · 分数的意义 / 或者 A1 第 6 关
+    validations:
+      required: true
+  - type: textarea
+    id: stuck
+    attributes:
+      label: 孩子卡在哪一步（越具体越好）
+      placeholder: 例如：算 0.12×0.25 时，他知道要借 4 个 10，但忘了要 ÷10000，直接写 300。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你的点子（可选）
+      placeholder: 例如：能不能让他把借条一张张"还"回去，看得见数字变小？
+    validations:
+      required: false

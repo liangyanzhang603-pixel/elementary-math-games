@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "game": "A3",
+  "title": "移项过桥",
+  "display": { "op": { "add": "+", "sub": "−", "mul": "×", "div": "÷" } },
+  "levels": [
+    {
+      "id": "A3-1",
+      "title": "x + 3 = 8",
+      "answer": 5,
+      "training": "加变减",
+      "hint": "左边的 ＋3 挡着 x。要让 ＋3 消失，两边同时减 3。",
+      "principle": "两边同时减 3",
+      "left": [
+        { "id": "x", "t": "var", "coef": 1 },
+        { "id": "c", "t": "add", "n": 3 }
+      ],
+      "right": [
+        { "id": "r", "t": "const", "n": 8 }
+      ],
+      "steps": [
+        { "id": "c", "flip": "sub", "n": 3, "why": "两边同时减 3" }
+      ]
+    },
+    {
+      "id": "A3-2",
+      "title": "x − 4 = 7",
+      "answer": 11,
+      "training": "减变加",
+      "hint": "左边是「减 4」。要把它消掉，两边同时加 4。",
+      "principle": "两边同时加 4",
+      "left": [
+        { "id": "x", "t": "var", "coef": 1 },
+        { "id": "c", "t": "sub", "n": 4 }
+      ],
+      "right": [
+        { "id": "r", "t": "const", "n": 7 }
+      ],
+      "steps": [
+        { "id": "c", "flip": "add", "n": 4, "why": "两边同时加 4" }
+      ]
+    },
+    {
+      "id": "A3-3",
+      "title": "3x = 12",
+      "answer": 4,
+      "training": "乘变除",
+      "hint": "3x 表示 x 乘了 3。要把 3 去掉，两边同时除以 3。",
+      "principle": "两边同时除以 3",
+      "left": [
+        { "id": "x", "t": "var", "coef": 3 }
+      ],
+      "right": [
+        { "id": "r", "t": "const", "n": 12 }
+      ],
+      "steps": [
+        { "id": "x", "flip": "div", "n": 3, "why": "两边同时除以 3" }
+      ]
+    },
+    {
+      "id": "A3-4",
+      "title": "x ÷ 5 = 2",
+      "answer": 10,
+      "training": "除变乘",
+      "hint": "左边是「除以 5」。要把它消掉，两边同时乘 5。",
+      "principle": "两边同时乘 5",
+      "left": [
+        { "id": "x", "t": "var", "coef": 1 },
+        { "id": "d", "t": "div", "n": 5 }
+      ],
+      "right": [
+        { "id": "r", "t": "const", "n": 2 }
+      ],
+      "steps": [
+        { "id": "d", "flip": "mul", "n": 5, "why": "两边同时乘 5" }
+      ]
+    },
+    {
+      "id": "A3-5",
+      "title": "2x + 3 = 11",
+      "answer": 4,
+      "training": "两步：先加减后乘除，且右边先合并",
+      "hint": "分两步：先把 ＋3 移过去，再把 2x 里的 ×2 移过去。",
+      "principle": "先两边同时减 3，再两边同时除以 2",
+      "left": [
+        { "id": "x", "t": "var", "coef": 2 },
+        { "id": "c", "t": "add", "n": 3 }
+      ],
+      "right": [
+        { "id": "r", "t": "const", "n": 11 }
+      ],
+      "steps": [
+        { "id": "c", "flip": "sub", "n": 3, "why": "两边同时减 3" },
+        { "id": "x", "flip": "div", "n": 2, "why": "两边同时除以 2" }
+      ]
+    },
+    {
+      "id": "A3-6",
+      "title": "x ÷ 3 − 2 = 4",
+      "answer": 18,
+      "training": "两步：先移最右边的项，再处理乘除",
+      "hint": "分两步：先把 −2 移过去（变 +2），再把 ÷3 移过去（变 ×3）。",
+      "principle": "先两边同时加 2，再两边同时乘 3",
+      "left": [
+        { "id": "x", "t": "var", "coef": 1 },
+        { "id": "d", "t": "div", "n": 3 },
+        { "id": "c", "t": "sub", "n": 2 }
+      ],
+      "right": [
+        { "id": "r", "t": "const", "n": 4 }
+      ],
+      "steps": [
+        { "id": "c", "flip": "add", "n": 2, "why": "两边同时加 2" },
+        { "id": "d", "flip": "mul", "n": 3, "why": "两边同时乘 3" }
+      ]
+    }
+  ]
+}

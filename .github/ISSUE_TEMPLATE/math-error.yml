@@ -1,0 +1,45 @@
+name: 🐞 数学错误
+description: 某道题的答案或讲解不对（最重要的一类反馈，数学严谨是这个项目的生命线）
+title: "[数学错误] "
+labels: ["math-error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢！数学严谨是这个小项目的生命线，我会尽快核对并修正。
+        如果方便，请把题目**照抄**下来，并说明你依据的教材做法。
+  - type: input
+    id: where
+    attributes:
+      label: 哪个游戏 / 哪一关
+      placeholder: 例如：A1 小数点借还 · 第 5 关
+    validations:
+      required: true
+  - type: input
+    id: question
+    attributes:
+      label: 题目（照抄算式）
+      placeholder: 例如：0.25 × 0.4 = ?
+    validations:
+      required: true
+  - type: input
+    id: expect
+    attributes:
+      label: 你认为正确的答案
+      placeholder: 例如：0.1
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: 为什么（可选）
+      placeholder: 教材依据、你的算法或截图说明
+    validations:
+      required: false
+  - type: input
+    id: env
+    attributes:
+      label: 设备与浏览器（可选）
+      placeholder: 例如：iPhone 13 / Safari；Win11 / Edge 130
+    validations:
+      required: false
