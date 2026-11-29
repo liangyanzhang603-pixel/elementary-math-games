@@ -321,14 +321,18 @@ function firstUnfinishedCard() {
     p0: $('p0'), p1: $('p1'), p2: $('p2'), pTrain: $('pTrain'),
     btnTrain: $('btnTrain'), trainBack: $('trainBack'), trainPill: $('trainPill'), trainStagePill: $('trainStagePill'),
     trainSteps: $('trainSteps'), tTitle: $('tTitle'),
-    tExprOrig: $('tExprOrig'), tExprArrows: $('tExprArrows'), tExprCur: $('tExprCur'),
+    tGrid: $('tGrid'), tOrigLabel: $('tOrigLabel'),
+    tOrigA: $('tOrigA'), tOrigB: $('tOrigB'), tArrA: $('tArrA'), tArrB: $('tArrB'), tArrBadge: $('tArrBadge'),
+    tNowA: $('tNowA'), tNowB: $('tNowB'), tNowQ: $('tNowQ'),
     tExprBox: $('tExprBox'), tTraces: $('tTraces'), tBody: $('tBody'),
     tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
     npcLine: $('npcLine'), btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
     btnBack: $('btnBack'), lvPill: $('lvPill'), trPill: $('trPill'), stars: $('stars'),
     receipt: $('receipt'), stepbar: $('stepbar'),
-    exprBlock: $('exprBlock'), exprOrig: $('exprOrig'), exprArrows: $('exprArrows'),
-    expr: $('exprNow'), exprNow: $('exprNow'), exprTraces: $('exprTraces'),
+    exprBlock: $('exprBlock'), exprGrid: $('exprGrid'), exprOrigLabel: $('exprOrigLabel'),
+    origA: $('origA'), origB: $('origB'), arrA: $('arrA'), arrB: $('arrB'), arrBadge: $('arrBadge'),
+    nowA: $('nowA'), nowB: $('nowB'), nowQ: $('nowQ'),
+    expr: $('nowA'), exprTraces: $('exprTraces'),
     pCheck: $('pCheck'), bTxt: $('bTxt'), checkOpts: $('checkOpts'),
     pMove: $('pMove'), track: $('track'), knob: $('knob'), moveStatus: $('moveStatus'),
     pCalc: $('pCalc'), calcQ: $('calcQ'), calcOpts: $('calcOpts'),
@@ -512,10 +516,12 @@ function firstUnfinishedCard() {
     var concept = c.kind === 'concept';
     var doneCard = !!(S.train.cardDone || S.train.stageDone);
     if (concept) {
-      el.tExprOrig.innerHTML = '比一比';
-      el.tExprArrows.hidden = true;
-      el.tExprArrows.innerHTML = '';
-      el.tExprCur.innerHTML = '商比它大还是小？';
+      el.tOrigLabel.hidden = true;
+      fillRow('tOrig', '—', '', '');
+      el.tNowA.textContent = '比一比';
+      el.tNowB.textContent = '';
+      el.tNowQ.textContent = '';
+      fillArrows('tArr', false, '', '', false);
       el.tTraces.hidden = true;
       el.tTraces.textContent = '';
       return;
@@ -523,19 +529,17 @@ function firstUnfinishedCard() {
     var lv = st === 'see' ? 0 : (doneCard ? 2 : (S.train.step >= 1 ? 1 : 0));
     var moved = lv >= 1;
     /* 原题行（①看 时不显示，下面大字就是原题） */
-    el.tExprOrig.hidden = (lv === 0);
-    el.tExprOrig.innerHTML = '<span class="origlabel">原题</span>' + exprRow(d.a, d.b, '?');
+    el.tOrigLabel.hidden = (lv === 0);
+    fillRow('tOrig', d.a, d.b, '?');
     /* 现在行 */
-    el.tExprCur.innerHTML = moved
-      ? exprRow(d.movedA, d.movedB, (lv === 2 && !concept) ? d.q : '?')
-      : exprRow(d.a, d.b, '?');
-    /* 箭头行：搬完才出现（跟正式关一样长出） */
+    if (moved) fillRow('tNow', d.movedA, d.movedB, (lv === 2) ? d.q : '?');
+    else fillRow('tNow', d.a, d.b, '?');
+    /* 箭头行：搬完才出现 */
     if (moved && Number(d.k) > 0) {
-      el.tExprArrows.hidden = false;
-      el.tExprArrows.innerHTML = arrowRow(d, true, '搬 ' + d.k + ' 位');
+      var z0t = extraZeros(d.a, d.k);
+      fillArrows('tArr', true, z0t > 0 ? ('补 ' + z0t + ' 个 0') : '', '搬 ' + d.k + ' 位', doneCard);
     } else {
-      el.tExprArrows.hidden = true;
-      el.tExprArrows.innerHTML = '';
+      fillArrows('tArr', false, '', '', false);
     }
     /* 痕迹：整卡完成时缩成一行 */
     if (doneCard && Number(d.k) > 0) {
@@ -673,10 +677,19 @@ function firstUnfinishedCard() {
   function pushHist() { S.hist.push(snapshot()); if (S.hist.length > 30) S.hist.shift(); }
 
   /* 算式块（v0.9.4）：原题 → 箭头（搬完长出）→ 现在 → ③④ 缩成一行痕迹 */
-  function exprRow(a, b, tail) {
-    return '<span class="num a">' + a + '</span><span class="op">÷</span>' +
-      '<span class="num b">' + b + '</span><span class="eq">=</span>' +
-      '<span class="qm">' + tail + '</span>';
+  /* 把一行数字写进固定的 5 个格子（保证和箭头列对齐） */
+  function fillRow(k, a, b, tail) {
+    var A = el[k + 'A'], B = el[k + 'B'], Q = el[k + 'Q'];
+    if (A) A.textContent = a;
+    if (B) B.textContent = b;
+    if (Q) Q.textContent = tail;
+  }
+  /* 箭头格子：on=true 长出实线箭头；offset 时给被除数加「补 N 个 0」小标签 */
+  function fillArrows(k, on, pad, badge, done) {
+    var A = el[k + 'A'], B = el[k + 'B'], BD = el[k + 'Badge'];
+    if (A) A.innerHTML = on ? ('<i class="arrline"></i>' + (pad ? '<b class="padchip">' + pad + '</b>' : '')) : '<i class="arrline ghost"></i>';
+    if (B) B.innerHTML = on ? '<i class="arrline"></i>' : '<i class="arrline ghost"></i>';
+    if (BD) BD.innerHTML = badge ? ('<span class="exprbadge' + (done ? ' done' : '') + '">' + badge + '</span>') : '';
   }
   function arrowRow(L, on, badgeTxt) {
     var z = extraZeros(L.a, L.k);
@@ -694,21 +707,22 @@ function firstUnfinishedCard() {
     var ph = S.phase;
     var moved = (ph === 'calc' || ph === 'verify' || ph === 'done');
     var landing = (ph === 'move' && S.steps >= L.k && L.k > 0);
-    /* 原题行：①看 时不显示（下面的大字就是原题） */
-    el.exprOrig.hidden = (ph === 'check');
-    el.exprOrig.innerHTML = '<span class="origlabel">原题</span>' + exprRow(L.a, L.b, '?');
+    var showOrig = (ph !== 'check');
+    /* 原题行（①看 时不显示，下面大字就是原题） */
+    el.exprOrigLabel.hidden = !showOrig;
+    fillRow('orig', L.a, L.b, '?');
     /* 现在行 */
-    el.exprNow.innerHTML = moved || landing
-      ? exprRow(L.movedA, L.movedB, ph === 'done' ? L.q : '?')
-      : exprRow(L.a, L.b, ph === 'done' ? L.q : '?');
-    /* 箭头行：只有 ②搬 且搬到位那一刻显示（长出动画） */
-    if (ph === 'move' && L.k > 0) {
-      el.exprArrows.hidden = false;
-      el.exprArrows.innerHTML = arrowRow(L, landing, landing ? ('搬 ' + L.k + ' 位') : ('拖 ' + L.k + ' 格'));
+    if (moved || landing) fillRow('now', L.movedA, L.movedB, ph === 'done' ? L.q : '?');
+    else fillRow('now', L.a, L.b, ph === 'done' ? L.q : '?');
+    /* 箭头行：②搬 时显示；搬到位才变实线 */
+    var showArrow = (ph === 'move' && L.k > 0);
+    if (showArrow) {
+      var z0 = extraZeros(L.a, L.k);
+      fillArrows('arr', landing, landing && z0 > 0 ? ('补 ' + z0 + ' 个 0') : '', landing ? ('搬 ' + L.k + ' 位') : ('拖 ' + L.k + ' 格'), false);
     } else {
-      el.exprArrows.hidden = true;
-      el.exprArrows.innerHTML = '';
+      fillArrows('arr', false, '', '', false);
     }
+    el.arrA.parentNode.style.display = '';   /* 占位不变 */
     /* ③④ 的痕迹：缩成一行灰字 */
     if (moved && L.k > 0) {
       el.exprTraces.hidden = false;
@@ -848,9 +862,8 @@ function firstUnfinishedCard() {
     var g = trackGeom();
     el.knob.style.left = (g.left + g.step * steps) + 'px';
     if (live) {
-      var nA = el.exprNow.querySelector('.num.a'), nB = el.exprNow.querySelector('.num.b');
-      if (nA) nA.textContent = movedText(S.L.a, steps);
-      if (nB) nB.textContent = movedText(S.L.b, steps);
+      el.nowA.textContent = movedText(S.L.a, steps);
+      el.nowB.textContent = movedText(S.L.b, steps);
       var z = extraZeros(S.L.a, steps);
       el.moveStatus.textContent = '已搬 ' + steps + ' 位' + (z > 0 ? '（被除数补了 ' + z + ' 个 0）' : '');
     }
@@ -888,8 +901,7 @@ function firstUnfinishedCard() {
     if (st === S.L.k) {
       pushHist();
       render();                    /* 搬到位：现在行换数、箭头长出 */
-      var nA2 = el.exprNow.querySelector('.num.a'), nB2 = el.exprNow.querySelector('.num.b');
-      pulse(nA2, 'bump'); pulse(nB2, 'bump');
+      pulse(el.nowA, 'bump'); pulse(el.nowB, 'bump');
       say('ok', '啪！两个数一起搬 ' + S.L.k + ' 位',
         S.L.a + ' → ' + S.L.movedA + '，' + S.L.b + ' → ' + S.L.movedB);
       setTimeout(function () { S.phase = 'calc'; render(); }, 800);

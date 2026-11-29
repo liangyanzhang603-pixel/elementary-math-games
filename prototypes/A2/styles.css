@@ -275,3 +275,40 @@ body{
 .tExprBox .arrline{height:18px}
 .tExprBox .exprorig .origlabel{font-size:10px}
 .tExprBox .exprtrace{font-size:10.5px}
+
+/* ================= A2 算式块（v0.9.7）：一个 grid，列宽按内容，缝隙小 ================= */
+.exprblock{position:relative;margin:2px 0 12px;padding:12px 10px 10px;border-radius:16px;
+  background:linear-gradient(180deg,#f7f9ff,#fdfdff);border:1px solid #e8eefb}
+.exprblock .origlabel{display:block;font-size:10px;font-weight:900;color:#c3cde3;letter-spacing:1.5px;
+  margin:0 0 2px 2px}
+.exprblock .origlabel[hidden]{display:none!important}
+.exprgrid{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;align-items:center;
+  column-gap:clamp(10px,4vw,20px);row-gap:1px;font-variant-numeric:tabular-nums}
+.exprgrid .num,.exprgrid .op,.exprgrid .eq,.exprgrid .qm{text-align:center;line-height:1.15}
+/* 原题行：小、灰 */
+.exprgrid .orig{font-size:clamp(12px,3.6vw,14px);font-weight:800;color:#b3bdd4}
+/* 箭头行 */
+.exprgrid .acell{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  height:34px;padding-top:2px}
+.exprgrid .arrline{display:block;width:2px;height:20px;border-radius:2px;background:#93a9e6;
+  position:relative;transform-origin:top center;animation:arrgrow .32s ease-out both}
+.exprgrid .arrline::after{content:'';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+  border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #93a9e6}
+.exprgrid .arrline.ghost{background:#e6ecf9;animation:none}
+.exprgrid .arrline.ghost::after{border-top-color:#e6ecf9}
+@keyframes arrgrow{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+.exprgrid .padchip{font-size:9px;font-weight:900;color:#a2540a;background:#fff3e0;
+  border:1px solid #ffe1a8;border-radius:6px;padding:0 4px;margin-top:1px;white-space:nowrap}
+.exprgrid .exprbadge{margin:0;font-size:10px;padding:1px 5px;align-self:center}
+/* 现在行：大字 */
+.exprgrid .num{font-size:clamp(24px,6.8vw,30px);font-weight:900;color:#22306b}
+.exprgrid .op,.exprgrid .eq{font-size:clamp(17px,4.6vw,20px);font-weight:900;color:#8b97b6}
+.exprgrid .qm{font-size:clamp(20px,5.6vw,26px);font-weight:900;color:#8b97b6}
+.exprblock .exprtrace{margin-top:6px;text-align:center;font-size:11px;font-weight:800;color:#9aa5bd}
+.exprblock .exprtrace[hidden]{display:none!important}
+
+/* 训练卡里同一套，字号略小 */
+.tExprBox .exprgrid .num{font-size:clamp(22px,6.2vw,27px)}
+.tExprBox .exprgrid .acell{height:32px}
+.tExprBox .exprgrid .arrline{height:18px}
+.tExprBox{margin-bottom:10px}

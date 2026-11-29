@@ -40,7 +40,7 @@
     </details>
 
     <footer class="foot">
-      <span id="ver">v0.9.6</span> · 离线可玩 · 不收集任何数据
+      <span id="ver">v0.9.7</span> · 离线可玩 · 不收集任何数据
       <button class="link" id="btnClear" type="button">清除进度</button>
     </footer>
   </section>
@@ -65,9 +65,24 @@
     <div class="tcard">
       <h2 id="tTitle">除数是整数</h2>
       <div class="exprblock tExprBox" id="tExprBox">
-        <div class="exprorig" id="tExprOrig">原题：12.6 ÷ 3 = ?</div>
-        <div class="exparrow" id="tExprArrows" hidden></div>
-        <div class="exprnow" id="tExprCur"></div>
+        <div class="exprgrid" id="tGrid">
+          <span class="origlabel" id="tOrigLabel" hidden>原题</span>
+          <span class="num a orig" id="tOrigA">12.6</span>
+          <span class="op orig">÷</span>
+          <span class="num b orig" id="tOrigB">3</span>
+          <span class="eq orig">=</span>
+          <span class="qm orig">?</span>
+          <span class="acell" id="tArrA"></span>
+          <span class="acell"></span>
+          <span class="acell" id="tArrB"></span>
+          <span class="acell"></span>
+          <span class="acell" id="tArrBadge"></span>
+          <span class="num a" id="tNowA">12.6</span>
+          <span class="op">÷</span>
+          <span class="num b" id="tNowB">3</span>
+          <span class="eq">=</span>
+          <span class="qm" id="tNowQ">?</span>
+        </div>
         <div class="exprtrace" id="tTraces" hidden></div>
       </div>
       <div id="tBody"></div>
@@ -101,9 +116,24 @@
     </div>
 
     <div class="exprblock" id="exprBlock">
-      <div class="exprorig" id="exprOrig" hidden>原题：2.5 ÷ 0.5 = ?</div>
-      <div class="exparrow" id="exprArrows" hidden></div>
-      <div class="exprnow" id="exprNow">12.6 ÷ 3 = ?</div>
+      <div class="exprgrid" id="exprGrid">
+        <span class="origlabel" id="exprOrigLabel" hidden>原题</span>
+        <span class="num a orig" id="origA">2.5</span>
+        <span class="op orig">÷</span>
+        <span class="num b orig" id="origB">0.5</span>
+        <span class="eq orig">=</span>
+        <span class="qm orig">?</span>
+        <span class="acell" id="arrA"></span>
+        <span class="acell"></span>
+        <span class="acell" id="arrB"></span>
+        <span class="acell"></span>
+        <span class="acell" id="arrBadge"></span>
+        <span class="num a" id="nowA">2.5</span>
+        <span class="op">÷</span>
+        <span class="num b" id="nowB">0.5</span>
+        <span class="eq">=</span>
+        <span class="qm" id="nowQ">?</span>
+      </div>
       <div class="exprtrace" id="exprTraces" hidden></div>
     </div>
 
