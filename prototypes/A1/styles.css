@@ -173,3 +173,157 @@ body{
   .deck{gap:6px}
   .chip{min-width:46px;padding:0 9px;font-size:13px}
 }
+
+/* =========================================================
+   v0.6.0 新增：屏幕切换 / P0 开始页 / 训练阶段 / 心算模式
+   ========================================================= */
+/* 屏幕切换 */
+.screen{display:none}
+.screen.on{display:block;animation:in .22s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- P0 ---------- */
+#p0 .hero{margin:8px 4px 12px;text-align:center}
+.badge{display:inline-block;background:#eef2ff;color:#3a55d9;border:1px solid #cddcff;border-radius:999px;
+  padding:4px 10px;font-size:11.5px;font-weight:800}
+#p0 .hero h1{font-size:26px;margin:8px 0 4px;font-weight:900}
+#p0 .hero .sub{margin:0;font-size:13px;color:#6b7aa1;font-weight:700}
+.npc{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}
+.npc .face{font-size:28px;line-height:1}
+.npc .bubble{margin:0;font-size:13.5px;line-height:1.75;color:#33406b}
+.npc .bubble b{color:var(--pri-d)}
+.btn.big{width:100%;margin:12px 0 0;min-height:52px;font-size:16.5px;border-radius:16px}
+
+#p0 .lvs{display:block;margin-top:16px}
+.lvshead{display:flex;align-items:baseline;gap:8px;margin:0 4px 8px}
+.lvshead h2{font-size:15px;margin:0;font-weight:900;color:#2c3a6b}
+.lvshead .meta{font-size:11.5px;color:#9aa5bd;font-weight:700}
+.lvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lvcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;
+  box-shadow:0 3px 0 #eef2fb;transition:transform .1s ease,border-color .16s}
+.lvcard:active{transform:scale(.97)}
+.lvcard .no{font-size:11px;font-weight:900;color:#8b97b6}
+.lvcard .ico{font-size:16px}
+.lvcard .nm{font-size:10.5px;font-weight:800;color:#5c6b96;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:100%}
+.lvcard.done{background:#eafaf1;border-color:#bfe9cf}
+.lvcard.lock{opacity:.55;border-style:dashed;background:#f7f9ff;cursor:not-allowed}
+
+.rules{margin-top:14px;background:#fff;border:1px dashed #c9d5f2;border-radius:14px;padding:10px 14px;
+  font-size:12.5px;color:#5c6b96}
+.rules summary{cursor:pointer;font-weight:800;color:#475a94}
+.rules p{margin:8px 0 0;line-height:1.85}
+.link{border:none;background:none;color:#8b97b6;font-family:inherit;font-size:11.5px;
+  text-decoration:underline;cursor:pointer;padding:2px 4px}
+.back{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;
+  cursor:pointer;color:#475a94;font-family:inherit;flex:0 0 auto}
+
+/* ---------- 训练阶段 ---------- */
+.tcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh)}
+.tcard h2{font-size:15px;margin:0 0 8px;color:#2c3a6b}
+.texpr{text-align:center;font-size:clamp(24px,7vw,32px);font-weight:900;color:#22306b;
+  background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;padding:12px;margin-bottom:10px;
+  font-variant-numeric:tabular-nums}
+.tq{font-size:14.5px;font-weight:800;color:#33406b;margin:12px 0 8px;text-align:center;line-height:1.6}
+.twhy{margin:0;padding-left:22px;font-size:13px;line-height:1.95;color:#41527d}
+.twhy li{margin-bottom:2px}
+.twhy b{color:var(--pri-d)}
+.center{text-align:center}
+.tstage{font-size:12px;font-weight:800;color:#8b97b6;text-align:center;margin:2px 0 8px}
+
+/* 熟练 / 心算：收起自动引导 */
+body.fast .mini,body.fast .deckTitle{display:none}
+body.fast .sdot.on{box-shadow:none}
+
+/* ---------- 玩感：动效 ---------- */
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.pop{animation:pop .42s ease}
+@keyframes gotit{0%{transform:translateY(0)}35%{transform:translateY(-5px) scale(1.04)}100%{transform:translateY(0)}}
+.fcard.got{animation:gotit .42s ease;border-color:var(--borrow);background:#f2f6ff}
+.tagchip{animation:pop .3s ease}
+.stars.pop{display:inline-block;animation:pop .5s ease}
+
+@media (prefers-reduced-motion:reduce){
+  .pop,.fcard.got,.tagchip{animation:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .screen.on{animation:none}
+  .opt.wrong{animation:none}
+}
+
+
+/* ---------- 借位卡 / 归还卡：两行（主文案 + 备注） ---------- */
+.chip{
+  flex-direction:column;gap:0;height:46px;min-width:58px;padding:4px 10px;line-height:1.15;
+}
+.chip b{font-size:13.5px;font-weight:900;letter-spacing:.5px}
+.chip i{font-style:normal;font-size:9.5px;font-weight:800;color:#7790c9;margin-top:1px}
+.chip.ghost{flex-direction:column}
+
+/* ---------- 算式区：原题（灰）+ 借后式（黑）+ 借位条（还了划斜线） ---------- */
+.exprbox{position:relative;background:#f7f9ff;border:1px solid #e8eefb;border-radius:16px;padding:10px 8px 8px;margin-bottom:12px}
+.exprline{text-align:center;font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:.5px}
+.exprline.orig{font-size:clamp(15px,4.2vw,17px);color:#b3bdd4;margin-bottom:2px}
+.exprline.cur{font-size:0;color:#22306b}
+.exprlog{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px;min-height:0}
+.logchip{position:relative;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;
+  background:#eef3ff;border:1px solid #cddcff;color:#3a55d9;white-space:nowrap}
+.logchip.done{color:#c0c8da;background:#f4f6fb;border-color:#e6ebf7}
+.logchip.done::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;border-top:2px solid #e5484d;
+  transform:rotate(-9deg);transform-origin:center}
+
+/* ---------- 算式：数字上方贴「借1位 ×10」标签，还了划斜线 ---------- */
+.currow{display:inline-flex;align-items:flex-end;justify-content:center;gap:8px}
+.numwrap{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+.tagrow{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:15px}
+.tagpill{position:relative;font-size:9px;font-weight:800;color:#3a55d9;background:#eef3ff;
+  border:1px solid #cddcff;border-radius:999px;padding:1px 5px;white-space:nowrap;line-height:1.25}
+.tagpill i{font-style:normal;opacity:.7;margin-left:2px}
+.tagpill.done{color:#c2cadb;background:#f4f6fb;border-color:#e6ebf7}
+.tagpill.done::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;
+  border-top:2px solid #e5484d;transform:rotate(-9deg);transform-origin:center}
+.curnum{font-size:clamp(24px,7vw,32px);font-weight:900;color:#22306b;font-variant-numeric:tabular-nums;line-height:1.1}
+.opnum{font-size:clamp(18px,5vw,22px);font-weight:900;color:#8b97b6;line-height:1.3}
+
+/* 训练卡算式（与实战同一套：原题灰 + 当前式黑 + 数字上贴标签） */
+.tExprBox{position:relative;background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;padding:10px 8px 6px;margin-bottom:10px}
+.tcard .exprline.orig{font-size:clamp(14px,4vw,16px);margin:0 0 2px}
+.tcard .exprline.cur{font-size:0;margin-bottom:6px}
+.tcard .tagrow{min-height:14px}
+
+/* 算式右上角「借 N 位」徽章 */
+.exprbadge{position:relative;display:inline-block;margin-left:10px;align-self:center;
+  font-size:11px;font-weight:900;color:#3a55d9;background:#eef3ff;border:1px solid #cddcff;
+  border-radius:999px;padding:2px 9px;white-space:nowrap;line-height:1.4}
+.exprbadge.done{color:#c2cadb;background:#f4f6fb;border-color:#e6ebf7}
+.exprbadge.done::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;
+  border-top:2px solid #e5484d;transform:rotate(-9deg);transform-origin:center}
+/* 训练：答题痕迹 */
+.traces{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.tracechip{font-size:10px;font-weight:800;color:#0f7a43;background:#eafaf1;border:1px solid #bfe9cf;
+  border-radius:999px;padding:1px 7px;white-space:nowrap}
+
+/* ================= 实战：出题 + 写答案 ================= */
+.quizbox{background:#fff;border:1.5px solid #e6ecf9;border-radius:20px;padding:14px 12px 12px;box-shadow:var(--sh)}
+.qexpr{text-align:center;font-size:clamp(26px,7.4vw,34px);font-weight:900;color:#22306b;
+  font-variant-numeric:tabular-nums;letter-spacing:1px;margin-bottom:6px}
+.qans{text-align:center;font-size:clamp(30px,9vw,40px);font-weight:900;color:#0f7d4a;
+  background:#f3fbf6;border:2px dashed #bfe9cf;border-radius:14px;padding:6px 10px;margin:6px 0 12px;
+  min-height:56px;line-height:1.2;font-variant-numeric:tabular-nums}
+.qans.empty{color:#c2cadb;border-color:#e3e9f7;background:#fafcff}
+.qans.wrong{animation:shake .34s;border-color:#f7c5c6;background:#fdecec;color:#8a1f22}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kbtn{min-height:54px;border-radius:14px;border:1.5px solid #dbe3f6;background:#fff;font-family:inherit;
+  font-size:22px;font-weight:900;color:#22306b;cursor:pointer;font-variant-numeric:tabular-nums;
+  transition:transform .08s ease,background .16s,border-color .16s;box-shadow:0 2px 0 #eef2fb}
+.kbtn:active{transform:scale(.96);background:#f4f7ff}
+.qok{width:100%;margin-top:10px;min-height:54px;font-size:17px;border-radius:14px}
+@media (max-width:380px){
+  .kbtn{min-height:48px;font-size:20px}
+  .qans{font-size:30px;min-height:50px}
+}
+
+.btn[hidden]{display:none !important}

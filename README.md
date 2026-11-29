@@ -46,7 +46,7 @@ data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这
 | --- | --- | --- |
 | **统一入口页（Hub）**：一~六年级切换、游戏卡、进度、继续上次 | `index.html` + `hub.css` + `hub.js` + `data/grades.js` | ✅ v0.5.0 |
 | 项目文档（简介 / 路线图 / 模板 / 知识点地图 / 游戏总览 / 多年级架构） | `docs/`（`00`~`06`） | ✅ |
-| **A1 小数乘法：小数点借还** | `docs/games/A1-decimal-multiply.md` + `levels/A1.json` + `prototypes/A1/` | ✅ 可玩（6 关） |
+| **A1 小数乘法：小数点借还** | `docs/games/A1-decimal-multiply.md` + `levels/A1.json` + `prototypes/A1/` | ✅ 可玩（6 关，**训练 + 答题**） |
 | **A2 小数除法：除号搬家** | `docs/games/A2-decimal-divide.md` + `levels/A2.json` + `prototypes/A2/` | ✅ 可玩（5 关） |
 | **A3 简易方程：移项过桥** | `docs/games/A3-equation-bridge.md` + `levels/A3.json` + `prototypes/A3/` | ✅ 可玩（6 关） |
 | **B1 多边形的面积：方格纸剪拼** | `docs/games/B1-storyboard.md` + `B1-polygon-area.md` + `levels/B1.json` + `prototypes/B1/` | ✅ 可玩（4 关） |

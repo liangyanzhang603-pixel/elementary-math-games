@@ -12,90 +12,128 @@
 
   <a class="hubback" id="hubback" href="../../index.html" hidden>← 游戏列表</a>
 
-  <header class="top">
-    <h1>🔟 A1 小数点借还</h1>
-    <div class="sp"></div>
-    <div class="stars" id="stars" aria-label="星级">⭐⭐⭐</div>
-  </header>
-
-  <main class="board">
-    <div class="hud">
-      <span class="pill" id="levelPill">第 1 / 6 关</span>
-      <span class="pill quiet" id="trainPill">一位小数 × 整数</span>
-      <div class="sp"></div>
-      <button class="btn ghost" id="undoBtn" type="button">↶ 撤销</button>
-      <button class="btn ghost" id="resetBtn" type="button">↺ 重来</button>
-      <button class="btn ghost" id="hintBtn" type="button">💡 提示</button>
+  <!-- ================= P0 开始页 ================= -->
+  <section class="screen on" id="p0" data-state="fresh">
+    <div class="hero">
+      <span class="badge">A1 · 五年级</span>
+      <h1>🔟 小数点借还</h1>
+      <p class="sub">借几位，还几位</p>
     </div>
+
+    <div class="npc">
+      <span class="face">🎫</span>
+      <p class="bubble" id="p0Line"><b>借几位，还几位！</b></p>
+    </div>
+
+    <button class="btn ghost big" id="btnTrain" type="button">🎓 学一学</button>
+    <button class="btn primary big" id="btnStart" type="button">▶ 开始</button>
 
     <div class="lvs">
-      <span class="lvsTitle">关卡</span>
-      <div class="lvchips" id="lvchips"></div>
-      <button class="btn ghost small" id="clearBtn" type="button">清除进度</button>
+      <div class="lvshead"><h2>6 关</h2><span class="meta">★★☆</span></div>
+      <div class="lvgrid" id="p0grid"></div>
     </div>
 
-    <div class="stepbar" id="stepbar">
-      <span class="sdot" data-s="borrow">借</span>
-      <span class="sline"></span>
-      <span class="sdot" data-s="multiply">算</span>
-      <span class="sline"></span>
-      <span class="sdot" data-s="return">还</span>
-      <span class="sline"></span>
-      <span class="sdot" data-s="pick">选</span>
+    <details class="rules">
+      <summary>ⓘ 怎么玩</summary>
+      <p>拖借位卡 → 算整数积 → 拖回去还 → 选答案<br><b>借 1 位（×10）　还 1 位（÷10）</b></p>
+    </details>
+
+    <footer class="foot">
+      <span id="ver">v0.6.0</span> · 离线可玩
+      <button class="link" id="clearBtn0" type="button">清进度</button>
+    </footer>
+  </section>
+
+  <!-- ================= 训练阶段 ================= -->
+  <section class="screen" id="pTrain">
+    <div class="hud">
+      <button class="back" id="trainBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="trainPill2">1 / 5</span>
+      <span class="pill quiet" id="trainStagePill2">① 看</span>
+      <div class="sp"></div>
     </div>
 
-    <div class="expr" id="expr">0.3 × 4 = ?</div>
+    <div class="stepbar" id="trainSteps">
+      <span class="sdot" data-s="see">①</span>
+      <span class="sline"></span>
+      <span class="sdot" data-s="guided">②</span>
+      <span class="sline"></span>
+      <span class="sdot" data-s="solo">③</span>
+    </div>
 
-    <!-- 第 1 步：借 -->
-    <section id="pBorrow">
-      <div class="frow">
-        <div class="fcard" data-k="a">
-          <div class="fnum" id="fnumA">0.3</div>
-          <div class="ftag" id="ftagA"></div>
-        </div>
-        <div class="fsign">×</div>
-        <div class="fcard" data-k="b">
-          <div class="fnum" id="fnumB">4</div>
-          <div class="ftag" id="ftagB"></div>
-        </div>
+    <div class="tcard">
+      <h2 id="tTitle">例1 小数乘整数</h2>
+      <div class="tExprBox">
+        <div class="exprline orig" id="tExprOrig">3.5 × 3 = ?</div>
+        <div class="exprline cur" id="tExprCur"></div>
+        <div class="traces" id="tTraces"></div>
       </div>
-      <div class="deckwrap">
-        <span class="deckTitle">借条 ×10（拖到数上，或直接点一下）</span>
-        <div class="deck" id="deck"></div>
-      </div>
-      <p class="mini">借一个 10，这个数就 ×10（小数点向右挪一位）；借到没有小数位为止。</p>
-    </section>
+      <div id="tBody"></div>
+    </div>
 
-    <!-- 第 2 步：算整数积 -->
-    <section id="pMul" hidden>
-      <div class="intline" id="intline">3 × 4 = ?</div>
-      <div class="opts" id="mulOpts"></div>
-    </section>
-
-    <!-- 第 3 步：还 -->
-    <section id="pReturn" hidden>
-      <div class="prodrow">
-        <div class="prodnum" id="prodNum">12</div>
-        <div class="chips" id="retChips"></div>
-      </div>
-      <div class="bucket" id="bucket"><span>÷10</span><small>把借条拖进来还</small></div>
-      <p class="mini">每还一张借条就 ÷10，数字会变小；借了几张就要还几张。</p>
-    </section>
-
-    <!-- 第 4 步：选最终积 -->
-    <section id="pPick" hidden>
-      <div class="ask" id="pickAsk">积是哪一个？</div>
-      <div class="opts" id="pickOpts"></div>
-    </section>
-
-    <div class="feedback" id="feedback"></div>
+    <div class="feedback" id="tFeedback"></div>
 
     <div class="actions">
-      <button class="btn primary" id="nextBtn" type="button" hidden>下一关 →</button>
+      <button class="btn primary" id="tNext" type="button">跟我做</button>
+      <button class="btn ghost small" id="tSkip" type="button">退出</button>
     </div>
-  </main>
+  </section>
 
-  <p class="foot">借几个 10，就要还几个 10 —— 先把小数借成整数算积，再把借条一张张还回去。</p>
+  <!-- ================= 实战：出算式 → 写答案 → 判结果 ================= -->
+  <section class="screen" id="pg">
+    <header class="top">
+      <button class="back" id="gameBack" type="button" aria-label="返回">←</button>
+      <h1>🔟 小数点借还</h1>
+      <div class="sp"></div>
+      <div class="stars" id="stars" aria-label="星级">⭐⭐⭐</div>
+    </header>
+
+    <main class="board">
+      <div class="hud">
+        <span class="pill" id="levelPill">1 / 6</span>
+        <span class="pill quiet" id="trainPill">一位小数 × 整数</span>
+        <div class="sp"></div>
+        <button class="btn ghost small" id="undoBtn" type="button">↶ 撤</button>
+        <button class="btn ghost small" id="resetBtn" type="button">↺ 重来</button>
+        <button class="btn ghost small" id="hintBtn" type="button">💡 提示</button>
+      </div>
+
+      <div class="lvs">
+        <span class="lvsTitle">关</span>
+        <div class="lvchips" id="lvchips"></div>
+        <button class="btn ghost small" id="clearBtn" type="button">清进度</button>
+      </div>
+
+      <div class="quizbox">
+        <div class="qexpr" id="qExpr">0.3 × 4 = ?</div>
+        <div class="qans" id="qAns">?</div>
+        <div class="keypad" id="keypad">
+          <button class="kbtn" type="button" data-k="1">1</button>
+          <button class="kbtn" type="button" data-k="2">2</button>
+          <button class="kbtn" type="button" data-k="3">3</button>
+          <button class="kbtn" type="button" data-k="4">4</button>
+          <button class="kbtn" type="button" data-k="5">5</button>
+          <button class="kbtn" type="button" data-k="6">6</button>
+          <button class="kbtn" type="button" data-k="7">7</button>
+          <button class="kbtn" type="button" data-k="8">8</button>
+          <button class="kbtn" type="button" data-k="9">9</button>
+          <button class="kbtn" type="button" data-k=".">.</button>
+          <button class="kbtn" type="button" data-k="0">0</button>
+          <button class="kbtn" type="button" data-k="del">⌫</button>
+        </div>
+        <button class="btn primary qok" id="okBtn" type="button">算一算</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="nextBtn" type="button" hidden>下一关 →</button>
+      </div>
+    </main>
+
+    <p class="foot">借几张，还几张</p>
+  </section>
+
 </div>
 <script src="game.js"></script>
 <script>

@@ -1,86 +1,306 @@
 /* =========================================================
-   A1 小数点借还 · 逻辑
-   - 四步：借（拖 ×10 借条）→ 算（整数积）→ 还（拖回 ÷10 桶）→ 选（最终积）
-   - 纯原生 JS、无依赖；file:// 双击用内置兜底题库，http 打开优先读 ../../levels/A1.json
-   - 设计文档：docs/games/A1-decimal-multiply.md
+   A1 小数点借还 · 逻辑（v0.6.0：新增训练阶段 / 开始页 / 心算模式）
+   - 三屏：P0 开始页 → 训练（5 张例题卡）→ 实战（四步）
+   - 实战四步：借（拖 ×10 借条）→ 算（整数积）→ 还（拖回 ÷10 桶）→ 选（最终积）
+   - 熟练（本轮 3 星）后该关自动进「心算」：一步直达；答错自动展开四步
+   - 纯原生 JS、无依赖；file:// 双击用内置兜底数据，http 打开优先读 ../../levels/A1.json
    ========================================================= */
 (function () {
   'use strict';
 
-  /* ================= 兜底关卡数据（必须与 levels/A1.json 完全一致） ================= */
+  /* ================= 兜底数据（必须与 levels/A1.json 完全一致） ================= */
   var FALLBACK = {
-    version: 1, game: 'A1', title: '小数点借还',
-    rule: '借几个 10，就要还几个 10：先把两个因数都借成整数算积，再把借条一张张还回去（÷10）。',
-    levels: [
-      { id: 'A1-1', a: '0.3', b: '4', da: 1, db: 0, ia: 3, ib: 4, ip: 12, answer: '1.2',
-        training: '一位小数 × 整数',
-        hint: '0.3 借 1 个 10 变成 3；3 × 4 = 12；再把 1 个 10 还回去（÷10）= 1.2' },
-      { id: 'A1-2', a: '0.25', b: '4', da: 2, db: 0, ia: 25, ib: 4, ip: 100, answer: '1',
-        training: '两位小数 × 整数（积末尾有 0）',
-        hint: '0.25 借 2 个 10 变成 25；25 × 4 = 100；还 2 个 10（÷100）= 1，末尾的 0 要划掉' },
-      { id: 'A1-3', a: '1.2', b: '0.3', da: 1, db: 1, ia: 12, ib: 3, ip: 36, answer: '0.36',
-        training: '小数 × 小数（各借几个）',
-        hint: '1.2 借 1 个、0.3 借 1 个，一共 2 个；12 × 3 = 36；÷100 = 0.36' },
-      { id: 'A1-4', a: '0.5', b: '0.6', da: 1, db: 1, ia: 5, ib: 6, ip: 30, answer: '0.3',
-        training: '积比 1 小（末尾 0 要划掉）',
-        hint: '两个都借 1 个，共 2 个；5 × 6 = 30；÷100 = 0.30，末尾的 0 划掉 → 0.3' },
-      { id: 'A1-5', a: '0.25', b: '0.4', da: 2, db: 1, ia: 25, ib: 4, ip: 100, answer: '0.1',
-        training: '借 3 个 10（2 + 1）',
-        hint: '0.25 借 2 个、0.4 借 1 个，共 3 个；25 × 4 = 100；÷1000 = 0.100 → 0.1' },
-      { id: 'A1-6', a: '0.12', b: '0.25', da: 2, db: 2, ia: 12, ib: 25, ip: 300, answer: '0.03',
-        training: '借 4 个 10（2 + 2）',
-        hint: '0.12 借 2 个、0.25 借 2 个，共 4 个；12 × 25 = 300；÷10000 = 0.0300 → 0.03' }
+    "version": 2,
+    "game": "A1",
+    "title": "小数点借还",
+    "rule": "借几位，还几位：1 位 = ×10，还 1 位 = ÷10",
+    "training": {
+      "intro": "学一学：5 张卡",
+      "cards": [
+        {
+          "id": "T1",
+          "kind": "calc",
+          "title": "例1 小数乘整数",
+          "a": "3.5",
+          "b": "3",
+          "da": 1,
+          "db": 0,
+          "ia": 35,
+          "ib": 3,
+          "ip": 105,
+          "answer": "10.5",
+          "why": [
+            "3.5 借 1 位（×10）→ 35",
+            "35 × 3 = 105",
+            "还 1 位（÷10）→ 10.5"
+          ],
+          "solo": {
+            "a": "2.4",
+            "b": "3",
+            "da": 1,
+            "db": 0,
+            "ia": 24,
+            "ib": 3,
+            "ip": 72,
+            "answer": "7.2"
+          }
+        },
+        {
+          "id": "T2",
+          "kind": "calc",
+          "title": "例2 小数乘小数",
+          "a": "1.2",
+          "b": "0.8",
+          "da": 1,
+          "db": 1,
+          "ia": 12,
+          "ib": 8,
+          "ip": 96,
+          "answer": "0.96",
+          "why": [
+            "各借 1 位（共 2 位）",
+            "12 × 8 = 96",
+            "还 2 位：÷100 → 0.96"
+          ],
+          "solo": {
+            "a": "0.9",
+            "b": "0.6",
+            "da": 1,
+            "db": 1,
+            "ia": 9,
+            "ib": 6,
+            "ip": 54,
+            "answer": "0.54"
+          }
+        },
+        {
+          "id": "T3",
+          "kind": "calc",
+          "title": "例3 位数不够补 0",
+          "a": "0.56",
+          "b": "0.04",
+          "da": 2,
+          "db": 2,
+          "ia": 56,
+          "ib": 4,
+          "ip": 224,
+          "answer": "0.0224",
+          "why": [
+            "各借 2 位（共 4 位）",
+            "56 × 4 = 224",
+            "还 4 位：÷10000 → 0.0224"
+          ],
+          "solo": {
+            "a": "0.35",
+            "b": "0.02",
+            "da": 2,
+            "db": 2,
+            "ia": 35,
+            "ib": 2,
+            "ip": 70,
+            "answer": "0.007"
+          }
+        },
+        {
+          "id": "T4",
+          "kind": "concept",
+          "title": "例5 积和因数比大小",
+          "q": "乘 0.5，积会怎样？",
+          "opts": [
+            "变大",
+            "变小",
+            "不变"
+          ],
+          "ok": 1,
+          "why": "乘小于 1 的数，积变小",
+          "solo": {
+            "q": "乘 1.2，积会怎样？",
+            "opts": [
+              "变大",
+              "变小",
+              "不变"
+            ],
+            "ok": 0,
+            "why": "乘大于 1 的数，积变大"
+          }
+        },
+        {
+          "id": "T5",
+          "kind": "calc",
+          "title": "热身 第 1 关就是它",
+          "a": "0.3",
+          "b": "4",
+          "da": 1,
+          "db": 0,
+          "ia": 3,
+          "ib": 4,
+          "ip": 12,
+          "answer": "1.2",
+          "why": [
+            "0.3 借 1 位 → 3",
+            "3 × 4 = 12",
+            "还 1 位：÷10 → 1.2"
+          ],
+          "solo": {
+            "a": "0.6",
+            "b": "4",
+            "da": 1,
+            "db": 0,
+            "ia": 6,
+            "ib": 4,
+            "ip": 24,
+            "answer": "2.4"
+          }
+        }
+      ]
+    },
+    "levels": [
+      {
+        "id": "A1-1",
+        "a": "0.3",
+        "b": "4",
+        "da": 1,
+        "db": 0,
+        "ia": 3,
+        "ib": 4,
+        "ip": 12,
+        "answer": "1.2",
+        "training": "一位小数 × 整数",
+        "hint": "0.3 借 1 位 → 3，再还 1 位"
+      },
+      {
+        "id": "A1-2",
+        "a": "0.25",
+        "b": "4",
+        "da": 2,
+        "db": 0,
+        "ia": 25,
+        "ib": 4,
+        "ip": 100,
+        "answer": "1",
+        "training": "两位小数 × 整数",
+        "hint": "借 2 位 → 25，再还 2 位"
+      },
+      {
+        "id": "A1-3",
+        "a": "1.2",
+        "b": "0.3",
+        "da": 1,
+        "db": 1,
+        "ia": 12,
+        "ib": 3,
+        "ip": 36,
+        "answer": "0.36",
+        "training": "小数 × 小数",
+        "hint": "共借 2 位，还 2 位"
+      },
+      {
+        "id": "A1-4",
+        "a": "0.5",
+        "b": "0.6",
+        "da": 1,
+        "db": 1,
+        "ia": 5,
+        "ib": 6,
+        "ip": 30,
+        "answer": "0.3",
+        "training": "积比 1 小",
+        "hint": "共借 2 位；末尾 0 划掉"
+      },
+      {
+        "id": "A1-5",
+        "a": "0.25",
+        "b": "0.4",
+        "da": 2,
+        "db": 1,
+        "ia": 25,
+        "ib": 4,
+        "ip": 100,
+        "answer": "0.1",
+        "training": "借 3 张",
+        "hint": "共借 3 位，还 3 位"
+      },
+      {
+        "id": "A1-6",
+        "a": "0.12",
+        "b": "0.25",
+        "da": 2,
+        "db": 2,
+        "ia": 12,
+        "ib": 25,
+        "ip": 300,
+        "answer": "0.03",
+        "training": "借 4 张",
+        "hint": "共借 4 位；0.0300 → 0.03"
+      }
     ]
   };
   var LEVELS = FALLBACK.levels;
+  var TRAIN = FALLBACK.training;
 
   /* ================= 进度 ================= */
-  var KEY = 'a1.done';
+  var K_DONE = 'a1.done', K_MODE = 'a1.mode', K_TRAIN = 'a1.train', K_STARS = 'a1.stars';
   function storeGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var DONE = storeGet(KEY, []);
-  if (!(DONE instanceof Array)) DONE = [];
+  var DONE = storeGet(K_DONE, []); if (!(DONE instanceof Array)) DONE = [];
+  var MODE = storeGet(K_MODE, {}); if (!MODE || typeof MODE !== 'object') MODE = {};
+  var BEST = storeGet(K_STARS, {}); if (!BEST || typeof BEST !== 'object') BEST = {};
+  var TRAIN_PASS = storeGet(K_TRAIN, []);
+  if (TRAIN_PASS === true) TRAIN_PASS = TRAIN.cards.map(function (c) { return c.id; });   /* 兼容旧格式 */
+  if (!(TRAIN_PASS instanceof Array)) TRAIN_PASS = [];
+  function trainCount() { return TRAIN_PASS.length; }
+  function trainAll() { return trainCount() >= TRAIN.cards.length; }
 
   /* ================= DOM ================= */
   function $(id) { return document.getElementById(id); }
-  var el = {
-    stars: $('stars'), levelPill: $('levelPill'), trainPill: $('trainPill'),
-    lvchips: $('lvchips'), clearBtn: $('clearBtn'), stepbar: $('stepbar'), expr: $('expr'),
-    pBorrow: $('pBorrow'), pMul: $('pMul'), pReturn: $('pReturn'), pPick: $('pPick'),
-    fnumA: $('fnumA'), fnumB: $('fnumB'), ftagA: $('ftagA'), ftagB: $('ftagB'),
-    deck: $('deck'), intline: $('intline'), mulOpts: $('mulOpts'),
-    prodNum: $('prodNum'), retChips: $('retChips'), bucket: $('bucket'),
-    pickAsk: $('pickAsk'), pickOpts: $('pickOpts'),
-    feedback: $('feedback'), nextBtn: $('nextBtn'),
-    undoBtn: $('undoBtn'), resetBtn: $('resetBtn'), hintBtn: $('hintBtn')
-  };
+  var el = {};
+  function bindEls() {
+    el = {
+      /* P0 */
+      p0: $('p0'), p0grid: $('p0grid'), p0Line: $('p0Line'), btnTrain: $('btnTrain'), btnStart: $('btnStart'),
+      clearBtn0: $('clearBtn0'), ver: $('ver'),
+      /* 训练 */
+      pTrain: $('pTrain'), trainBack: $('trainBack'), trainPill2: $('trainPill2'), trainStagePill2: $('trainStagePill2'),
+      trainSteps: $('trainSteps'), tTitle: $('tTitle'), tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
+      tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
+      /* 实战 */
+      pg: $('pg'), gameBack: $('gameBack'),
+      stars: $('stars'), levelPill: $('levelPill'), trainPill: $('trainPill'),
+      lvchips: $('lvchips'), clearBtn: $('clearBtn'),
+      qExpr: $('qExpr'), qAns: $('qAns'), keypad: $('keypad'), okBtn: $('okBtn'),
+      feedback: $('feedback'), nextBtn: $('nextBtn')
+    };
+  }
 
   /* ================= 状态 ================= */
   var S = {
+    screen: 'p0',
     i: 0, L: null,
-    a: null, b: null,          // {int, dec, borrowed, raw}
-    n: 0,                      // 借条总数
-    ip: 0,                     // 整数积
-    prod: 0,                   // 当前"积"（还的过程会 ÷10）
-    remaining: 0,              // 还没还的借条
-    phase: 'borrow',           // borrow | multiply | return | pick | done
-    mulOpts: null, pickOpts: null,
+    a: null, b: null,
+    n: 0, ip: 0, prod: 0, remaining: 0,
+    phase: 'borrow',                 // borrow | multiply | return | pick | fast | done
+    mulOpts: null, pickOpts: null, fastOpts: null,
     stars: 3, errors: 0, hintUsed: false,
-    history: [], drag: null, clearArm: false
+    history: [], drag: null, clearArm: false, clearArm0: false,
+    fast: false,
+    train: { i: 0, card: null, stage: 'see', step: 0, steps: [], locked: false, cardDone: false, stageDone: false, trace: [] }
   };
 
-  /* ================= 数字格式 ================= */
+  /* ================= 数字 ================= */
   function pow10(k) { return Math.pow(10, k); }
-  function fmt(v) {
-    var r = Math.round(v * 1e10) / 1e10;
-    return String(r);
-  }
+  function fmt(v) { return String(Math.round(v * 1e10) / 1e10); }
   function fixed(v, d) { return Number(v).toFixed(d); }
-  function factorText(f) {
-    var d = f.dec - f.borrowed;
-    return d > 0 ? fixed(f.int / pow10(d), d) : String(f.int);
-  }
+  function factorText(f) { var d = f.dec - f.borrowed; return d > 0 ? fixed(f.int / pow10(d), d) : String(f.int); }
   function totalBorrowed() { return S.a.borrowed + S.b.borrowed; }
+  function uniq(list) {
+    var seen = {}, out = [];
+    list.forEach(function (v) { var k = String(v); if (seen[k]) return; seen[k] = 1; out.push(k); });
+    return out;
+  }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
 
   /* ================= 反馈 / 星级 ================= */
   function say(kind, title, why) {
@@ -88,6 +308,9 @@
     el.feedback.innerHTML = '<span class="big">' + title + '</span>' + (why ? '<span class="why">' + why + '</span>' : '');
   }
   function clearSay() { el.feedback.className = 'feedback'; el.feedback.innerHTML = ''; }
+  function pulse(node, cls) { if (!node) return; node.classList.add(cls || 'pop'); setTimeout(function () { node.classList.remove(cls || 'pop'); }, 430); }
+  function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
+  function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
   function loseStar(n) { S.stars = Math.max(1, Math.min(S.stars, n)); renderStars(); }
   function renderStars() {
     var h = '';
@@ -95,10 +318,348 @@
     el.stars.innerHTML = h;
   }
 
-  /* ================= 渲染 ================= */
-  var PHASE_ORDER = ['borrow', 'multiply', 'return', 'pick'];
+  /* ================= 屏幕切换 ================= */
+  function showScreen(name) {
+    S.screen = name;
+    el.p0.classList.toggle('on', name === 'p0');
+    el.pTrain.classList.toggle('on', name === 'train');
+    el.pg.classList.toggle('on', name === 'pg');
+    document.body.classList.remove('fast');
+    if (name === 'pg') document.body.classList.toggle('fast', S.fast);
+    window.scrollTo && window.scrollTo(0, 0);
+  }
+
+  /* ================= P0 ================= */
+  function firstUnfinishedCard() {
+    for (var i = 0; i < TRAIN.cards.length; i++) {
+      if (TRAIN_PASS.indexOf(TRAIN.cards[i].id) < 0) return i;
+    }
+    return 0;
+  }
+  function firstUnfinished() {
+    for (var i = 0; i < LEVELS.length; i++) if (DONE.indexOf(LEVELS[i].id) < 0) return i;
+    return -1;
+  }
+  function renderP0() {
+    var st = DONE.length >= LEVELS.length ? 'cleared' : (DONE.length ? 'ongoing' : 'fresh');
+    el.p0.setAttribute('data-state', st);
+    var allT = trainAll(), k = trainCount(), nCards = TRAIN.cards.length;
+    /* 训练没做完时只留一个入口（主按钮），避免两个按钮说的是同一件事 */
+    el.btnTrain.hidden = !allT;
+    if (allT) el.btnTrain.textContent = '🎓 学一学 ✅';
+    var next = firstUnfinished();
+    el.btnStart.textContent = !allT ? ('🎓 学一学 ' + k + '/' + nCards)
+      : (st === 'cleared' ? '↺ 再来' : (st === 'ongoing' ? '▶ 接着玩' : '▶ 开始'));
+    el.p0grid.innerHTML = '';
+    LEVELS.forEach(function (L, i) {
+      var done = DONE.indexOf(L.id) >= 0;
+      var unlocked = allT && (i === 0 || DONE.indexOf(LEVELS[i - 1].id) >= 0);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lvcard' + (done ? ' done' : '') + (unlocked ? '' : ' lock');
+      var star = BEST[L.id] ? '⭐'.repeat(BEST[L.id]) : (done ? '✅' : (unlocked ? '📐' : '🔒'));
+      b.innerHTML = '<span class="no">第 ' + (i + 1) + ' 关</span><span class="ico">' + (unlocked ? star : '🔒') +
+        '</span><span class="nm">' + L.training + '</span>';
+      b.onclick = function () {
+        if (!allT) { el.p0Line.innerHTML = '先把 <b>' + nCards + ' 张卡</b>学完（' + k + '/' + nCards + '）'; return; }
+        if (!unlocked) { el.p0Line.innerHTML = '先过第 ' + i + ' 关'; return; }
+        startGame(i);
+      };
+      el.p0grid.appendChild(b);
+    });
+    if (!allT) el.p0Line.innerHTML = '先学完 <b>' + nCards + ' 张卡</b>才能开始';
+    else el.p0Line.innerHTML = '<b>学会啦，开始吧！</b>';
+  }
+
+  /* ================= 训练 ================= */
+  function trainSteps(card, useSolo) {
+    var d = (useSolo && card.solo) ? card.solo : card;
+    if (card.kind === 'concept') return [{ q: d.q, opts: d.opts, ok: String(d.opts[d.ok]), tip: d.why }];
+    var n = d.da + d.db, ip = d.ia * d.ib, p = pow10(n);
+    var borrowOpts = uniq([n, n - 1, n + 1]).filter(function (v) { return Number(v) >= 0; }).slice(0, 3);
+    if (borrowOpts.length < 3) borrowOpts = uniq(borrowOpts.concat([n + 2]));
+    var mulOpts = uniq([ip, ip + d.ia, d.ia + d.ib, ip * 10]).slice(0, 4);
+    var finOpts = uniq([d.answer, String(ip), fmt(Number(d.answer) * 10), fmt(Number(d.answer) / 10), fmt(ip / pow10(n - 1))]).slice(0, 4);
+    if (finOpts.indexOf(d.answer) < 0) finOpts[0] = d.answer;
+    return [
+      { q: '要借几位？', opts: buildBorrowOpts(n), ok: String(n), tip: '小数位相加 ' + d.da + ' + ' + d.db },
+      { q: '整数积是多少？', opts: shuffle(mulOpts), ok: String(ip), tip: d.ia + ' × ' + d.ib + ' = ' + ip },
+      { q: '真正的积？', opts: shuffle(finOpts), ok: d.answer, tip: '借 ' + n + ' 位 → ÷' + p }
+    ];
+  }
+  function buildBorrowOpts(n) {
+    var set = uniq([String(n), String(n - 1), String(n + 1)]);
+    while (set.length < 3) set.push(String(Number(set[set.length - 1]) + 1));
+    var arr = set.slice(0, 3).map(Number).filter(function (v) { return v >= 0; }).map(String);
+    if (arr.indexOf(String(n)) < 0) arr[0] = String(n);
+    return shuffle(arr);
+  }
+  function openTrain(idx) {
+    S.train.i = Math.max(0, Math.min(idx == null ? 0 : idx, TRAIN.cards.length - 1));
+    S.train.card = TRAIN.cards[S.train.i];
+    S.train.stage = 'see';
+    S.train.step = 0;
+    S.train.steps = trainSteps(S.train.card, false);
+    S.train.locked = false;
+    S.train.cardDone = false;
+    S.train.stageDone = false;
+    S.train.trace = [];
+    tClear();
+    showScreen('train');
+    renderTrain();
+  }
+  /* 算式零件（训练与实战共用） */
+  function numWrap(text) {
+    var w = document.createElement('span');
+    w.className = 'numwrap';
+    var row = document.createElement('span');
+    row.className = 'tagrow';
+    w.appendChild(row);
+    var n = document.createElement('span');
+    n.className = 'curnum';
+    n.textContent = text;
+    w.appendChild(n);
+    return w;
+  }
+  function opSpan(t) {
+    var e = document.createElement('span');
+    e.className = 'opnum';
+    e.textContent = t;
+    return e;
+  }
+  function badgeSpan(text, done) {
+    var b = document.createElement('span');
+    b.className = 'exprbadge' + (done ? ' done' : '');
+    b.textContent = text;
+    return b;
+  }
+  var TRAIN_LABELS = ['借几位', '整数积', '真正的积'];
+  function renderTraces() {
+    if (!el.tTraces) return;
+    el.tTraces.innerHTML = '';
+    (S.train.trace || []).forEach(function (t) {
+      var b = document.createElement('span');
+      b.className = 'tracechip';
+      b.textContent = (t.i + 1) + ' ' + TRAIN_LABELS[t.i] + '：' + t.a;
+      el.tTraces.appendChild(b);
+    });
+  }
+  function renderTrainExpr() {
+    var c = S.train.card;
+    if (!c) return;
+    var d = (S.train.stage === 'solo' && c.solo) ? c.solo : c;
+    el.tExprOrig.textContent = (c.kind === 'concept') ? '比一比' : ('原题：' + d.a + ' × ' + d.b + ' = ?');
+    var cur = el.tExprCur;
+    cur.innerHTML = '';
+    if (c.kind === 'concept') {
+      cur.textContent = '大还是小？';
+      renderTraces();
+      return;
+    }
+    var lv;
+    if (S.train.stage === 'see') lv = 0;
+    else if (S.train.stageDone || S.train.cardDone) lv = 3;
+    else lv = S.train.step;          /* 0 原题 / 1 借完 / 2 算完 */
+    var row = document.createElement('span');
+    row.className = 'currow';
+    var n = d.da + d.db, ip = d.ia * d.ib, p = pow10(n);
+    /* 右上角「借 N 位」：答完·要借几位·之后才出现 */
+    var shown = (S.train.stage === 'see') ? 0 : (S.train.cardDone ? n : (S.train.step >= 1 ? n : 0));
+    var tBadge = shown > 0 ? ('借 ' + shown + ' 位') : '';
+    var tDone = !!(S.train.stageDone || S.train.cardDone);
+    renderTraces();
+    if (lv === 0) {
+      row.appendChild(numWrap(d.a, 0, 0));
+      row.appendChild(opSpan('×'));
+      row.appendChild(numWrap(d.b, 0, 0));
+      row.appendChild(opSpan('='));
+      row.appendChild(opSpan('?'));
+    } else if (lv === 1) {
+      row.appendChild(numWrap(String(d.ia), d.da, 0));
+      row.appendChild(opSpan('×'));
+      row.appendChild(numWrap(String(d.ib), d.db, 0));
+      row.appendChild(opSpan('='));
+      row.appendChild(opSpan('?'));
+    } else if (lv === 2) {
+      row.appendChild(numWrap(String(d.ia), d.da, 0));
+      row.appendChild(opSpan('×'));
+      row.appendChild(numWrap(String(d.ib), d.db, 0));
+      row.appendChild(opSpan('='));
+      row.appendChild(opSpan(String(ip)));
+    } else {
+      row.appendChild(numWrap(String(ip), n, n));
+      row.appendChild(opSpan('÷'));
+      row.appendChild(opSpan(String(p)));
+      row.appendChild(opSpan('='));
+      row.appendChild(opSpan(d.answer));
+    }
+    { if (typeof tBadge !== "undefined" && tBadge) row.appendChild(badgeSpan(tBadge, tDone)); }
+    cur.appendChild(row);
+  }
+  function renderTrain() {
+    var c = S.train.card, st = S.train.stage;
+    el.trainPill2.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
+    el.trainStagePill2.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    [].forEach.call(el.trainSteps.querySelectorAll('.sdot'), function (d) {
+      var k = d.dataset.s;
+      var cur = k === st;
+      d.classList.toggle('on', cur);
+      d.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && (k === 'see' || k === 'guided')));
+    });
+    el.tTitle.textContent = c.title;
+    renderTrainExpr();
+    el.tBody.innerHTML = '';
+
+    if (st === 'see') {
+      if (c.kind === 'concept') {
+        var p1 = document.createElement('p');
+        p1.className = 'tq';
+        p1.textContent = c.q;
+        el.tBody.appendChild(p1);
+        var ul0 = document.createElement('ul');
+        ul0.className = 'twhy';
+        var li0 = document.createElement('li');
+        li0.innerHTML = c.why.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+        ul0.appendChild(li0);
+        el.tBody.appendChild(ul0);
+      } else {
+        var ul = document.createElement('ul');
+        ul.className = 'twhy';
+        c.why.forEach(function (t) {
+          var li = document.createElement('li');
+          li.innerHTML = t;
+          ul.appendChild(li);
+        });
+        el.tBody.appendChild(ul);
+      }
+      el.tNext.hidden = false;
+      el.tNext.textContent = '跟我做';
+      return;
+    }
+
+    /* 跟做 / 自己来：一题一题来 */
+    var step = S.train.steps[S.train.step];
+    if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
+    var q = document.createElement('p');
+    q.className = 'tq';
+    q.textContent = (S.train.step + 1) + '. ' + step.q;
+    el.tBody.appendChild(q);
+    var box = document.createElement('div');
+    box.className = 'opts';
+    el.tBody.appendChild(box);
+    step.opts.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.textContent = v;
+      b.onclick = function () { trainAnswer(v, b); };
+      box.appendChild(b);
+    });
+    el.tNext.hidden = true;
+  }
+  function trainAnswer(v, btn) {
+    if (!btn || !btn.classList) btn = { classList: { add: function () { }, remove: function () { } } };
+    var step = S.train.steps[S.train.step];
+    if (!step) return;
+    if (String(v) === String(step.ok)) {
+      btn.classList.add('right');
+      S.train.trace = (S.train.trace || []).filter(function (t) { return t.i !== S.train.step; });
+      S.train.trace.push({ i: S.train.step, a: String(v) });
+      if (el.tTraces) renderTraces();
+      var last = S.train.step >= S.train.steps.length - 1;
+      if (last) {
+        if (S.train.stage === 'guided') {
+          S.train.stageDone = true;
+          renderTrainExpr();
+          tSay('ok', '这题做完啦！换一题，你来');
+          setTimeout(function () {
+            S.train.stage = 'solo';
+            S.train.step = 0;
+            S.train.trace = [];
+            S.train.stageDone = false;
+            S.train.steps = trainSteps(S.train.card, true);
+            renderTrain();
+          }, 1400);
+        } else {
+          /* 自己来完成 */
+          S.train.cardDone = true;
+          S.train.stageDone = true;
+          renderTrainExpr();
+          /* 每完成一张卡就记进度（不是只有最后一张） */
+          if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
+            TRAIN_PASS.push(S.train.card.id);
+            storeSet(K_TRAIN, TRAIN_PASS);
+          }
+          el.tNext.hidden = true;                 /* 答对不点按钮，自动往下 */
+          if (trainAll()) {
+            /* 5 张全过了（最后一张是热身）→ 直接进正式开始 */
+            tSay('ok', '🎉 学会啦！开始吧');
+            S.train.locked = true;
+            setTimeout(function () { startGame(0); }, 1600);
+          } else {
+            tSay('ok', '这张过了');
+            setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1500);
+          }
+        }
+      } else {
+        tSay('ok', '对了！');
+        S.train.step++;
+        setTimeout(renderTrain, 480);
+      }
+      return;
+    }
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 420);
+    tSay('no', '再想想<span class="why">' + step.tip + '</span>');
+  }
+  function trainNext() {
+    var st = S.train.stage;
+    if (st === 'see') {
+      S.train.stage = 'guided';
+      S.train.step = 0;
+      tClear();
+      renderTrain();
+      return;
+    }
+    if (S.train.locked) {           /* 训练全部完成 → 去玩 */
+      startGame(0);
+      return;
+    }
+    /* 下一张卡 */
+    openTrain(S.train.i + 1);
+  }
+
+  /* ================= 实战：出算式 → 写答案 → 判结果 ================= */
+  var autoT = null;
+  function clearAuto() { if (autoT) { clearTimeout(autoT); autoT = null; } }
+  function armAuto() {
+    clearAuto();
+    if (S.phase === 'done') return;
+    if (S.ans === '' || S.ans === '.' || S.ans === '-') return;
+    autoT = setTimeout(function () { autoT = null; autoCheck(); }, 900);
+  }
+  function autoCheck() {
+    if (S.phase === 'done' || !S.L) return;
+    if (Number(S.ans) === Number(S.L.answer)) { checkAnswer(); return; }
+    if (S.L.answer.indexOf(S.ans) === 0) return;   /* 可能还没输完，先不判 */
+    checkAnswer();
+  }
+  function loadLevel(idx) {
+    clearAuto();
+    S.i = Math.max(0, Math.min(idx, LEVELS.length - 1));
+    S.L = LEVELS[S.i];
+    S.ans = '';
+    S.phase = 'quiz';
+    S.stars = 3; S.errors = 0; S.hintUsed = false;
+    clearSay();
+    showScreen('pg');
+    renderHud(); renderChips(); renderStars(); renderQuiz();
+    say('tip', '算一算', '');
+  }
+  function startGame(idx) { loadLevel(idx); }
+
   function renderHud() {
-    el.levelPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
+    el.levelPill.textContent = (S.i + 1) + ' / ' + LEVELS.length;
     el.trainPill.textContent = S.L.training;
   }
   function isUnlocked(idx) { return idx === 0 || DONE.indexOf(LEVELS[idx - 1].id) >= 0; }
@@ -110,457 +671,66 @@
       b.className = 'lvchip';
       b.dataset.idx = String(idx);
       b.textContent = String(idx + 1);
-      b.title = L.id + ' · ' + L.a + ' × ' + L.b;
       if (DONE.indexOf(L.id) >= 0) b.classList.add('done');
       if (idx === S.i) b.classList.add('on');
       if (!isUnlocked(idx)) b.classList.add('lock');
       el.lvchips.appendChild(b);
     });
   }
-  function renderStepbar() {
-    var cur = PHASE_ORDER.indexOf(S.phase === 'done' ? 'pick' : S.phase);
-    [].forEach.call(el.stepbar.querySelectorAll('.sdot'), function (dot) {
-      var i = PHASE_ORDER.indexOf(dot.dataset.s);
-      dot.classList.toggle('done', S.phase === 'done' ? true : i < cur);
-      dot.classList.toggle('on', i === cur && S.phase !== 'done');
-    });
-  }
-  function renderFactors() {
-    el.fnumA.textContent = factorText(S.a);
-    el.fnumB.textContent = factorText(S.b);
-    el.ftagA.innerHTML = '';
-    el.ftagB.innerHTML = '';
-    for (var i = 0; i < S.a.borrowed; i++) {
-      var t = document.createElement('span');
-      t.className = 'tagchip';
-      t.textContent = '×10';
-      el.ftagA.appendChild(t);
-    }
-    for (var j = 0; j < S.b.borrowed; j++) {
-      var t2 = document.createElement('span');
-      t2.className = 'tagchip';
-      t2.textContent = '×10';
-      el.ftagB.appendChild(t2);
-    }
-    el.fnumA.parentNode.classList.toggle('donef', S.a.borrowed >= S.a.dec);
-    el.fnumB.parentNode.classList.toggle('donef', S.b.borrowed >= S.b.dec);
-  }
-  function renderDeck() {
-    el.deck.innerHTML = '';
-    /* 牌堆始终给 4 张：借够了自己就不让再借，孩子要自己判断"每个数借几张" */
-    for (var i = 0; i < 4; i++) {
-      var c = document.createElement('div');
-      c.className = 'chip';
-      c.dataset.kind = 'borrow';
-      c.textContent = '×10';
-      el.deck.appendChild(c);
-    }
-  }
-  function renderReturnChips() {
-    el.retChips.innerHTML = '';
-    for (var i = 0; i < S.remaining; i++) {
-      var c = document.createElement('div');
-      c.className = 'chip';
-      c.dataset.kind = 'ret';
-      c.textContent = '×10';
-      el.retChips.appendChild(c);
-    }
-  }
-  function renderSections() {
-    el.pBorrow.hidden = S.phase !== 'borrow';
-    el.pMul.hidden = S.phase !== 'multiply';
-    el.pReturn.hidden = S.phase !== 'return';
-    el.pPick.hidden = S.phase !== 'pick' && S.phase !== 'done';
-    el.intline.textContent = S.a.int + ' × ' + S.b.int + ' = ?';
-    el.prodNum.textContent = fmt(S.prod);
-    renderDeck();
-    renderReturnChips();
-  }
-  function optionBtn(label, onclick, ok) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'opt';
-    b.textContent = label;
-    if (ok) b.dataset.ok = '1';
-    b.onclick = onclick;
-    return b;
-  }
-  function renderOptions() {
-    if (S.phase === 'multiply' && !S.mulOpts) {
-      S.mulOpts = buildMulOptions();
-      renderMulOptions();
-    }
-    if (S.phase === 'multiply' && S.mulOpts) renderMulOptions();
-    if (S.phase === 'pick' || S.phase === 'done') {
-      if (!S.pickOpts) S.pickOpts = buildPickOptions();
-      renderPickOptions();
-    }
-  }
-  function renderMulOptions() {
-    el.mulOpts.innerHTML = '';
-    S.mulOpts.forEach(function (v) {
-      el.mulOpts.appendChild(optionBtn(v, function (e) { pickMul(v, e.currentTarget); }, Number(v) === S.ip));
-    });
-  }
-  function renderPickOptions() {
-    el.pickOpts.innerHTML = '';
-    S.pickOpts.forEach(function (v) {
-      el.pickOpts.appendChild(optionBtn(v, function (e) { pickFinal(v, e.currentTarget); }, v === S.L.answer));
-    });
-    el.pickAsk.textContent = '积是哪一个？（' + S.L.a + ' × ' + S.L.b + '）';
-  }
-  function render() {
-    renderHud();
-    renderChips();
-    renderStepbar();
-    renderFactors();
-    renderSections();
-    renderOptions();
-    renderStars();
-    el.expr.textContent = S.L.a + ' × ' + S.L.b + ' = ' + (S.phase === 'done' ? S.L.answer : '?');
+  function renderQuiz() {
+    el.qExpr.textContent = S.L.a + ' × ' + S.L.b + ' = ?';
+    el.qAns.textContent = S.ans === '' ? '?' : S.ans;
+    el.qAns.classList.toggle('empty', S.ans === '');
     el.nextBtn.hidden = S.phase !== 'done';
-    el.nextBtn.textContent = (S.i + 1 < LEVELS.length) ? '下一关 →' : '再来一轮 ↺';
+    el.nextBtn.textContent = (S.i + 1 < LEVELS.length) ? '下一关 →' : '全部通关 ↺';
   }
-
-  /* ================= 选项生成 ================= */
-  function uniq(list) {
-    var seen = {}, out = [];
-    list.forEach(function (v) {
-      var k = String(v);
-      if (seen[k]) return;
-      seen[k] = 1;
-      out.push(k);
-    });
-    return out;
+  function pressKey(k) {
+    if (S.phase === 'done') return;
+    if (k === 'del') { S.ans = S.ans.slice(0, -1); }
+    else if (k === '.') { if (S.ans.indexOf('.') < 0) S.ans += '.'; }
+    else if (/^[0-9]$/.test(k)) { if (S.ans.length < 8) S.ans += k; }
+    else if (k === 'ok') { checkAnswer(); return; }
+    renderQuiz();
+    armAuto();
   }
-  function shuffle(a) {
-    for (var i = a.length - 1; i > 0; i--) {
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }
-  function buildMulOptions() {
-    var p = S.ip, ia = S.a.int, ib = S.b.int;
-    var cands = uniq([String(p), String(p - ia), String(p + ib), String(ia + ib), String(ia * (ib + 1)), String(p + 10)]);
-    cands = cands.filter(function (s) { return Number(s) > 0 && Number(s) !== p; }).slice(0, 3);
-    return shuffle([String(p)].concat(cands));
-  }
-  function buildPickOptions() {
-    var ans = S.L.answer, ip = S.ip, n = S.n, p = pow10(n);
-    var cands = uniq([
-      ans,
-      String(ip),                       // 没还
-      fmt(ip / (p / 10)),               // 少还一个 10
-      fmt(ip / (p * 10)),               // 多还一个 10
-      fmt(Number(ans) * 10),            // 小数点挪错
-      fmt(Number(ans) / 10),
-      fmt(Number(ans) * 100),           // 兜底：小数点挪错两位
-      fmt(ip * 10),
-      String(ip + 10)
-    ]).filter(function (s) { return s !== ans; }).slice(0, 3);
-    return shuffle([ans].concat(cands));
-  }
-
-  /* ================= 载入关卡 ================= */
-  function loadLevel(idx) {
-    S.i = Math.max(0, Math.min(idx, LEVELS.length - 1));
-    S.L = LEVELS[S.i];
-    S.a = { int: S.L.ia, dec: S.L.da, borrowed: 0, raw: S.L.a };
-    S.b = { int: S.L.ib, dec: S.L.db, borrowed: 0, raw: S.L.b };
-    S.n = S.L.da + S.L.db;
-    S.ip = S.L.ip;
-    S.prod = S.ip;
-    S.remaining = S.n;
-    S.phase = 'borrow';
-    S.mulOpts = null;
-    S.pickOpts = null;
-    S.stars = 3;
-    S.errors = 0;
-    S.hintUsed = false;
-    S.history = [];
-    S.drag = null;
-    clearSay();
-    render();
-    say('tip', '第 1 步：借 ' + S.n + ' 个 10', '把「×10」借条拖到小数上（或直接点一下），把两个数都变成整数。');
-  }
-
-  /* ================= 历史 / 撤销 ================= */
-  function snap() {
-    return {
-      a: { int: S.a.int, dec: S.a.dec, borrowed: S.a.borrowed, raw: S.a.raw },
-      b: { int: S.b.int, dec: S.b.dec, borrowed: S.b.borrowed, raw: S.b.raw },
-      phase: S.phase, prod: S.prod, remaining: S.remaining
-    };
-  }
-  function pushHistory() {
-    S.history.push(snap());
-    if (S.history.length > 40) S.history.shift();
-  }
-
-  /* ================= 第 1 步：借 ================= */
-  function borrowTo(key) {
-    if (S.phase !== 'borrow') return;
-    var f = key === 'a' ? S.a : S.b;
-    var name = key === 'a' ? '第一个因数' : '第二个因数';
-    if (f.borrowed >= f.dec) {
-      say('tip', name + '已经是整数了', '它的小数位已经借完了，把借条拖到另一个还有小数的数上。');
-      return;
-    }
-    var before = factorText(f);
-    pushHistory();
-    f.borrowed++;
-    var d = f.dec - f.borrowed;
-    render();
-    say('ok', '✅ ' + before + ' 借了 1 个 10 → ' + factorText(f),
-      '一共借了 ' + totalBorrowed() + ' 个 10（' + S.n + ' 个都借完，两个数就都是整数了）。');
-    if (totalBorrowed() === S.n) setTimeout(toMultiply, 560);
-  }
-  function toMultiply() {
-    if (S.phase !== 'borrow') return;
-    S.phase = 'multiply';
-    S.mulOpts = null;
-    render();
-    say('ok', '✅ 两个数都是整数了！', '现在算整数积：' + S.a.int + ' × ' + S.b.int + ' = ？');
-  }
-
-  /* ================= 第 2 步：算整数积 ================= */
-  function pickMul(label, btn) {
-    if (S.phase !== 'multiply') return;
-    if (Number(label) === S.ip) {
-      btn.classList.add('right');
-      pushHistory();
-      S.phase = 'return';
-      S.prod = S.ip;
-      S.remaining = S.n;
-      S.mulOpts = null;
-      render();
-      say('ok', '✅ 对！' + S.a.int + ' × ' + S.b.int + ' = ' + S.ip,
-        '接下来把 ' + S.n + ' 张借条一张张还回去（每还一张 ÷10）。');
-      return;
-    }
-    S.errors++;
-    loseStar(2);
-    btn.classList.add('wrong');
-    setTimeout(function () { btn.classList.remove('wrong'); }, 420);
-    Array.prototype.forEach.call(el.mulOpts.children, function (b) {
-      if (b.dataset.ok) b.classList.add('right');
-    });
-    say('no', '❌ 整数乘法算错了',
-      '借成整数以后是 ' + S.a.int + ' × ' + S.b.int + '，可以用口诀算：正确答案是 <b>' + S.ip + '</b>。');
-  }
-
-  /* ================= 第 3 步：还 ================= */
-  function returnOne() {
-    if (S.phase !== 'return' || S.remaining <= 0) return;
-    pushHistory();
-    var before = S.prod;
-    S.prod = S.prod / 10;
-    S.remaining--;
-    render();
-    el.prodNum.classList.add('bump');
-    setTimeout(function () { el.prodNum.classList.remove('bump'); }, 380);
-    say('ok', '还掉 1 个 10：' + fmt(before) + ' ÷ 10 = ' + fmt(S.prod),
-      S.remaining > 0 ? '还剩 ' + S.remaining + ' 张借条没还。' : '借条还完了，看看积是多少？');
-    if (S.remaining === 0) setTimeout(toPick, 520);
-  }
-  function toPick() {
-    if (S.phase !== 'return') return;
-    S.phase = 'pick';
-    S.pickOpts = null;
-    render();
-    var p = pow10(S.n);
-    var rawFixed = fixed(S.ip / p, S.n);
-    var note = rawFixed !== S.L.answer
-      ? S.ip + ' ÷ ' + p + ' = ' + rawFixed + '，末尾的 0 要划掉 → ' + S.L.answer
-      : S.ip + ' ÷ ' + p + ' = ' + S.L.answer;
-    say('ok', '✅ 借条全部还完了', '借了 ' + S.n + ' 个 10，就要 ÷' + p + '：' + note + '。最后选一下积的正确写法。');
-  }
-
-  /* ================= 第 4 步：选最终积 ================= */
-  function pickFinal(label, btn) {
-    if (S.phase !== 'pick') return;
-    if (label === S.L.answer) {
-      btn.classList.add('right');
+  function checkAnswer() {
+    if (S.phase === 'done') return;
+    if (S.ans === '' || S.ans === '.') { say('tip', '先写个数', ''); return; }
+    var L = S.L;
+    if (Number(S.ans) === Number(L.answer)) {
       S.phase = 'done';
-      S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
-      if (DONE.indexOf(S.L.id) < 0) { DONE.push(S.L.id); storeSet(KEY, DONE); }
-      renderStars();
-      render();
-      var p = pow10(S.n);
-      say('ok', '🎉 ' + S.L.a + ' × ' + S.L.b + ' = ' + S.L.answer + '！',
-        '完整过程：' + S.L.a + '、' + S.L.b + ' 一共借了 ' + S.n + ' 个 10 → ' + S.a.int + ' × ' + S.b.int + ' = ' + S.ip +
-        ' → 再 ÷' + p + ' 还回去 = ' + S.L.answer + '。得分 <b>' + '⭐'.repeat(S.stars) + '</b>' +
-        (S.hintUsed ? '（用过提示）' : ''));
+      finishLevel();
       return;
     }
-    S.errors++;
-    loseStar(2);
-    btn.classList.add('wrong');
-    setTimeout(function () { btn.classList.remove('wrong'); }, 420);
-    Array.prototype.forEach.call(el.pickOpts.children, function (b) {
-      if (b.dataset.ok) b.classList.add('right');
-    });
-    var p2 = pow10(S.n);
-    var kind = '❌ 小数点位置不对';
-    var why = '正确答案是 <b>' + S.L.answer + '</b>（' + S.ip + ' ÷ ' + p2 + '）。';
-    if (label === String(S.ip)) {
-      kind = '❌ 借条还没还完';
-      why = S.ip + ' 是"借大的积"（两个数都乘过 10 的结果），还要 ÷' + p2 + ' 才是真正的积 → ' + S.L.answer + '。';
-    } else if (label === fmt(S.ip / (p2 / 10))) {
-      kind = '❌ 还少了';
-      why = '借了 ' + S.n + ' 个 10 就要 ÷' + p2 + '；你只还了 ' + (S.n - 1) + ' 个（÷' + (p2 / 10) + '）→ ' + label + '。正确答案是 <b>' + S.L.answer + '</b>。';
-    } else if (label === fmt(S.ip / (p2 * 10))) {
-      kind = '❌ 还多了';
-      why = '借了 ' + S.n + ' 个 10 只要 ÷' + p2 + '；你多除了一次 10（÷' + (p2 * 10) + '）→ ' + label + '。正确答案是 <b>' + S.L.answer + '</b>。';
-    }
-    say('no', kind, why);
+    S.errors++; loseStar(2);
+    el.qAns.classList.add('wrong');
+    setTimeout(function () { el.qAns.classList.remove('wrong'); }, 420);
+    say('no', '咦？', wrongWhy(S.ans));
   }
-
-  /* ================= 拖拽（借条） ================= */
-  function hotspotAt(x, y, kind) {
-    var e = document.elementFromPoint(x, y);
-    if (!e || !e.closest) return null;
-    return kind === 'borrow' ? e.closest('.fcard') : e.closest('.bucket');
+  function wrongWhy(v) {
+    var L = S.L, ip = L.ip, n = L.da + L.db, p = pow10(n);
+    var x = Number(v);
+    if (x === ip) return '还没点小数点';
+    if (Math.abs(x * 10 - Number(L.answer)) < 1e-9) return '小数点少挪 1 位';
+    if (Math.abs(x / 10 - Number(L.answer)) < 1e-9) return '小数点多挪 1 位';
+    if (Math.abs(x * 100 - Number(L.answer)) < 1e-9) return '小数点少挪 2 位';
+    if (Math.abs(x / 100 - Number(L.answer)) < 1e-9) return '小数点多挪 2 位';
+    return '再算算：' + L.a + ' × ' + L.b;
   }
-  function clearHot() {
-    [].forEach.call(document.querySelectorAll('.fcard.hot, .bucket.hot'), function (n) { n.classList.remove('hot'); });
-  }
-  function bindDeck(container) {
-    container.addEventListener('pointerdown', function (e) {
-      var chip = e.target.closest ? e.target.closest('.chip') : null;
-      if (!chip) return;
-      if (S.drag) return;
-      e.preventDefault();
-      var r = chip.getBoundingClientRect();
-      S.drag = {
-        chip: chip, kind: chip.dataset.kind,
-        x0: e.clientX, y0: e.clientY, moved: false,
-        dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, h: r.height,
-        ghost: null
-      };
-      try { chip.setPointerCapture(e.pointerId); } catch (err) {}
-      chip.addEventListener('pointermove', onDragMove);
-      chip.addEventListener('pointerup', onDragEnd);
-      chip.addEventListener('pointercancel', onDragEnd);
-    });
-  }
-  function onDragMove(e) {
-    var d = S.drag;
-    if (!d) return;
-    e.preventDefault();
-    if (!d.moved && (Math.abs(e.clientX - d.x0) + Math.abs(e.clientY - d.y0)) > 6) {
-      d.moved = true;
-      var g = document.createElement('div');
-      g.className = 'chip ghost';
-      g.textContent = '×10';
-      g.style.width = d.w + 'px';
-      g.style.height = d.h + 'px';
-      g.style.left = d.chip.getBoundingClientRect().left + 'px';
-      g.style.top = (d.chip.getBoundingClientRect().top - 12) + 'px';   /* 上移 12px，避免被手指盖住 */
-      document.body.appendChild(g);
-      d.ghost = g;
-      d.chip.style.visibility = 'hidden';
-    }
-    if (d.ghost) {
-      d.ghost.style.left = (e.clientX - d.dx) + 'px';
-      d.ghost.style.top = (e.clientY - d.dy - 12) + 'px';
-      clearHot();
-      var t = hotspotAt(e.clientX, e.clientY, d.kind);
-      if (t) t.classList.add('hot');
-    }
-  }
-  function onDragEnd(e) {
-    var d = S.drag;
-    if (!d) return;
-    S.drag = null;
-    d.chip.removeEventListener('pointermove', onDragMove);
-    d.chip.removeEventListener('pointerup', onDragEnd);
-    d.chip.removeEventListener('pointercancel', onDragEnd);
-    if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
-    d.chip.style.visibility = '';
-    clearHot();
-
-    if (!d.moved) {
-      /* 轻点也当作"借 / 还一张"，方便手指不灵活的时候 */
-      if (d.kind === 'borrow') borrowTo(firstNeedyFactor());
-      else returnOne();
-      return;
-    }
-    var t = hotspotAt(e.clientX, e.clientY, d.kind);
-    if (d.kind === 'borrow') {
-      if (!t) { say('tip', '要拖到因数上', '把「×10」借条拖到 0.3 这样的数上面，松手就借 1 个 10。'); return; }
-      borrowTo(t.dataset.k);
-    } else {
-      if (!t) { say('tip', '要拖进「÷10」桶', '把借条拖进中间那个「÷10」框里，才算还掉 1 个 10。'); return; }
-      returnOne();
-    }
-  }
-  function firstNeedyFactor() {
-    if (S.a.borrowed < S.a.dec) return 'a';
-    if (S.b.borrowed < S.b.dec) return 'b';
-    return 'a';   // 都借满了：borrowTo 会提示"已经是整数了"
-  }
-  bindDeck(el.deck);
-  bindDeck(el.retChips);
-
-  /* ================= 按钮 ================= */
-  el.undoBtn.onclick = function () {
-    if (!S.history.length) { say('tip', '没有可撤销的步骤', '还没有动过呢。'); return; }
-    var h = S.history.pop();
-    S.a = h.a; S.b = h.b; S.phase = h.phase; S.prod = h.prod; S.remaining = h.remaining;
-    S.mulOpts = null; S.pickOpts = null;
-    S.drag = null;
-    render();
-    say('tip', '已撤销一步', '回到上一步重新想一想。');
-  };
-  el.resetBtn.onclick = function () {
-    loadLevel(S.i);
-    say('tip', '已重来本关', '星级也回到三颗星，加油！');
-  };
-  el.hintBtn.onclick = function () {
-    S.hintUsed = true;
-    S.stars = 1;
+  function finishLevel() {
+    clearAuto();
+    S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
+    if (DONE.indexOf(S.L.id) < 0) { DONE.push(S.L.id); storeSet(K_DONE, DONE); }
+    if (!BEST[S.L.id] || S.stars > BEST[S.L.id]) { BEST[S.L.id] = S.stars; storeSet(K_STARS, BEST); }
     renderStars();
-    say('tip', '💡 提示（用过提示后本关最多 1 星）', S.L.hint);
-  };
-  el.nextBtn.onclick = function () {
-    var last = S.i + 1 >= LEVELS.length;
-    loadLevel(last ? 0 : S.i + 1);
-    if (last) say('tip', '全部通关 🎉 再来一轮', '六种情况都试过了，速度会越来越快。');
-  };
-  el.lvchips.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('.lvchip') : null;
-    if (!b) return;
-    var idx = Number(b.dataset.idx);
-    if (!isUnlocked(idx)) {
-      say('tip', '这一关还没解锁', '先通过第 ' + idx + ' 关，它就会打开。');
-      return;
-    }
-    loadLevel(idx);
-  });
-  el.clearBtn.onclick = function () {
-    if (!S.clearArm) {
-      S.clearArm = true;
-      el.clearBtn.textContent = '再点一次确认清除';
-      say('tip', '确定要清除进度吗？', '再点一次「再点一次确认清除」，所有关卡勾选会清空。');
-      setTimeout(function () {
-        if (!S.clearArm) return;
-        S.clearArm = false;
-        el.clearBtn.textContent = '清除进度';
-      }, 4000);
-      return;
-    }
-    S.clearArm = false;
-    el.clearBtn.textContent = '清除进度';
-    DONE = [];
-    storeSet(KEY, DONE);
-    loadLevel(0);
-    say('tip', '进度已清除', '从第 1 关重新开始。');
-  };
+    renderQuiz();
+    say('ok', '🎉 ' + S.L.answer + '！', '⭐'.repeat(S.stars));
+    pulse(el.stars, 'pop');
+  }
+  function clearAns() { clearAuto(); S.ans = ''; renderQuiz(); }
 
   /* ================= 数据自检 ================= */
-  function validate(levels) {
+  function validate(levels, training) {
     var errs = [];
     levels.forEach(function (L) {
       var da = (String(L.a).split('.')[1] || '').length;
@@ -571,39 +741,172 @@
       var ib = Math.round(Number(L.b) * pow10(db));
       if (ia !== L.ia) errs.push(L.id + ' ia 不符（' + L.ia + ' vs ' + ia + '）');
       if (ib !== L.ib) errs.push(L.id + ' ib 不符（' + L.ib + ' vs ' + ib + '）');
-      if (L.ia * L.ib !== L.ip) errs.push(L.id + ' ip 不等于 ia×ib（' + L.ip + ' vs ' + (L.ia * L.ib) + '）');
+      if (L.ia * L.ib !== L.ip) errs.push(L.id + ' ip 不等于 ia×ib');
       var n = L.da + L.db;
-      var ans = fmt(L.ip / pow10(n));
-      if (ans !== L.answer) errs.push(L.id + ' answer 不符（' + L.answer + ' vs ' + ans + '）');
+      if (fmt(L.ip / pow10(n)) !== L.answer) errs.push(L.id + ' answer 不符（' + L.answer + ' vs ' + fmt(L.ip / pow10(n)) + '）');
     });
+    if (training && training.cards) {
+      var ids = {};
+      training.cards.forEach(function (C) {
+        if (ids[C.id]) errs.push('训练卡 id 重复：' + C.id);
+        ids[C.id] = 1;
+        if (C.kind === 'calc') {
+          var da2 = (String(C.a).split('.')[1] || '').length;
+          var db2 = (String(C.b).split('.')[1] || '').length;
+          if (da2 !== C.da) errs.push(C.id + ' da 不符');
+          if (db2 !== C.db) errs.push(C.id + ' db 不符');
+          if (Math.round(Number(C.a) * pow10(C.da)) !== C.ia) errs.push(C.id + ' ia 不符');
+          if (Math.round(Number(C.b) * pow10(C.db)) !== C.ib) errs.push(C.id + ' ib 不符');
+          if (C.ia * C.ib !== C.ip) errs.push(C.id + ' ip 不等于 ia×ib（' + C.ip + ' vs ' + (C.ia * C.ib) + '）');
+          if (fmt(C.ip / pow10(C.da + C.db)) !== C.answer) errs.push(C.id + ' answer 不符');
+          if (!C.why || C.why.length !== 3) errs.push(C.id + ' why 应为 3 条');
+        }
+        if (C.kind === 'concept') {
+          if (!C.opts || C.opts.length < 3) errs.push(C.id + ' opts 至少 3 项');
+          if (!(C.ok >= 0 && C.ok < C.opts.length)) errs.push(C.id + ' ok 越界');
+          if (!C.why) errs.push(C.id + ' 缺 why');
+        }
+        /* 自己来用的新题（solo）也要校验 */
+        if (C.solo) {
+          if (C.kind === 'concept') {
+            if (!C.solo.opts || C.solo.opts.length < 3) errs.push(C.id + ' solo.opts 至少 3 项');
+            if (!(C.solo.ok >= 0 && C.solo.ok < C.solo.opts.length)) errs.push(C.id + ' solo.ok 越界');
+            if (!C.solo.why) errs.push(C.id + ' solo 缺 why');
+          } else {
+            var sd = (String(C.solo.a).split('.')[1] || '').length;
+            if (sd !== C.solo.da) errs.push(C.id + ' solo.da 不符');
+            if (Math.round(Number(C.solo.a) * pow10(C.solo.da)) !== C.solo.ia) errs.push(C.id + ' solo.ia 不符');
+            if (Math.round(Number(C.solo.b) * pow10(C.solo.db)) !== C.solo.ib) errs.push(C.id + ' solo.ib 不符');
+            if (C.solo.ia * C.solo.ib !== C.solo.ip) errs.push(C.id + ' solo.ip 不对');
+            if (fmt(C.solo.ip / pow10(C.solo.da + C.solo.db)) !== C.solo.answer) errs.push(C.id + ' solo.answer 不符');
+          }
+        }
+      });
+      if (training.cards.length !== 5) errs.push('训练卡应为 5 张，实际 ' + training.cards.length);
+    }
     if (errs.length && window.console) console.warn('[A1 数据自检]', errs);
     return errs;
   }
 
-  /* ================= 启动 ================= */
-  validate(LEVELS);
-  var start = 0;
-  for (var s = 0; s < LEVELS.length; s++) {
-    if (DONE.indexOf(LEVELS[s].id) < 0) { start = s; break; }
+  /* ================= 启动与事件 ================= */
+  function boot() {
+    bindEls();
+
+    /* 训练 / 开始页 */
+    el.btnTrain.onclick = function () { openTrain(firstUnfinishedCard()); };
+    el.btnStart.onclick = function () {
+      if (!trainAll()) { openTrain(firstUnfinishedCard()); return; }
+      var next = firstUnfinished();
+      startGame(next < 0 ? 0 : next);
+    };
+    el.trainBack.onclick = function () { renderP0(); showScreen('p0'); };
+    el.tSkip.onclick = function () { renderP0(); showScreen('p0'); };
+    el.tNext.onclick = trainNext;
+    el.gameBack.onclick = function () { renderP0(); showScreen('p0'); };
+    el.clearBtn0.onclick = clearAll;
+    el.clearBtn.onclick = clearAll;
+
+    /* 实战：答题盘 */
+    el.keypad.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.kbtn') : null;
+      if (!b) return;
+      pressKey(b.dataset.k);
+    });
+    el.okBtn.onclick = function () { checkAnswer(); };
+    el.nextBtn.onclick = function () {
+      var last = S.i + 1 >= LEVELS.length;
+      if (last) { renderP0(); showScreen('p0'); }
+      else loadLevel(S.i + 1);
+    };
+    el.lvchips.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.lvchip') : null;
+      if (!b) return;
+      var idx = Number(b.dataset.idx);
+      if (!isUnlocked(idx)) { say('tip', '先过第 ' + idx + ' 关', ''); return; }
+      loadLevel(idx);
+    });
+    var ub = document.getElementById('undoBtn'), rb = document.getElementById('resetBtn'), hb = document.getElementById('hintBtn');
+    if (ub) ub.onclick = function () { clearAns(); say('tip', '清空了', ''); };
+    if (rb) rb.onclick = function () { loadLevel(S.i); say('tip', '重来', '还是 3 星'); };
+    if (hb) hb.onclick = function () {
+      S.hintUsed = true; S.stars = 1; renderStars();
+      say('tip', '💡 提示', S.L.hint);
+    };
+
+    validate(LEVELS, TRAIN);
+    renderP0();
+    showScreen('p0');
+
+    /* 读真数据（http 打开时） */
+    try {
+      fetch('../../levels/A1.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (d && d.levels && d.levels.length) {
+          var errs = validate(d.levels, d.training);
+          if (!errs.length) {
+            LEVELS = d.levels;
+            if (d.training && d.training.cards && d.training.cards.length) TRAIN = d.training;
+            renderP0();
+          }
+        }
+      }).catch(function () { });
+    } catch (e) { }
+    if (window.GRADES && window.GRADES.appVersion && el.ver) el.ver.textContent = window.GRADES.appVersion;
   }
-  loadLevel(start);
 
-  try {
-    fetch('../../levels/A1.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (d && d.levels && d.levels.length) {
-        var errs = validate(d.levels);
-        if (!errs.length) { LEVELS = d.levels; loadLevel(Math.min(S.i, LEVELS.length - 1)); }
-      }
-    }).catch(function () {});
-  } catch (e) {}
+  function undo() {
+    if (S.phase === 'done') return;
+    clearAns();
+    say('tip', '清空了', '');
+  }
+  function clearAll() {
+    var btn = el.clearBtn, btn0 = el.clearBtn0;
+    if (!S.clearArm) {
+      S.clearArm = true;
+      btn.textContent = '再点确认';
+      btn0.textContent = '再点确认';
+      setTimeout(function () {
+        if (!S.clearArm) return;
+        S.clearArm = false;
+        btn.textContent = '清进度'; btn0.textContent = '清进度';
+      }, 4000);
+      return;
+    }
+    S.clearArm = false;
+    btn.textContent = '清进度'; btn0.textContent = '清进度';
+    DONE = []; MODE = {}; BEST = {}; TRAIN_PASS = [];
+    storeSet(K_DONE, DONE); storeSet(K_MODE, MODE); storeSet(K_STARS, BEST); storeSet(K_TRAIN, TRAIN_PASS);
+    renderP0();
+    showScreen('p0');
+  }
 
-  /* 供自动化验收的调试接口（不影响孩子使用） */
+  /* ================= 调试接口（验收用） ================= */
   window.A1 = {
     get levels() { return LEVELS; },
+    get training() { return TRAIN; },
     get state() { return S; },
-    validate: function () { return validate(LEVELS); },
+    validate: function () { return validate(LEVELS, TRAIN); },
+    screens: function () { return [S.screen]; },
+    screen: function () { return S.screen; },
+    renderP0: renderP0,
+    openTrain: openTrain,
+    trainAnswer: trainAnswer,
+    trainNext: function () { el.tNext.click(); },
+    trainStage: function () { return S.train.stage; },
+    trainIndex: function () { return S.train.i; },
+    trainDone: function () { return trainAll(); },
+    trainPass: function () { return TRAIN_PASS.slice(); },
+    startGame: startGame,
     loadLevel: loadLevel,
-    borrowTo: borrowTo,
-    returnOne: returnOne
+    press: function (k) { pressKey(String(k)); },
+    type: function (v) { clearAuto(); S.ans = String(v); renderQuiz(); armAuto(); },
+    clearAns: function () { clearAns(); },
+    check: function () { checkAnswer(); },
+    answer: function () { return S.ans; },
+    phase: function () { return S.phase; },
+    done: function () { return DONE.slice(); },
+    trainCards: function () { return TRAIN.cards; }
   };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
