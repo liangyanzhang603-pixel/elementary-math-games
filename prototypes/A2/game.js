@@ -510,7 +510,8 @@ function firstUnfinishedCard() {
     el.tExprCur.innerHTML = '';
     el.tTraces.innerHTML = '';
     if (concept) { el.tExprCur.textContent = '商比它大还是小？'; return; }
-    var lv = st === 'see' ? 0 : (S.train.cardDone ? 2 : Math.min(S.train.step, 2));
+    var doneCard = !!(S.train.cardDone || S.train.stageDone);
+    var lv = st === 'see' ? 0 : (doneCard ? 2 : Math.min(S.train.step, 2));
     var row = document.createElement('span');
     row.className = 'currow';
     if (lv === 0) {
@@ -523,8 +524,8 @@ function firstUnfinishedCard() {
       row.appendChild(numWrap(d.movedA)); row.appendChild(opSpan('÷')); row.appendChild(numWrap(d.movedB));
       row.appendChild(opSpan('=')); row.appendChild(numWrap(d.q));
     }
-    if (st !== 'see' && (S.train.cardDone || S.train.step >= 1)) {
-      row.appendChild(badgeSpan(d.k === 0 ? '不用搬' : ('搬 ' + d.k + ' 位'), !!S.train.cardDone));
+    if (st !== 'see' && (doneCard || S.train.step >= 1)) {
+      row.appendChild(badgeSpan(d.k === 0 ? '不用搬' : ('搬 ' + d.k + ' 位'), doneCard));
     }
     el.tExprCur.appendChild(row);
     if (lv >= 1) {
@@ -589,14 +590,17 @@ function firstUnfinishedCard() {
       if (last) {
         if (S.train.stage === 'guided') {
           var cr = S.train.card;
+          S.train.stageDone = true;
+          renderTrainExpr();
           S.train.stage = 'solo';
           S.train.step = 0;
           S.train.trace = [];
           S.train.steps = trainSteps(cr, true);
           tSay('ok', '换一题，你来！');
-          setTimeout(renderTrain, 1400);
+          setTimeout(function () { S.train.stageDone = false; renderTrain(); }, 1400);
         } else {
           S.train.cardDone = true;
+        renderTrainExpr();
           el.tNext.hidden = true;
           if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
             TRAIN_PASS.push(S.train.card.id);
@@ -1054,6 +1058,7 @@ function firstUnfinishedCard() {
     trainNext: function () { el.tNext.click(); },
     trainExpr: function () {
       var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.curnum,.opnum'), function (x) { return x.textContent; }).join('') : '';
+      if (!cur && el.tExprCur) cur = el.tExprCur.textContent;
       return { orig: el.tExprOrig ? el.tExprOrig.textContent : '', cur: cur, chips: el.tTraces ? [].map.call(el.tTraces.children, function (b) { return b.textContent; }) : [] };
     },
     moveExpr: function () { return { badge: el.moveBadge ? el.moveBadge.textContent : '', done: el.moveBadge ? el.moveBadge.classList.contains('done') : false, chips: el.moveTags ? [].map.call(el.moveTags.children, function (b) { return b.textContent; }) : [] }; },

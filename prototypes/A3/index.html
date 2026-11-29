@@ -64,7 +64,11 @@
 
     <div class="tcard">
       <h2 id="tTitle">加变减</h2>
-      <div class="texpr" id="tExpr">x + 3 = 8</div>
+      <div class="tExprBox">
+        <div class="exprline orig" id="tExprOrig">原题：x + 3 = 8</div>
+        <div class="exprline cur" id="tExprCur"></div>
+        <div class="traces" id="tTraces"></div>
+      </div>
       <div id="tBody"></div>
     </div>
 
@@ -112,6 +116,7 @@
       </div>
 
       <div class="eqline" id="eqline">x + 3 = 8</div>
+      <div class="traces" id="eqTraces"></div>
       <div class="principle" id="principle"></div>
 
       <div class="panel chooser" id="chooser" hidden>

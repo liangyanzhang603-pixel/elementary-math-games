@@ -486,12 +486,12 @@
     btnTrain: $('btnTrain'), btnStart: $('btnStart'), p0Line: $('p0Line'), p0grid: $('p0grid'),
     ver: $('ver'), btnClear0: $('btnClear0'), btnBack: $('btnBack'),
     tPill: $('tPill'), tStagePill: $('tStagePill'), tSteps: $('tSteps'),
-    tTitle: $('tTitle'), tExpr: $('tExpr'), tBody: $('tBody'),
+    tTitle: $('tTitle'), tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
     tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'), trainBack: $('trainBack'),
     stars: $('stars'), levelPill: $('levelPill'), trainPill: $('trainPill'), stepPill: $('stepPill'),
     lvchips: $('lvchips'), clearBtn: $('clearBtn'),
     stage: $('stage'), leftSide: $('leftSide'), rightSide: $('rightSide'), bridge: $('bridge'),
-    eqline: $('eqline'), principle: $('principle'),
+    eqline: $('eqline'), eqTraces: $('eqTraces'), principle: $('principle'),
     chooser: $('chooser'), cq: $('cq'), cbtns: $('cbtns'),
     calcBox: $('calcBox'), calcQ: $('calcQ'), calcBtns: $('calcBtns'),
     feedback: $('feedback'), calcBtn: $('calcBtn'), nextBtn: $('nextBtn'),
@@ -755,6 +755,79 @@
     });
     return out;
   }
+  function numWrap(text) {
+    var w = document.createElement('span');
+    w.className = 'numwrap';
+    var r = document.createElement('span');
+    r.className = 'tagrow';
+    w.appendChild(r);
+    var x = document.createElement('span');
+    x.className = 'curnum';
+    x.textContent = text;
+    w.appendChild(x);
+    return w;
+  }
+  function opSpan(t2) {
+    var e = document.createElement('span');
+    e.className = 'opnum';
+    e.textContent = t2;
+    return e;
+  }
+  function badgeSpan(text, done) {
+    var b = document.createElement('span');
+    b.className = 'exprbadge' + (done ? ' done' : '');
+    b.textContent = text;
+    return b;
+  }
+  function chip(text) {
+    var b = document.createElement('span');
+    b.className = 'tracechip';
+    b.textContent = text;
+    return b;
+  }
+  /* 变号写法：＋3 → −3 */
+  function flipText(from, nn) {
+    return OP[from] + nn + ' → ' + OP[FLIP[from]] + nn;
+  }
+  /* 算式四件套（AX-04）：原题 → 当前算式 +〔变号〕徽章 → 痕迹 */
+  function renderTrainExpr() {
+    var c = S.train.card;
+    if (!c) return;
+    var st = S.train.stage;
+    var d = (st === 'solo' && c.solo) ? c.solo : c;
+    el.tExprOrig.textContent = '原题：' + d.expr;
+    el.tExprCur.innerHTML = '';
+    el.tTraces.innerHTML = '';
+    var done = !!(S.train.cardDone || S.train.stageDone);
+    var used = st === 'see' ? 0 : (done ? d.steps.length : S.train.step);
+    var row = document.createElement('span');
+    row.className = 'currow';
+    row.appendChild(opSpan('x'));
+    row.appendChild(opSpan('='));
+    var v = d.rhs;
+    row.appendChild(numWrap(String(v)));
+    for (var i = 0; i < used; i++) {
+      var s = d.steps[i];
+      row.appendChild(opSpan(OP[FLIP[s.from]]));
+      row.appendChild(numWrap(String(s.n)));
+    }
+    if (done) {
+      row.appendChild(opSpan('='));
+      row.appendChild(numWrap(String(d.x)));
+    } else {
+      row.appendChild(opSpan('?'));
+    }
+    if (used > 0) {
+      var last = d.steps[Math.min(used, d.steps.length) - 1];
+      row.appendChild(badgeSpan(flipText(last.from, last.n), done));
+    }
+    el.tExprCur.appendChild(row);
+    for (var k = 0; k < used; k++) {
+      var sk = d.steps[k];
+      el.tTraces.appendChild(chip(OP[sk.from] + sk.n + ' 过桥 → ' + OP[FLIP[sk.from]] + sk.n));
+    }
+    if (done) el.tTraces.appendChild(chip('x = ' + d.x));
+  }
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
   function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
   function openTrain(idx) {
@@ -779,7 +852,7 @@
       p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
     el.tTitle.textContent = c.title;
-    el.tExpr.textContent = d.expr;
+    renderTrainExpr();
     el.tBody.innerHTML = '';
 
     if (st === 'see') {
@@ -825,14 +898,17 @@
       }
       if (S.train.stage === 'guided') {
         var cr = S.train.card;
+        S.train.stageDone = true;
+        renderTrainExpr();
         S.train.stage = 'solo';
         S.train.step = 0;
         S.train.steps = trainSteps(cr, true);
         tSay('ok', '换一题，你来！');
-        setTimeout(renderTrain, 1400);
+        setTimeout(function () { S.train.stageDone = false; renderTrain(); }, 1400);
         return;
       }
       S.train.cardDone = true;
+      renderTrainExpr();
       el.tNext.hidden = true;
       if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
         TRAIN_PASS.push(S.train.card.id);
@@ -879,6 +955,7 @@
     if (S.hideTimer) { clearTimeout(S.hideTimer); S.hideTimer = null; }
     el.chooser.hidden = true;
     el.calcBox.hidden = true;
+    if (el.eqTraces) el.eqTraces.innerHTML = '';
     clearSay();
     render();
   }
@@ -1079,6 +1156,13 @@
       say('ok', '✅ 移项完成！', '现在左边只剩 x 了，点下面的「🧮 计算」算出 x 是多少。');
     } else {
       say('ok', '✅ 这一步对了！', '继续把下一个挡路的项移过去。');
+    }
+    if (el.eqTraces) {
+      el.eqTraces.innerHTML = '';
+      for (var q = 0; q < S.step; q++) {
+        var sq = S.L.steps[q];
+        el.eqTraces.appendChild(chip(OP[sq.flip] + sq.n + ' 已移项'));
+      }
     }
     var cards = el.rightSide.querySelectorAll('.card');
     var last = cards[cards.length - 1];
@@ -1324,6 +1408,12 @@
     openTrain: openTrain,
     trainAnswer: trainAnswer,
     trainNext: function () { el.tNext.click(); },
+    trainExpr: function () {
+      var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.curnum,.opnum'), function (x) { return x.textContent; }).join('') : '';
+      if (!cur && el.tExprCur) cur = el.tExprCur.textContent;
+      return { orig: el.tExprOrig ? el.tExprOrig.textContent : '', cur: cur, chips: el.tTraces ? [].map.call(el.tTraces.children, function (b) { return b.textContent; }) : [] };
+    },
+    eqTraces: function () { return el.eqTraces ? [].map.call(el.eqTraces.children, function (b) { return b.textContent; }) : []; },
     trainStage: function () { return S.train && S.train.stage; },
     trainIndex: function () { return S.train && S.train.i; },
     trainDone: function () { return trainAll(); },

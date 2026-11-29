@@ -421,7 +421,7 @@
       btnTrain: $('btnTrain'), btnStart: $('btnStart'), npcLine: $('npcLine'),
       lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
       trainBack: $('trainBack'), tPill: $('tPill'), tStagePill: $('tStagePill'),
-      tSteps: $('tSteps'), tTitle: $('tTitle'), tExpr: $('tExpr'), tBody: $('tBody'),
+      tSteps: $('tSteps'), tTitle: $('tTitle'), tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
       tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
       btnBack: $('btnBack'), lvPill: $('lvPill'), tagPill: $('tagPill'), stars: $('stars'),
       order: $('order'), stepbar: $('stepbar'), stage: $('stage'), roadbox: $('roadbox'), stageTip: $('stageTip'),
@@ -546,6 +546,91 @@
     }
     return out;
   }
+  function numWrap(text) {
+    var w = document.createElement('span');
+    w.className = 'numwrap';
+    var r = document.createElement('span');
+    r.className = 'tagrow';
+    w.appendChild(r);
+    var x = document.createElement('span');
+    x.className = 'curnum';
+    x.textContent = text;
+    w.appendChild(x);
+    return w;
+  }
+  function opSpan(t2) {
+    var e = document.createElement('span');
+    e.className = 'opnum';
+    e.textContent = t2;
+    return e;
+  }
+  function badgeSpan(text, done) {
+    var b = document.createElement('span');
+    b.className = 'exprbadge' + (done ? ' done' : '');
+    b.textContent = text;
+    return b;
+  }
+  function chip(text) {
+    var b = document.createElement('span');
+    b.className = 'tracechip';
+    b.textContent = text;
+    return b;
+  }
+  var KIND_TAG = { both: '两端都种', one: '只种一端', none: '两端都不种', close: '绕着圈种', reverse: '反着求' };
+  function badgeOf(d) {
+    if (d.kind === 'both') return '+1';
+    if (d.kind === 'one' || d.kind === 'close') return '同段数';
+    return '−1';
+  }
+  /* 算式四件套（AX-04）：原题 → 算式 + 〔+1/−1〕徽章 → 痕迹 */
+  function renderTrainExpr() {
+    var c = S.train.card;
+    if (!c) return;
+    var st = S.train.stage;
+    var d = (st === 'solo' && c.solo) ? c.solo : c;
+    var used = (S.train.cardDone || S.train.stageDone) ? 2 : (st === 'see' ? 0 : S.train.step);
+    if (c.kind === 'concept') {
+      el.tExprOrig.textContent = '比一比';
+      el.tExprCur.innerHTML = '';
+      el.tTraces.innerHTML = '';
+      el.tExprCur.textContent = '棵数和段数的关系';
+      return;
+    }
+    el.tExprOrig.textContent = c.kind === 'reverse'
+      ? ('原题：每 ' + d.gap + ' 米一棵，共 ' + d.trees + ' 棵')
+      : (c.kind === 'close'
+        ? ('原题：一圈 ' + d.length + ' 米，每 ' + d.gap + ' 米')
+        : ('原题：长 ' + d.length + ' 米，每 ' + d.gap + ' 米一棵'));
+    el.tExprCur.innerHTML = '';
+    el.tTraces.innerHTML = '';
+    if (!used) return;
+    var row = document.createElement('span');
+    row.className = 'currow';
+    if (used === 1 && c.kind === 'reverse') {
+      row.appendChild(opSpan('(')); row.appendChild(numWrap(String(d.trees))); row.appendChild(opSpan('−')); row.appendChild(numWrap('1'));
+      row.appendChild(opSpan(')')); row.appendChild(opSpan('=')); row.appendChild(numWrap(String(d.segments))); row.appendChild(opSpan('段'));
+    } else if (used === 1) {
+      row.appendChild(numWrap(String(d.length))); row.appendChild(opSpan('÷')); row.appendChild(numWrap(String(d.gap)));
+      row.appendChild(opSpan('=')); row.appendChild(numWrap(String(d.segments))); row.appendChild(opSpan('段'));
+    } else if (c.kind === 'reverse') {
+      row.appendChild(opSpan('(')); row.appendChild(numWrap(String(d.trees))); row.appendChild(opSpan('−')); row.appendChild(numWrap('1'));
+      row.appendChild(opSpan(')')); row.appendChild(opSpan('×')); row.appendChild(numWrap(String(d.gap)));
+      row.appendChild(opSpan('=')); row.appendChild(numWrap(String(d.length))); row.appendChild(opSpan('米'));
+    } else if (c.kind === 'both') {
+      row.appendChild(numWrap(String(d.segments))); row.appendChild(opSpan('+')); row.appendChild(numWrap('1'));
+      row.appendChild(opSpan('=')); row.appendChild(numWrap(String(d.trees))); row.appendChild(opSpan('棵'));
+    } else if (c.kind === 'none') {
+      row.appendChild(numWrap(String(d.segments))); row.appendChild(opSpan('−')); row.appendChild(numWrap('1'));
+      row.appendChild(opSpan('=')); row.appendChild(numWrap(String(d.trees))); row.appendChild(opSpan('棵'));
+    } else {
+      row.appendChild(numWrap(String(d.segments))); row.appendChild(opSpan('=')); row.appendChild(numWrap(String(d.trees))); row.appendChild(opSpan('棵'));
+    }
+    row.appendChild(badgeSpan(badgeOf(d), used >= 2));
+    el.tExprCur.appendChild(row);
+    el.tTraces.appendChild(chip('间隔 ' + d.segments));
+    el.tTraces.appendChild(chip(KIND_TAG[d.kind] + ' → ' + badgeOf(d)));
+    if (used >= 2) el.tTraces.appendChild(chip((c.kind === 'reverse' ? '全长 ' + d.length + ' 米' : '棵数 ' + d.trees)));
+  }
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
   function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
   function openTrain(idx) {
@@ -570,12 +655,7 @@
       p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
     el.tTitle.textContent = c.title;
-    el.tExpr.textContent = c.kind === 'concept' ? '比一比'
-      : (c.kind === 'reverse'
-        ? ('每 ' + d.gap + ' 米一棵，共 ' + d.trees + ' 棵')
-        : (c.kind === 'close'
-          ? ('一圈 ' + d.length + ' 米，每 ' + d.gap + ' 米')
-          : ('长 ' + d.length + ' 米，每 ' + d.gap + ' 米一棵')));
+    renderTrainExpr();
     el.tBody.innerHTML = '';
 
     if (st === 'see') {
@@ -628,13 +708,17 @@
       }
       if (S.train.stage === 'guided') {
         var cr = S.train.card;
+        S.train.stageDone = true;
+        renderTrainExpr();
         S.train.stage = 'solo';
         S.train.step = 0;
         S.train.steps = trainSteps(cr, true);
         tSay('ok', '换一题，你来！');
-        setTimeout(renderTrain, 1400);
+        setTimeout(function () { S.train.stageDone = false; renderTrain(); }, 1400);
         return;
       }
+      S.train.stageDone = true;
+      renderTrainExpr();
       el.tNext.hidden = true;
       if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
         TRAIN_PASS.push(S.train.card.id);
@@ -1227,6 +1311,11 @@
     openTrain: openTrain,
     trainAnswer: trainAnswer,
     trainNext: function () { el.tNext.click(); },
+    trainExpr: function () {
+      var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.curnum,.opnum'), function (x) { return x.textContent; }).join('') : '';
+      if (!cur && el.tExprCur) cur = el.tExprCur.textContent;
+      return { orig: el.tExprOrig ? el.tExprOrig.textContent : '', cur: cur, chips: el.tTraces ? [].map.call(el.tTraces.children, function (b) { return b.textContent; }) : [] };
+    },
     trainStage: function () { return S.train && S.train.stage; },
     trainIndex: function () { return S.train && S.train.i; },
     trainDone: function () { return trainAll(); },

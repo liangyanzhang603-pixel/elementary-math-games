@@ -1075,6 +1075,76 @@
       { q: isH ? '高是几格？' : '面积是多少格？', opts: shuffleArr(opts2), ok: String(ans), tip: '算出来是 ' + ans }
     ];
   }
+  function numWrap(text) {
+    var w = document.createElement('span');
+    w.className = 'numwrap';
+    var r = document.createElement('span');
+    r.className = 'tagrow';
+    w.appendChild(r);
+    var x = document.createElement('span');
+    x.className = 'curnum';
+    x.textContent = text;
+    w.appendChild(x);
+    return w;
+  }
+  function opSpan(t2) {
+    var e = document.createElement('span');
+    e.className = 'opnum';
+    e.textContent = t2;
+    return e;
+  }
+  function badgeSpan(text, done) {
+    var b = document.createElement('span');
+    b.className = 'exprbadge' + (done ? ' done' : '');
+    b.textContent = text;
+    return b;
+  }
+  function chip(text) {
+    var b = document.createElement('span');
+    b.className = 'tracechip';
+    b.textContent = text;
+    return b;
+  }
+  /* 算式四件套（AX-04）：原题 → 公式算式 + 徽章 → 痕迹 */
+  function exprParts(d) {
+    if (d.shape === 'para') return [String(d.base), '×', String(d.height)];
+    if (d.shape === 'tri') return [String(d.base), '×', String(d.height), '÷', '2'];
+    if (d.shape === 'trap') return ['(', String(d.top), '+', String(d.base), ')', '×', String(d.height), '÷', '2'];
+    return [String(d.area), '×', '2', '÷', '(', String(d.top), '+', String(d.base), ')'];
+  }
+  function badgeOf(d) {
+    return d.shape === 'para' ? '不用 ÷2' : (d.shape === 'htrap' ? '先 ×2' : '÷ 2');
+  }
+  function tracesOf(d) {
+    if (d.shape === 'para') return ['底 ' + d.base, '高 ' + d.height];
+    if (d.shape === 'tri') return ['底 ' + d.base, '高 ' + d.height, '再要一块 → ÷2'];
+    if (d.shape === 'trap') return ['上底 ' + d.top + ' + 下底 ' + d.base + ' = ' + (d.top + d.base), '× 高 ' + d.height, '÷2'];
+    return ['面积 ×2 = ' + (d.area * 2), '上底+下底 = ' + (d.top + d.base)];
+  }
+  function renderTrainExpr() {
+    var c = S.train.card;
+    if (!c) return;
+    var st = S.train.stage;
+    var d = (st === 'solo' && c.solo) ? c.solo : c;
+    var used = (S.train.cardDone || S.train.stageDone) ? 2 : (st === 'see' ? 0 : S.train.step);
+    var ans = d.shape === 'htrap' ? d.height : d.area;
+    el.tExprOrig.textContent = '原题：' + d.given;
+    el.tExprCur.innerHTML = '';
+    el.tTraces.innerHTML = '';
+    if (!used) return;
+    var row = document.createElement('span');
+    row.className = 'currow';
+    exprParts(d).forEach(function (v) {
+      if (/^[\d.]+$/.test(v)) row.appendChild(numWrap(v));
+      else row.appendChild(opSpan(v));
+    });
+    row.appendChild(opSpan('='));
+    row.appendChild(used >= 2 ? numWrap(String(ans)) : opSpan('?'));
+    row.appendChild(badgeSpan(badgeOf(d), used >= 2));
+    el.tExprCur.appendChild(row);
+    tracesOf(d).forEach(function (t) { el.tTraces.appendChild(chip(t)); });
+    if (used >= 2) el.tTraces.appendChild(chip('面积 ' + ans));
+  }
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
   function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
   function openTrain(idx) {
@@ -1096,7 +1166,7 @@
       p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
     el.tTitle.textContent = c.title;
-    el.tExpr.textContent = d.given;
+    renderTrainExpr();
     el.tBody.innerHTML = '';
     if (st === 'see') {
       var ul = document.createElement('ul');
@@ -1141,13 +1211,17 @@
       }
       if (S.train.stage === 'guided') {
         var cr = S.train.card;
+        S.train.stageDone = true;
+        renderTrainExpr();
         S.train.stage = 'solo';
         S.train.step = 0;
         S.train.steps = trainSteps(cr, true);
         tSay('ok', '换一题，你来！');
-        setTimeout(renderTrain, 1400);
+        setTimeout(function () { S.train.stageDone = false; renderTrain(); }, 1400);
         return;
       }
+      S.train.stageDone = true;
+      renderTrainExpr();
       el.tNext.hidden = true;
       if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
         TRAIN_PASS.push(S.train.card.id);
@@ -1242,7 +1316,7 @@
       p0: $('p0'), p1: $('p1'), p2: $('p2'), pTrain: $('pTrain'),
       btnTrain: $('btnTrain'), trainBack: $('trainBack'),
       tPill: $('tPill'), tStagePill: $('tStagePill'), tSteps: $('tSteps'),
-      tTitle: $('tTitle'), tExpr: $('tExpr'), tBody: $('tBody'),
+      tTitle: $('tTitle'), tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
       tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
       npcLine: $('npcLine'), btnStart: $('btnStart'),
       lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
@@ -1344,6 +1418,11 @@
     openTrain: openTrain,
     trainAnswer: trainAnswer,
     trainNext: function () { el.tNext.click(); },
+    trainExpr: function () {
+      var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.curnum,.opnum'), function (x) { return x.textContent; }).join('') : '';
+      if (!cur && el.tExprCur) cur = el.tExprCur.textContent;
+      return { orig: el.tExprOrig ? el.tExprOrig.textContent : '', cur: cur, chips: el.tTraces ? [].map.call(el.tTraces.children, function (b) { return b.textContent; }) : [] };
+    },
     trainStage: function () { return S.train && S.train.stage; },
     trainIndex: function () { return S.train && S.train.i; },
     trainDone: function () { return trainAll(); },
