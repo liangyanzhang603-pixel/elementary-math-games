@@ -7,9 +7,12 @@
      1. 每张卡都有 solo（自己来用的同类新题）
      2. 「跟做」与「自己来」是**不同的例子**（a/b 不能全一样）
      3. 两轮答案也不能一样（避免"换个数字、答案没变"的假新题）
-     4. 数值自洽：
+     4. 数值自洽（按游戏形状分派）：
         A1 式（小数乘法）：ip = ia×ib，answer = ip ÷ 10^(da+db)
         A2 式（小数除法）：movedA/movedB = a,b 搬 k 位；q = movedA ÷ movedB
+        A3 式（移项过桥）：rhs 依次取反运算 = x；代回原方程 = rhs
+        B1 式（面积剪拼）：按 shape 校验面积 / 反求高
+        D1 式（植树问题）：segments = length ÷ gap；棵数与情况自洽（both+1 / one / none−1 / close 相等）
      5. 概念卡：跟做与自己来的题目/正确选项要不同
    ========================================================= */
 const fs = require('fs');
@@ -65,6 +68,27 @@ function checkShape(id, d) {
     errs.push(id + ' 反推高 ' + d.height + ' ≠ ' + f1(d.area * 2 / (d.top + d.base)));
   }
   if (!d.given || String(d.given).indexOf('格') < 0) errs.push(id + ' given 写法异常');
+}
+/* D1 式（植树问题）：interval / trees 自洽 */
+const TREES_OF = (kind, seg) => kind === 'both' ? seg + 1
+  : kind === 'one' ? seg
+    : kind === 'none' ? seg - 1
+      : seg;   // close
+function checkPlanting(id, d) {
+  if (!d || !d.kind) return;
+  const kinds = ['both', 'one', 'none', 'close', 'reverse'];
+  if (!kinds.includes(d.kind)) { errs.push(id + ' kind 非法：' + d.kind); return; }
+  if (!(Number(d.gap) > 0)) errs.push(id + ' gap 应为正数');
+  if (d.kind === 'reverse') {
+    if (Number(d.segments) !== Number(d.trees) - 1) errs.push(id + ' 反求时 segments 应为 trees − 1');
+    if (Number(d.length) !== Number(d.segments) * Number(d.gap)) errs.push(id + ' 反求全长 = 段数 × 间隔');
+  } else {
+    if (Number(d.length) % Number(d.gap) !== 0) errs.push(id + ' 全长不能被间隔整除');
+    if (Number(d.segments) !== Number(d.length) / Number(d.gap)) errs.push(id + ' segments ≠ length ÷ gap');
+    if (Number(d.trees) !== TREES_OF(d.kind, Number(d.segments))) {
+      errs.push(id + ' 棵数 ' + d.trees + ' ≠ ' + d.kind + ' 应有的 ' + TREES_OF(d.kind, Number(d.segments)));
+    }
+  }
 }
 function checkMath(id, d) {
   if (d.ip !== undefined) {
@@ -126,6 +150,22 @@ files.forEach(file => {
       }
       checkShape(id + '/跟做', c);
       checkShape(id + '/自己来', c.solo);
+      return;
+    }
+
+    /* D1 式（植树问题）：kind / length / gap / segments / trees */
+    if (c.kind && c.gap !== undefined) {
+      const key = d => String(d.kind) + '/' + d.length + '/' + d.gap;
+      if (key(c) === key(c.solo)) {
+        errs.push(id + ' 「跟做」与「自己来」是同一道题：' + c.kind + ' ' + c.length + ' 米 / 每 ' + c.gap + ' 米');
+      }
+      const ans1 = c.kind === 'reverse' ? c.length : c.trees;
+      const ans2 = c.solo.kind === 'reverse' ? c.solo.length : c.solo.trees;
+      if (String(ans1) === String(ans2)) {
+        errs.push(id + ' 两轮答案相同（' + ans1 + '），换数字但答案没变，容易被记答案');
+      }
+      checkPlanting(id + '/跟做', c);
+      checkPlanting(id + '/自己来', c.solo);
       return;
     }
 

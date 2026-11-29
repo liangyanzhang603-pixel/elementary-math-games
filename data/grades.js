@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.6.2',
+  appVersion: 'v0.7.0',
   defaultGrade: 5,
   grades: [
     {
@@ -57,8 +57,9 @@ window.GRADES = {
               pitch: '自己量底和高，沿高剪一刀拼成长方形；三角形梯形再要一块，÷2 自己说。' },
             { code: 'C1', name: '双骰押注', topic: '可能性', star: '★★☆', icon: '🎲',
               status: 'planned', pitch: '押 5—9 还是 10—12，掷 20 次看统计表，组合多的那边果然赢。' },
-            { code: 'D1', name: '种树规划师', topic: '植树问题', star: '★★★', icon: '🌳',
-              status: 'planned', pitch: '20 米每隔 5 米种树，切换两端种 / 只种一端，棵数自己数出来。' },
+            { code: 'D1', name: '种树规划师', topic: '植树问题', star: '★★☆', icon: '🌳',
+              status: 'ready', play: 'prototypes/D1/index.html', progress: 'd1.done', levels: 5,
+              pitch: '先算间隔数，再拖树苗到刻度点；+1 / 不变 / −1 自己数出来，环路首尾重合。' },
             { code: 'SUITE', name: '综合练习（8 合 1）', topic: '空间 + 计算合集', star: '★★☆', icon: '🧩',
               status: 'ready', play: 'suite/space-thinking.html',
               pitch: '已有的 8 个游戏合集：展开图、剪拼、装盒子、旋转、对称轴、速算、拼算式、方程。' }

@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "game": "D1",
+  "title": "种树规划师",
+  "subtitle": "一路花木苗圃",
+  "rule": "先算间隔数，再看头尾种不种：直路是 +1 / 不变 / −1，绕着圈的跟段数一样多。",
+  "training": {
+    "intro": "学一学：6 张卡",
+    "cards": [
+      {
+        "id": "T1",
+        "kind": "both",
+        "title": "两端都种",
+        "length": 20,
+        "gap": 5,
+        "segments": 4,
+        "trees": 5,
+        "why": ["先算间隔：20 ÷ 5 = 4", "4 段，两头各种一棵", "棵数 = 4 + 1 = 5"],
+        "solo": { "kind": "both", "length": 30, "gap": 6, "segments": 5, "trees": 6 }
+      },
+      {
+        "id": "T2",
+        "kind": "one",
+        "title": "只种一端",
+        "length": 20,
+        "gap": 5,
+        "segments": 4,
+        "trees": 4,
+        "why": ["桥头那端立界桩", "一头封住，一段一棵", "棵数 = 4"],
+        "solo": { "kind": "one", "length": 18, "gap": 6, "segments": 3, "trees": 3 }
+      },
+      {
+        "id": "T3",
+        "kind": "none",
+        "title": "两端都不种",
+        "length": 20,
+        "gap": 5,
+        "segments": 4,
+        "trees": 3,
+        "why": ["两头都是出入口", "4 段减 1", "棵数 = 3"],
+        "solo": { "kind": "none", "length": 25, "gap": 5, "segments": 5, "trees": 4 }
+      },
+      {
+        "id": "T4",
+        "kind": "close",
+        "title": "圆形花坛种一圈",
+        "length": 20,
+        "gap": 5,
+        "segments": 4,
+        "trees": 4,
+        "why": ["圆环首尾是同一个点", "没有头也没有尾", "棵数 = 段数 = 4"],
+        "solo": { "kind": "close", "length": 30, "gap": 5, "segments": 6, "trees": 6 }
+      },
+      {
+        "id": "T5",
+        "kind": "reverse",
+        "title": "反着求全长",
+        "length": 42,
+        "gap": 6,
+        "segments": 7,
+        "trees": 8,
+        "why": ["8 棵树中间是 7 段", "7 × 6 = 42 米"],
+        "solo": { "kind": "reverse", "length": 45, "gap": 5, "segments": 9, "trees": 10 }
+      },
+      {
+        "id": "T6",
+        "kind": "concept",
+        "title": "对照一下",
+        "q": "哪种情况棵数 = 间隔数？",
+        "opts": ["两端都种", "只种一端", "两端都不种"],
+        "ok": 1,
+        "why": "一头封住，正好一段一棵",
+        "solo": {
+          "q": "哪种情况棵数比间隔数少 1？",
+          "opts": ["两端都种", "只种一端", "两端都不种"],
+          "ok": 2,
+          "why": "两头都封住，每段一棵还多出一棵"
+        }
+      }
+    ]
+  },
+  "levels": [
+    {
+      "id": "D1-1",
+      "kind": "both",
+      "customer": "校长",
+      "item": "学校门口的小路",
+      "order": "校门口要种一排树：20 米，每 5 米一棵，两头都要种。",
+      "length": 20,
+      "gap": 5,
+      "segments": 4,
+      "trees": 5,
+      "blocked": [],
+      "slots": [0, 5, 10, 15, 20],
+      "ask": { "q": "一共要种几棵？", "unit": "棵", "answer": 5 },
+      "wrongs": [
+        [4, "只数了间隔，头尾还空着"],
+        [6, "20 米最多 5 棵"],
+        [20, "20 是米数，不是棵数"]
+      ],
+      "why": "4 段 + 头尾 = 5 棵",
+      "hint": "先算 20 ÷ 5 = 4 段；两头都要有树",
+      "tag": "两端种"
+    },
+    {
+      "id": "D1-2",
+      "kind": "one",
+      "customer": "渡口大叔",
+      "item": "河边步道",
+      "order": "河边步道 20 米，每 5 米一棵；桥头那端不能种。",
+      "length": 20,
+      "gap": 5,
+      "segments": 4,
+      "trees": 4,
+      "blocked": ["left"],
+      "slots": [5, 10, 15, 20],
+      "ask": { "q": "一共要种几棵？", "unit": "棵", "answer": 4 },
+      "wrongs": [
+        [5, "当成两端都种了"],
+        [3, "当成两端都不种了"],
+        [8, "段数又加了一遍"]
+      ],
+      "why": "一头封住，一段一棵",
+      "hint": "桥头立着界桩；那头空出来",
+      "tag": "只种一端"
+    },
+    {
+      "id": "D1-3",
+      "kind": "none",
+      "customer": "花坛管理员",
+      "item": "商场门口花坛边",
+      "order": "商场门口 20 米，每 5 米一棵；两头都是出入口。",
+      "length": 20,
+      "gap": 5,
+      "segments": 4,
+      "trees": 3,
+      "blocked": ["left", "right"],
+      "slots": [5, 10, 15],
+      "ask": { "q": "一共要种几棵？", "unit": "棵", "answer": 3 },
+      "wrongs": [
+        [4, "当成只种一端了"],
+        [5, "当成两端都种了"],
+        [2, "连中间也算少了"]
+      ],
+      "why": "两头让出来，4 段减 1",
+      "hint": "两头都让出来；4 段减 1",
+      "tag": "都不种"
+    },
+    {
+      "id": "D1-4",
+      "kind": "close",
+      "customer": "园艺师傅",
+      "item": "圆形花坛",
+      "order": "镇中心圆形花坛种一圈：一圈 20 米，每 5 米一棵。",
+      "length": 20,
+      "gap": 5,
+      "segments": 4,
+      "trees": 4,
+      "blocked": ["loop"],
+      "slots": [0, 5, 10, 15],
+      "ask": { "q": "一圈要种几棵？", "unit": "棵", "answer": 4 },
+      "wrongs": [
+        [5, "直路才 +1，环路没有头尾"],
+        [3, "环路不能减 1"],
+        [6, "多算了两棵"]
+      ],
+      "why": "首尾碰上了，段数就是棵数",
+      "hint": "首尾是同一个点；数数几个间隔",
+      "tag": "种一圈"
+    },
+    {
+      "id": "D1-5",
+      "kind": "reverse",
+      "customer": "镇长",
+      "item": "林荫道验收",
+      "order": "林荫道每隔 6 米一棵，两头都种，一共 8 棵 —— 这条路多长？",
+      "length": 42,
+      "gap": 6,
+      "segments": 7,
+      "trees": 8,
+      "blocked": [],
+      "slots": [],
+      "ask": { "q": "这条路全长多少米？", "unit": "米", "answer": 42, "opts": [42, 48, 36, 54] },
+      "wrongs": [
+        [48, "8 × 6，忘了先减 1"],
+        [36, "6 段不是 7 段"],
+        [54, "棵数比段数多 1"]
+      ],
+      "why": "8 − 1 = 7 段，7 × 6 = 42",
+      "hint": "先 8 − 1 = 7 段，再乘 6",
+      "tag": "反着求"
+    }
+  ]
+}

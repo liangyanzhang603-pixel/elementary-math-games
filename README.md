@@ -50,7 +50,8 @@ data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这
 | **A2 小数除法：除号搬家** | `docs/games/A2-decimal-divide.md` + `levels/A2.json` + `prototypes/A2/` | ✅ 可玩（5 关） |
 | **A3 简易方程：移项过桥** | `docs/games/A3-equation-bridge.md` + `levels/A3.json` + `prototypes/A3/` | ✅ 可玩（6 关） |
 | **B1 多边形的面积：方格纸剪拼** | `docs/games/B1-storyboard.md` + `B1-polygon-area.md` + `levels/B1.json` + `prototypes/B1/` | ✅ 可玩（4 关） |
-| 其余 11 个知识点（A4~A8、B2/B3、C1/C2、D1/D2） | `docs/04-game-index.md` | 已归纳成游戏形式，逐个开工 |
+| **D1 植树问题：种树规划师** | `docs/games/D1-storyboard.md` + `D1-planting-trees.md` + `levels/D1.json` + `prototypes/D1/` | ✅ 已交付 v0.7.0 |
+| 其余 10 个知识点（A4~A8、B2/B3、C1/C2、D2） | `docs/04-game-index.md` | 已归纳成游戏形式，逐个开工 |
 | 孩子日常练习用的**整合版**（单文件 8 个游戏） | `suite/space-thinking.html` | ✅ 已有（Hub 里的「综合练习」卡） |
 
 > `prototypes/` 与 `suite/space-thinking.html` 是两套并行的东西：
