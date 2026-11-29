@@ -51,21 +51,41 @@ if (Test-Path $credFile) {
   $keep = @(Get-Content $credFile -Encoding UTF8 | Where-Object { $_ -and ($_ -notmatch '@github\.com\s*$') })
 }
 $line = "https://$($User):$token@github.com"
-Set-Content -Path $credFile -Value ($keep + $line) -Encoding UTF8
+$all = @($keep + $line)
+# 关键：必须不带 BOM！PS 5.1 的 Set-Content -Encoding UTF8 会写 BOM，git 就读不到 token
+[IO.File]::WriteAllText($credFile, (($all -join "`r`n") + "`r`n"), (New-Object System.Text.UTF8Encoding($false)))
 try { (Get-Item $credFile).Attributes = 'Hidden' } catch { }
 
-# ---- 只对本仓库启用 store 助手 ----
-& git config --local credential.helper store
+# ---- 自检：文件不能带 BOM ----
+$head = [IO.File]::ReadAllBytes($credFile)
+if ($head.Length -lt 20 -or ($head[0] -eq 0xEF -and $head[1] -eq 0xBB -and $head[2] -eq 0xBF)) {
+  Write-Host ''
+  Write-Host '凭据文件写入异常（带 BOM 或为空）。删掉它再运行一次本脚本。' -ForegroundColor Red
+  exit 1
+}
+
+# ---- 本仓库只走 store 助手：先写一个空值把全局的 manager 顶掉，再加 store ----
+& cmd /c 'git config --local credential.helper ""'
+& git config --local --add credential.helper store
+& git config --local http.sslBackend openssl
 if ($LASTEXITCODE -ne 0) { Write-Host '写 git 配置失败。' -ForegroundColor Red; exit 1 }
 
 Write-Host ''
 Write-Host '正在测试能不能连上仓库…' -ForegroundColor Yellow
 $env:GIT_TERMINAL_PROMPT = '0'
-& git -c http.sslBackend=openssl ls-remote origin -h refs/heads/main
+& git ls-remote origin -h refs/heads/main
 if ($LASTEXITCODE -ne 0) {
   Write-Host ''
   Write-Host '测试没通过。常见原因：token 没勾 repo / 复制不全 / 网络不通。' -ForegroundColor Red
   Write-Host '可以把这个窗口的内容发给我，我帮你看。' -ForegroundColor Red
+  exit 1
+}
+
+Write-Host ''
+Write-Host '正在测试 Push 权限…' -ForegroundColor Yellow
+& git push --dry-run origin HEAD:refs/heads/__push_check__
+if ($LASTEXITCODE -ne 0) {
+  Write-Host 'Push 测试没通过（多数是 token 少了 repo 权限）。' -ForegroundColor Red
   exit 1
 }
 

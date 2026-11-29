@@ -268,9 +268,12 @@
              → GitHub Pages 约 1 分钟后自动更新
 ```
 
-> **2026-11-29 更新（家长要求"最省事"）**：Commit 这一步由 AI 助手直接做，家长只管 **Push**。
-> 家长自己改文件时的备选：双击 `tools/commit-msg.bat`，自动生成中文提交说明（正文进剪贴板），
-> 也可以在 Desktop 里只勾选部分文件分批提交。
+> **2026-11-29 更新（家长要求"最省事"）**：**Commit 和 Push 都由 AI 助手直接做**，家长只管看结果。
+> 本机已配好命令行 Push：个人访问令牌（PAT，只勾 `repo`）存在 `%USERPROFILE%\.git-credentials`，
+> 本仓库用 `credential.helper=store`（已把全局 `manager` 顶掉）+ `http.sslBackend=openssl`。
+> 需要重配时双击 `tools/setup-push.bat`（注意：凭据文件**不能带 BOM**，脚本已内置自检）。
+> 家长自己改文件时的备选：`tools/commit-msg.bat` 生成中文提交说明；
+> 或在 Desktop 里只勾选部分文件分批提交。
 
 ### 10.2 Fetch / Pull 什么时候才需要
 
