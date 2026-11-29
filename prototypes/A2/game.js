@@ -709,7 +709,8 @@ function firstUnfinishedCard() {
     var ph = S.phase;
     var moved = (ph === 'calc' || ph === 'verify' || ph === 'done');
     var landing = (ph === 'move' && S.steps >= L.k && L.k > 0);
-    var showOrig = (ph !== 'check');
+    var dragging = (ph === 'move' && S.steps > 0);      /* 已经拖动过 */
+    var showOrig = (ph !== 'check') && (ph !== 'move' || dragging);
     /* 原题行（①看 时不显示，下面大字就是原题） */
     el.exprOrigLabel.hidden = !showOrig;
     el.exprGrid.classList.toggle('orig-off', !showOrig);   /* 原题整行收起 */
@@ -718,7 +719,7 @@ function firstUnfinishedCard() {
     if (moved || landing) fillRow('now', L.movedA, L.movedB, ph === 'done' ? L.q : '?');
     else fillRow('now', L.a, L.b, ph === 'done' ? L.q : '?');
     /* 箭头行：②搬 时显示；搬到位才变实线 */
-    var showArrow = (ph === 'move' && L.k > 0);
+    var showArrow = (ph === 'move' && L.k > 0 && dragging);
     if (showArrow) {
       var z0 = extraZeros(L.a, L.k);
       fillArrows('arr', landing, landing && z0 > 0 ? ('补 ' + z0 + ' 个 0') : '', landing ? ('搬 ' + L.k + ' 位') : ('拖 ' + L.k + ' 格'), false);
