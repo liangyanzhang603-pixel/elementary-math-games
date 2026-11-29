@@ -325,10 +325,11 @@ function firstUnfinishedCard() {
     tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
     npcLine: $('npcLine'), btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
     btnBack: $('btnBack'), lvPill: $('lvPill'), trPill: $('trPill'), stars: $('stars'),
-    receipt: $('receipt'), stepbar: $('stepbar'), expr: $('expr'),
+    receipt: $('receipt'), stepbar: $('stepbar'),
+    exprBlock: $('exprBlock'), exprOrig: $('exprOrig'), exprArrows: $('exprArrows'),
+    expr: $('exprNow'), exprNow: $('exprNow'), exprTraces: $('exprTraces'),
     pCheck: $('pCheck'), bTxt: $('bTxt'), checkOpts: $('checkOpts'),
-    pMove: $('pMove'), nums: $('nums'), numA: $('numA'), numB: $('numB'), track: $('track'), knob: $('knob'), moveStatus: $('moveStatus'),
-    moveBadge: $('moveBadge'), moveTags: $('moveTags'),
+    pMove: $('pMove'), track: $('track'), knob: $('knob'), moveStatus: $('moveStatus'),
     pCalc: $('pCalc'), calcQ: $('calcQ'), calcOpts: $('calcOpts'),
     pVerify: $('pVerify'), aTxt: $('aTxt'), verOpts: $('verOpts'),
     feedback: $('feedback'), btnUndo: $('btnUndo'), btnReset: $('btnReset'), btnHint: $('btnHint'), btnNext: $('btnNext'),
@@ -661,6 +662,54 @@ function firstUnfinishedCard() {
   }
   function pushHist() { S.hist.push(snapshot()); if (S.hist.length > 30) S.hist.shift(); }
 
+  /* 算式块（v0.9.4）：原题 → 箭头（搬完长出）→ 现在 → ③④ 缩成一行痕迹 */
+  function exprRow(a, b, tail) {
+    return '<span class="num a">' + a + '</span><span class="op">÷</span>' +
+      '<span class="num b">' + b + '</span><span class="eq">=</span>' +
+      '<span class="qm">' + tail + '</span>';
+  }
+  function arrowRow(L, on, badgeTxt) {
+    var z = extraZeros(L.a, L.k);
+    var up = on ? '<span class="arrline"></span>' : '<span class="arrline ghost"></span>';
+    var chipPad = on && z > 0 ? '<span class="padchip">补 ' + z + ' 个 0</span>' : '';
+    return '<span class="arrownum">' + up + chipPad + '</span>' +
+      '<span class="arrop"></span>' +
+      '<span class="arrownum">' + (on ? '<span class="arrline"></span>' : '<span class="arrline ghost"></span>') + '</span>' +
+      '<span class="arrop"></span>' +
+      '<span class="arrownum"></span>' +
+      (badgeTxt ? '<span class="exprbadge' + (on ? '' : ' ghost') + '">' + badgeTxt + '</span>' : '');
+  }
+  function renderExprBlock() {
+    var L = S.L;
+    var ph = S.phase;
+    var moved = (ph === 'calc' || ph === 'verify' || ph === 'done');
+    var landing = (ph === 'move' && S.steps >= L.k && L.k > 0);
+    /* 原题行：①看 时不显示（下面的大字就是原题） */
+    el.exprOrig.hidden = (ph === 'check');
+    el.exprOrig.innerHTML = '<span class="origlabel">原题</span>' + exprRow(L.a, L.b, '?');
+    /* 现在行 */
+    el.exprNow.innerHTML = moved || landing
+      ? exprRow(L.movedA, L.movedB, ph === 'done' ? L.q : '?')
+      : exprRow(L.a, L.b, ph === 'done' ? L.q : '?');
+    /* 箭头行：只有 ②搬 且搬到位那一刻显示（长出动画） */
+    if (ph === 'move' && L.k > 0) {
+      el.exprArrows.hidden = false;
+      el.exprArrows.innerHTML = arrowRow(L, landing, landing ? ('搬 ' + L.k + ' 位') : ('拖 ' + L.k + ' 格'));
+    } else {
+      el.exprArrows.hidden = true;
+      el.exprArrows.innerHTML = '';
+    }
+    /* ③④ 的痕迹：缩成一行灰字 */
+    if (moved && L.k > 0) {
+      el.exprTraces.hidden = false;
+      var z2 = extraZeros(L.a, L.k);
+      el.exprTraces.textContent = L.a + ' ─▶ ' + L.movedA + '　' + L.b + ' ─▶ ' + L.movedB + (z2 > 0 ? '　补 ' + z2 + ' 个 0' : '');
+    } else {
+      el.exprTraces.hidden = true;
+      el.exprTraces.textContent = '';
+    }
+  }
+
   function render() {
     var L = S.L;
     if (!L) return;
@@ -680,7 +729,7 @@ function firstUnfinishedCard() {
       d.classList.toggle('on', i === cur);
     });
     /* 式子 / 面板 */
-    el.expr.innerHTML = '<span class="exprorig">原题</span>' + L.a + ' ÷ ' + L.b + ' = ' + (S.phase === 'done' ? L.q : '?');
+    renderExprBlock();
     el.pCheck.hidden = S.phase !== 'check';
     el.pMove.hidden = S.phase !== 'move';
     el.pCalc.hidden = S.phase !== 'calc';
@@ -703,11 +752,8 @@ function firstUnfinishedCard() {
     }
     /* ② 搬 */
     if (S.phase === 'move') {
-      el.numA.textContent = L.a;
-      el.numB.textContent = L.b;
       layoutTrack();
-      setKnobPos(0, false);
-      renderMoveTags(false);
+      setKnobPos(S.steps, false);
     }
     /* ③ 算 */
     if (S.phase === 'calc') {
@@ -788,29 +834,15 @@ function firstUnfinishedCard() {
       t.style.left = (g.left + g.step * i) + 'px';
     });
   }
-  function renderMoveTags(final) {
-    var L = S.L;
-    if (!L || !el.moveBadge) return;
-    el.moveBadge.hidden = false;
-    var k = final ? L.k : S.steps;
-    el.moveBadge.textContent = k === 0 ? '不用搬' : ('搬 ' + k + ' 位');
-    el.moveBadge.classList.toggle('done', !!final);
-    el.moveTags.innerHTML = '';
-    if (!final || Number(L.k) === 0) return;
-    el.moveTags.appendChild(chip(L.a + ' → ' + L.movedA));
-    el.moveTags.appendChild(chip(L.b + ' → ' + L.movedB));
-    var z = extraZeros(L.a, L.k);
-    if (z > 0) el.moveTags.appendChild(chip('补 ' + z + ' 个 0'));
-  }
   function setKnobPos(steps, live) {
     var g = trackGeom();
     el.knob.style.left = (g.left + g.step * steps) + 'px';
     if (live) {
-      el.numA.textContent = movedText(S.L.a, steps);
-      el.numB.textContent = movedText(S.L.b, steps);
+      var nA = el.exprNow.querySelector('.num.a'), nB = el.exprNow.querySelector('.num.b');
+      if (nA) nA.textContent = movedText(S.L.a, steps);
+      if (nB) nB.textContent = movedText(S.L.b, steps);
       var z = extraZeros(S.L.a, steps);
       el.moveStatus.textContent = '已搬 ' + steps + ' 位' + (z > 0 ? '（被除数补了 ' + z + ' 个 0）' : '');
-      renderMoveTags(false);
     }
   }
   function stepFromX(x) {
@@ -833,7 +865,7 @@ function firstUnfinishedCard() {
     if (!S.drag) return;
     e.preventDefault();
     var st = stepFromX(e.clientX);
-    if (st !== S.steps) { S.steps = st; setKnobPos(st, true); }
+    if (st !== S.steps) { S.steps = st; setKnobPos(st, true); if (S.phase === 'move') renderExprBlock(); }
   }
   function onKnobUp(e) {
     if (!S.drag) return;
@@ -845,10 +877,9 @@ function firstUnfinishedCard() {
     var st = S.steps;
     if (st === S.L.k) {
       pushHist();
-      el.numA.textContent = S.L.movedA;
-      el.numB.textContent = S.L.movedB;
-      pulse(el.numA, 'bump'); pulse(el.numB, 'bump');
-      renderMoveTags(true);
+      render();                    /* 搬到位：现在行换数、箭头长出 */
+      var nA2 = el.exprNow.querySelector('.num.a'), nB2 = el.exprNow.querySelector('.num.b');
+      pulse(nA2, 'bump'); pulse(nB2, 'bump');
       say('ok', '啪！两个数一起搬 ' + S.L.k + ' 位',
         S.L.a + ' → ' + S.L.movedA + '，' + S.L.b + ' → ' + S.L.movedB);
       setTimeout(function () { S.phase = 'calc'; render(); }, 800);
