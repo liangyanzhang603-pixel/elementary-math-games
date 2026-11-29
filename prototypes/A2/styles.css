@@ -185,3 +185,19 @@ body{
 .twhy b{color:var(--pri-d)}
 .tq{font-size:14.5px;font-weight:800;color:#33406b;margin:12px 0 8px;text-align:center;line-height:1.6}
 .tBody .opts{margin-top:6px}
+
+/* ================= 玩感动效（AX-13，无音效） ================= */
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+@keyframes gotit{0%{transform:translateY(0)}35%{transform:translateY(-5px) scale(1.03)}100%{transform:translateY(0)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.12);color:#ea8a2c}100%{transform:scale(1)}}
+.pop{animation:pop .42s ease}
+.gotit{animation:gotit .5s ease}
+.bump{animation:bump .36s ease}
+.expr.pop,.expr.gotit{display:block}
+.stars.pop{display:inline-block}
+@media (prefers-reduced-motion:reduce){
+  .pop,.gotit,.bump,.screen.on,.opt.wrong{animation:none!important}
+}
+
+/* 顶栏药丸兜底：万一文案仍偏长，也不许把布局撑宽（AX-14 无横向滚动） */
+.topbar .pill{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

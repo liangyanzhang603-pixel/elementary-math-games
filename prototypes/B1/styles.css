@@ -199,3 +199,6 @@ body{
 
 .actions{display:flex;gap:10px;margin-top:12px}
 .actions .btn{flex:1;min-height:52px}
+
+/* 顶栏药丸兜底（AX-14） */
+.topbar .pill{max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

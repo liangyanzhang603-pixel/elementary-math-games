@@ -237,3 +237,6 @@ body{
 
 /* P0 的关卡区是整块，不沿用游戏屏里关卡点的 flex 排布 */
 #p0 .lvs{display:block;margin:16px 0 0}
+
+/* 顶栏药丸兜底：文案再长也不许撑宽布局（AX-14） */
+.hud .pill,.topbar .pill{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

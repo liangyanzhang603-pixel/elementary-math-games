@@ -290,7 +290,7 @@ done
 | `area` | number | 原图形面积（格），自检用 |
 | `given` | object | **仅第 4 关**：`{area,top,base}` |
 | `showHow` | object | **仅第 4 关**：`{title,line}`，「👀 回去看拼法」浮层文案 |
-| `training` | string | 训练点（一句话，给结算页/家长看） |
+| `training` | string | 训练点（一句话，给提示/家长看；**顶栏药丸只显示代码里的短标签 `PILL[id]`**，不直接显示这句） |
 | `hint` | string | 💡 提示原文 |
 | `derive` | string[4] | 拼好后逐条亮出的推导四步（可含 `<b>`） |
 | `formula` | string | 公式一行（可含 `<b>`） |

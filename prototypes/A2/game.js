@@ -33,15 +33,15 @@
         "wrongs": [
           [
             "42",
-            "小数点丢了：商的小数点要和被除数对齐"
+            "商的小数点要和被除数对齐"
           ],
           [
             "0.42",
-            "小数点退多了：4.2 才对"
+            "小数点退多了，4.2 才对"
           ],
           [
             "4.02",
-            "小数点位置错，应该是 4.2"
+            "小数点往前挪一位，是 4.2"
           ]
         ]
       },
@@ -64,11 +64,11 @@
         "wrongs": [
           [
             "0.5",
-            "只把除数搬了（变成 2.5 ÷ 5）。两个数要一起搬"
+            "只搬了除数，两个数要一起搬"
           ],
           [
             "50",
-            "被除数多搬了一位（250 ÷ 5），搬的位数要一样"
+            "被除数多搬了一位"
           ],
           [
             "2.5",
@@ -95,15 +95,15 @@
         "wrongs": [
           [
             "0.24",
-            "只把除数搬了（6 ÷ 25）。两个数要一起搬"
+            "只搬了除数，两个数要一起搬"
           ],
           [
             "240",
-            "被除数多搬了一位（6000 ÷ 25），搬的位数要一样"
+            "被除数多搬了一位"
           ],
           [
             "2.4",
-            "搬完补 0 位数不对：6 要变成 600"
+            "6 要补两个 0 变成 600"
           ]
         ]
       },
@@ -126,15 +126,15 @@
         "wrongs": [
           [
             "6",
-            "小数点丢了：商的小数点要和被除数对齐"
+            "商的小数点要和被除数对齐"
           ],
           [
             "0.06",
-            "小数点退多了：0.6 才对"
+            "小数点退多了，0.6 才对"
           ],
           [
             "0.18",
-            "算错了：1.8 ÷ 3 = 0.6"
+            "1.8 ÷ 3 = 0.6，再算一次"
           ]
         ]
       },
@@ -157,15 +157,15 @@
         "wrongs": [
           [
             "3",
-            "只搬了一位（15 ÷ 5），0.05 要搬 2 位"
+            "0.05 要搬 2 位"
           ],
           [
             "300",
-            "被除数多搬了一位（1500 ÷ 5）"
+            "被除数多搬了一位"
           ],
           [
             "0.3",
-            "小数点位置错：150 ÷ 5 = 30"
+            "150 ÷ 5 = 30"
           ]
         ]
       }
@@ -589,9 +589,9 @@ function firstUnfinishedCard() {
   function render() {
     var L = S.L;
     if (!L) return;
-    /* 顶栏 */
+    /* 顶栏（AX-11：药丸只放 ≤5 字短标签，长句留给小票） */
     el.lvPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
-    el.trPill.textContent = L.training;
+    el.trPill.textContent = L.k === 0 ? '直接算' : ('搬 ' + L.k + ' 位');
     renderStars();
     /* 小票 */
     el.receipt.innerHTML =
@@ -669,6 +669,13 @@ function firstUnfinishedCard() {
   }
 
   /* ================= ① 看 ================= */
+  function pulse(node, cls) {
+    if (!node) return;
+    node.classList.remove(cls || 'pop');
+    void node.offsetWidth;
+    node.classList.add(cls || 'pop');
+    setTimeout(function () { node.classList.remove(cls || 'pop'); }, 520);
+  }
   function ansCheck(n, btn) {
     if (S.phase !== 'check') return;
     var ok = (n === S.L.k);
@@ -676,18 +683,19 @@ function firstUnfinishedCard() {
       btn.classList.add('right');
       pushHist();
       el.checkOpts.querySelectorAll('.opt').forEach(function (b) { if (b !== btn) b.classList.add('dim'); });
-      say('ok', '✅ 除数 ' + S.L.b + ' 有 ' + S.L.k + ' 位小数，要搬 ' + S.L.k + ' 位',
-        S.L.k === 0 ? '除数是整数，不用搬家 —— 直接算，注意商的小数点。' : '两个数都要搬 ' + S.L.k + ' 位，位数不够就补 0。');
+      pulse(el.expr, 'pop');
+      say('ok', S.L.k === 0 ? '啪！不用搬' : ('啪！搬 ' + S.L.k + ' 位'),
+        S.L.k === 0 ? '除数是整数，直接算。<br>商的小数点要对齐。' : ('除数 ' + S.L.b + ' 有 ' + S.L.k + ' 位小数，两个数一起搬。'));
       setTimeout(function () {
-        if (S.L.k === 0) { S.phase = 'calc'; render(); say('tip', '不用搬家，直接算', ''); }
-        else { S.phase = 'move'; render(); say('tip', '② 一起搬', '按住中间的把手，往右拖 ' + S.L.k + ' 格。'); }
+        if (S.L.k === 0) { S.phase = 'calc'; render(); say('tip', '直接算', ''); }
+        else { S.phase = 'move'; render(); say('tip', '② 一起搬', '按住把手往右拖 ' + S.L.k + ' 格。'); }
       }, 700);
       return;
     }
     S.errors++; loseStar(2);
     btn.classList.add('wrong');
     setTimeout(function () { btn.classList.remove('wrong'); }, 420);
-    say('no', '❌ 数错了小数位', S.L.b + ' 有 ' + S.L.k + ' 位小数，要搬 ' + S.L.k + ' 位。');
+    say('no', '咦？小数位看错', S.L.b + ' 有 ' + S.L.k + ' 位小数，就搬 ' + S.L.k + ' 位。');
   }
 
   /* ================= ② 搬（拖把手） ================= */
@@ -748,15 +756,16 @@ function firstUnfinishedCard() {
       pushHist();
       el.numA.textContent = S.L.movedA;
       el.numB.textContent = S.L.movedB;
-      say('ok', '✅ 两个数一起搬了 ' + S.L.k + ' 位：' + S.L.a + ' → ' + S.L.movedA + '，' + S.L.b + ' → ' + S.L.movedB,
-        '商不变！接下来算整数除法。');
+      pulse(el.numA, 'bump'); pulse(el.numB, 'bump');
+      say('ok', '啪！两个数一起搬 ' + S.L.k + ' 位',
+        S.L.a + ' → ' + S.L.movedA + '，' + S.L.b + ' → ' + S.L.movedB);
       setTimeout(function () { S.phase = 'calc'; render(); }, 800);
       return;
     }
     if (st < S.L.k) {
-      say('tip', '还差 ' + (S.L.k - st) + ' 位', '搬家杠再往右拖一点 —— 两个数要搬一样多。');
+      say('tip', '还差 ' + (S.L.k - st) + ' 位', '再往右拖一点');
     } else {
-      say('tip', '搬多了', '除数会被搬成更大的数，商就变了。把手拉回原处再来一次。');
+      say('tip', '搬多了', '商就变了，拉回原处');
     }
     S.steps = 0;
     setKnobPos(0, true);
@@ -770,7 +779,8 @@ function firstUnfinishedCard() {
       pushHist();
       S.phase = 'verify';
       render();
-      say('ok', '✅ ' + S.L.movedA + ' ÷ ' + S.L.movedB + ' = ' + S.L.q, '最后检查一下：商比被除数大还是小？');
+      pulse(el.expr, 'gotit');
+      say('ok', '啪！商是 ' + S.L.q, '再看看：商比被除数大还是小？');
       return;
     }
     S.errors++; loseStar(2);
@@ -779,7 +789,7 @@ function firstUnfinishedCard() {
     var why = '';
     S.L.wrongs.forEach(function (w) { if (String(w[0]) === v) why = w[1]; });
     el.calcOpts.querySelectorAll('.opt').forEach(function (b) { if (b.dataset.ok) b.classList.add('right'); });
-    say('no', '❌ 商不对', why + (why ? '。' : '') + '正确答案是 <b>' + S.L.q + '</b>。');
+    say('no', '咦？商不对', why + (why ? '。' : '') + '对的是 <b>' + S.L.q + '</b>');
   }
 
   /* ================= ④ 验 ================= */
@@ -794,19 +804,20 @@ function firstUnfinishedCard() {
       STARS[S.L.id] = Math.max(STARS[S.L.id] || 0, S.stars);
       sset(K_DONE, DONE); sset(K_STARS, STARS);
       render();
+      pulse(el.stars, 'pop');
       var chain = S.L.k > 0
-        ? S.L.a + ' ÷ ' + S.L.b + ' → 一起搬 ' + S.L.k + ' 位 → ' + S.L.movedA + ' ÷ ' + S.L.movedB + ' = ' + S.L.q
-        : S.L.a + ' ÷ ' + S.L.b + ' = ' + S.L.q + '（除数是整数，商的小数点对齐）';
+        ? '搬 ' + S.L.k + ' 位 → ' + S.L.movedA + ' ÷ ' + S.L.movedB + ' = ' + S.L.q
+        : '除数是整数，商的小数点对齐';
       say('ok', '🎉 ' + S.L.a + ' ÷ ' + S.L.b + ' = ' + S.L.q + '！',
-        chain + '。得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : ''));
+        chain + '<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : ''));
       return;
     }
     S.errors++; loseStar(2);
     btn.classList.add('wrong');
     setTimeout(function () { btn.classList.remove('wrong'); }, 420);
-    say('no', '❌ 大小反了', S.L.b + (S.L.bigger
-      ? ' 比 1 小，除以比 1 小的数，商反而<b>变大</b>（' + S.L.q + ' > ' + S.L.a + '）。'
-      : ' 比 1 大，商比被除数<b>小</b>（' + S.L.q + ' < ' + S.L.a + '）。'));
+    say('no', '咦？大小反了', S.L.b + (S.L.bigger
+      ? ' 比 1 小，商就变大'
+      : ' 比 1 大，商就变小') + '<br>' + S.L.q + (S.L.bigger ? ' > ' : ' < ') + S.L.a);
   }
 
   /* ================= 按钮 ================= */
@@ -831,7 +842,7 @@ function firstUnfinishedCard() {
   el.btnReset.onclick = function () { startLevel(S.i); say('tip', '已重来本关', '星级也回到三颗星，加油！'); };
   el.btnHint.onclick = function () {
     S.hintUsed = true; S.stars = 1; renderStars();
-    say('tip', '💡 提示（用过提示后本关最多 1 星）', S.L.hint);
+    say('tip', '💡 提示', S.L.hint + '<br><span style="font-size:12px">用过提示，本关最多 1 星</span>');
   };
   el.btnNext.onclick = function () {
     if (S.i + 1 < LEVELS.length) { startLevel(S.i + 1); return; }
@@ -840,8 +851,8 @@ function firstUnfinishedCard() {
   };
   el.btnClear.onclick = function () {
     if (!S.clearArm) {
-      S.clearArm = true; el.btnClear.textContent = '再点一次确认清除';
-      say('tip', '确定要清除进度吗？', '再点一次「再点一次确认清除」。');
+      S.clearArm = true; el.btnClear.textContent = '再点一次确认';
+      say('tip', '要清空进度吗？', '再点一次就清');
       setTimeout(function () { if (S.clearArm) { S.clearArm = false; el.btnClear.textContent = '清除进度'; } }, 4000);
       return;
     }

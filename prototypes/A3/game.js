@@ -459,6 +459,8 @@
 
   var OP = { add: '+', sub: '−', mul: '×', div: '÷' };
   var FLIP = { add: 'sub', sub: 'add', mul: 'div', div: 'mul' };
+  /* 顶栏药丸的短标签（AX-11：≤5 字；长篇留在 trainPill 之外的原理/提示里） */
+  var PILL = { 'A3-5': '两步·先减', 'A3-6': '两步·先移右' };
   var LEVELS = FALLBACK.levels;
   var TRAIN = FALLBACK.training;
 
@@ -620,7 +622,8 @@
   }
   function renderHud() {
     el.levelPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
-    el.trainPill.textContent = S.L.training;
+    /* AX-11：顶栏药丸只放短标签（训练点是整句，留给提示与原理栏） */
+    el.trainPill.textContent = PILL[S.L.id] || S.L.training;
     var total = S.L.steps.length;
     el.stepPill.textContent = S.phase === 'move'
       ? '第 ' + Math.min(S.step + 1, total) + ' / ' + total + ' 步'
