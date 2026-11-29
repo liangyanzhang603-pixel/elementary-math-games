@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#eef3ff" />
+<title>B1 方格纸剪拼 · 五年级多边形的面积</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <a class="hubback" id="hubback" href="../../index.html" hidden>← 游戏列表</a>
+
+  <!-- ================= P0 开始页 ================= -->
+  <section class="screen on" id="p0" data-state="fresh">
+    <div class="hero">
+      <span class="badge">B1 · 五年级 · 多边形的面积</span>
+      <h1>📐 方格纸剪拼</h1>
+      <p class="sub">海边纸艺小铺 · 不会算的，剪一剪、拼一拼</p>
+    </div>
+
+    <div class="npc">
+      <span class="face">🦀</span>
+      <p class="bubble" id="npcLine">今天你来当学徒。<br><b>不会算的，剪一剪、拼一拼，就变成会算的。</b></p>
+    </div>
+
+    <button class="btn primary big" id="btnStart" type="button">▶ 开工</button>
+
+    <div class="lvs">
+      <div class="lvshead"><h2>今天的 4 张订单</h2><span class="meta">难度 ★★☆ · 4 关</span></div>
+      <div class="lvgrid" id="lvgrid"></div>
+    </div>
+
+    <details class="rules">
+      <summary>ⓘ 规则（点一下看）</summary>
+      <p><b>平行四边形</b>：沿竖直的高剪下一块，移到另一边，就变成长方形（长 = 底，宽 = 高）。<br>
+         <b>三角形 / 梯形</b>：跟师傅再要一块一模一样的，转半圈拼成平行四边形，我们的那块是它的一半。<br>
+         本游戏固定<b>以下面那条横边为底</b>；高一定要竖直落到底边上，<b>斜边不是高</b>。</p>
+    </details>
+
+    <footer class="foot">
+      <span id="ver">v0.5.0</span> · 离线可玩 · 不收集任何数据
+      <button class="link" id="btnClear" type="button">清除进度</button>
+    </footer>
+  </section>
+
+  <!-- ================= P1 游戏主屏 ================= -->
+  <section class="screen" id="p1">
+    <div class="topbar">
+      <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="lvPill">第 1 / 4 关</span>
+      <span class="pill quiet" id="trainPill">训练点</span>
+      <div class="sp"></div>
+      <span class="stars" id="stars">⭐⭐⭐</span>
+    </div>
+
+    <div class="order" id="order"></div>
+
+    <div class="stepbar" id="stepbar">
+      <span class="sd" data-s="measure">① 量</span>
+      <span class="sd" data-s="guess">② 猜</span>
+      <span class="sd" data-s="act">③ 剪拼</span>
+      <span class="sd" data-s="ask">④ 算</span>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <p class="stagetip" id="stageTip"></p>
+    </div>
+
+    <!-- ① 量 -->
+    <div class="panel" id="pMeasure">
+      <p class="q" id="measureQ">先用尺子量一量：底几格、高几格？</p>
+      <p class="note" id="measureNote"></p>
+    </div>
+
+    <!-- ② 猜 -->
+    <div class="panel" id="pGuess" hidden>
+      <p class="q" id="guessQ">猜一猜</p>
+      <div class="opts three" id="guessOpts"></div>
+    </div>
+
+    <!-- ③ 剪拼 -->
+    <div class="panel" id="pAct" hidden>
+      <p class="q" id="actQ">剪一剪，拼一拼</p>
+      <div class="actrow">
+        <button class="btn primary" id="btnCut" type="button" hidden>✂️ 沿高剪</button>
+        <button class="btn primary" id="btnSecond" type="button" hidden>🧾 再要一块</button>
+        <button class="btn ghost" id="btnHow" type="button" hidden>👀 回去看拼法</button>
+      </div>
+      <p class="note" id="actNote"></p>
+    </div>
+
+    <!-- ④ 算 -->
+    <div class="panel" id="pAsk" hidden>
+      <p class="q" id="askQ">面积是多少？</p>
+      <div class="opts" id="askOpts"></div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="btnbar">
+      <button class="btn ghost" id="btnUndo" type="button">↶ 撤销</button>
+      <button class="btn ghost" id="btnReset" type="button">↺ 重来</button>
+      <button class="btn ghost" id="btnHint" type="button">💡 提示</button>
+      <button class="btn primary" id="btnNext" type="button" hidden>下一关 →</button>
+    </div>
+  </section>
+
+  <!-- ================= P2 验收单 ================= -->
+  <section class="screen" id="p2">
+    <h2 class="p2title">📋 验收单 <span id="p2cnt">0 / 4</span></h2>
+    <div class="slip" id="slipList"></div>
+    <p class="total" id="p2total"></p>
+    <div class="btnrow">
+      <button class="btn primary" id="btnAgain" type="button">↺ 再来一轮</button>
+      <button class="btn ghost" id="btnHome" type="button">回到订单选择</button>
+    </div>
+  </section>
+
+  <!-- ================= 浮层：提示卡 F2 ================= -->
+  <div class="layer" id="hintLayer" hidden>
+    <div class="card">
+      <h3>🦀 钳钳说</h3>
+      <p id="hintText"></p>
+      <p class="tiny">用完提示，这一关最多 1 星。</p>
+      <button class="btn primary" id="btnHintOk" type="button">知道了</button>
+    </div>
+  </div>
+
+  <!-- ================= 浮层：回去看拼法 F3 ================= -->
+  <div class="layer" id="howLayer" hidden>
+    <div class="card">
+      <h3 id="howTitle">👀 第 3 关是怎么拼的</h3>
+      <canvas id="howCv"></canvas>
+      <p class="howline" id="howLine"></p>
+      <button class="btn primary" id="btnHowOk" type="button">知道了</button>
+    </div>
+  </div>
+
+</div>
+<script src="game.js"></script>
+<script>
+/* 从入口页（index.html）点进来时，显示「← 游戏列表」 */
+(function () {
+  if (location.search.indexOf('from=hub') < 0) return;
+  var a = document.getElementById('hubback');
+  a.hidden = false;
+  a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;min-height:38px;' +
+    'padding:0 14px;border-radius:12px;background:#f2f5fd;color:#41527d;font:800 13px/1 system-ui;' +
+    'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
+})();
+</script>
+</body>
+</html>

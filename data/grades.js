@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.4.0',
+  appVersion: 'v0.5.0',
   defaultGrade: 5,
   grades: [
     {
@@ -53,7 +53,8 @@ window.GRADES = {
             { code: 'A8', name: '生活翻译配对', topic: '用字母表示数', star: '★★☆', icon: '🔤',
               status: 'planned', pitch: '把「单价 n 元买 2 本加 6 元邮费」拖到 2n+6 上。' },
             { code: 'B1', name: '方格纸剪拼', topic: '多边形的面积', star: '★★☆', icon: '📐',
-              status: 'planned', pitch: '沿高剪下三角形，拖到另一边拼成长方形，面积公式自己长出来。' },
+              status: 'ready', play: 'prototypes/B1/index.html', progress: 'b1.done', levels: 4,
+              pitch: '自己量底和高，沿高剪一刀拼成长方形；三角形梯形再要一块，÷2 自己说。' },
             { code: 'C1', name: '双骰押注', topic: '可能性', star: '★★☆', icon: '🎲',
               status: 'planned', pitch: '押 5—9 还是 10—12，掷 20 次看统计表，组合多的那边果然赢。' },
             { code: 'D1', name: '种树规划师', topic: '植树问题', star: '★★★', icon: '🌳',
