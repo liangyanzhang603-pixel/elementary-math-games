@@ -90,6 +90,28 @@ function checkPlanting(id, d) {
     }
   }
 }
+
+/* D2 式（找次品）：coins → best = ⌈log₃ coins⌉；power 卡 max = 3^times */
+const ceilLog3 = n => { let k = 0, v = 1; while (v < n) { v *= 3; k++; } return k; };
+function checkFind(id, d) {
+  if (!d) return;
+  if (d.coins !== undefined) {
+    if (!(Number(d.coins) >= 3)) errs.push(id + ' coins 应 ≥3');
+    if (Number(d.best) !== ceilLog3(Number(d.coins))) {
+      errs.push(id + ' best ' + d.best + ' ≠ ⌈log₃ ' + d.coins + '⌉ = ' + ceilLog3(Number(d.coins)));
+    }
+  }
+  if (d.times !== undefined) {
+    if (Number(d.max) !== Math.pow(3, Number(d.times))) {
+      errs.push(id + ' max ' + d.max + ' ≠ 3^' + d.times + ' = ' + Math.pow(3, Number(d.times)));
+    }
+  }
+  if (d.traces !== undefined && !Array.isArray(d.traces)) errs.push(id + ' traces 应为数组');
+  (d.questions || []).forEach((q, i) => {
+    if (!q.opts || q.opts.length < 3 || q.opts.length > 4) errs.push(id + ' 第' + (i + 1) + '问 opts 应为 3~4 个');
+    else if (!(q.ok >= 0 && q.ok < q.opts.length)) errs.push(id + ' 第' + (i + 1) + '问 ok 越界');
+  });
+}
 function checkMath(id, d) {
   if (d.ip !== undefined) {
     const want = Math.round(Number(d.a) * pow10(dec(d.a))) * Math.round(Number(d.b) * pow10(dec(d.b)));
@@ -169,6 +191,16 @@ files.forEach(file => {
       return;
     }
 
+    /* D2 式（找次品）：questions 数据驱动 */
+    if (c.questions && c.questions.length) {
+      const key = d => (d.questions || []).map(q => q.q + '|' + q.opts[q.ok]).join('//');
+      if (key(c) === key(c.solo)) {
+        errs.push(id + ' 「跟做」与「自己来」题目与正确答案全同：' + key(c).slice(0, 40));
+      }
+      checkFind(id + '/跟做', c);
+      checkFind(id + '/自己来', c.solo);
+      return;
+    }
     /* 例子是否相同（a、b 全一样 = 同一个例子） */
     const sameAB = String(c.a) === String(c.solo.a) && String(c.b) === String(c.solo.b);
     if (sameAB) errs.push(id + ' 「跟做」与「自己来」是同一个例子：' + c.a + ' ×/÷ ' + c.b);

@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.7.0',
+  appVersion: 'v0.8.0',
   defaultGrade: 5,
   grades: [
     {
@@ -39,7 +39,7 @@ window.GRADES = {
     },
     {
       id: 5, name: '五年级', short: '五', status: 'active',
-      note: '现在可以玩：小数点借还、除号搬家、移项过桥（3 个游戏 + 综合练习）。',
+      note: '现在可以玩：小数点借还、除号搬家、移项过桥、方格纸剪拼、种树规划师（上）+ 天平找次品（下）+ 综合练习。',
       terms: [
         {
           term: '上', name: '五年级上册',
@@ -80,8 +80,9 @@ window.GRADES = {
               status: 'planned', pitch: '搭好积木，分别拍正面、上面、左面，选出正确的视图。' },
             { code: 'C2', name: '数据侦探', topic: '折线统计图', star: '★★☆', icon: '📈',
               status: 'planned', pitch: '折线图上有几个点被遮住了，点开来读数值，再判断哪天上升最快。' },
-            { code: 'D2', name: '虚拟天平', topic: '找次品', star: '★★★', icon: '⚖️',
-              status: 'planned', pitch: '9 枚硬币里 1 枚偏轻，自己决定怎么分组称，比比谁用的次数少。' }
+            { code: 'D2', name: '天平找次品', topic: '找次品', star: '★★★', icon: '⚖️',
+              status: 'ready', play: 'prototypes/D2/index.html', progress: 'd2.done', levels: 5,
+              pitch: '自己把硬币分成三份、拖到天平上称；分得越匀，称得越少（5/9/8/27 枚 + 反推 3ⁿ）。' }
           ]
         }
       ]

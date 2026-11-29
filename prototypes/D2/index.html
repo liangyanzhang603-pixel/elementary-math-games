@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f3f6fb" />
+<title>D2 天平找次品 · 五年级找次品</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <a class="hubback" id="hubback" href="../../index.html" hidden>← 游戏列表</a>
+
+  <!-- ================= P0 开始页 ================= -->
+  <section class="screen on" id="p0" data-state="fresh">
+    <div class="hero">
+      <span class="badge">D2 · 五年级 · 找次品</span>
+      <h1>⚖️ 天平找次品</h1>
+      <p class="sub">叮当铸币厂 · 分得越匀，称得越少</p>
+    </div>
+
+    <div class="npc">
+      <span class="face">⚖️</span>
+      <p class="bubble" id="npcLine">今天你来当质检员。<br><b>分得越匀，称得越少。</b></p>
+    </div>
+
+    <button class="btn ghost big" id="btnTrain" type="button">🎓 学一学</button>
+    <button class="btn primary big" id="btnStart" type="button">▶ 开工</button>
+
+    <div class="lvs">
+      <div class="lvshead"><h2>今天的 5 张质检单</h2><span class="meta">难度 ★★★ · 5 关</span></div>
+      <div class="lvgrid" id="lvgrid"></div>
+    </div>
+
+    <details class="rules">
+      <summary>ⓘ 规则（点一下看）</summary>
+      <p>天平两边<b>放一样多</b>才肯称。称一次只有三种结果：左轻 / 右轻 / 一样重。
+        <b>次品在轻的那一边</b>；一样重就在<b>台面上</b>。每次把候选尽量平均分成三份，称得最少。</p>
+    </details>
+
+    <footer class="foot">
+      <span id="ver">v0.8.0</span> · 离线可玩 · 不收集任何数据
+      <button class="link" id="btnClear" type="button">清除进度</button>
+    </footer>
+  </section>
+
+  <!-- ================= 训练屏 ================= -->
+  <section class="screen" id="pTrain">
+    <div class="pthead">
+      <button class="back" id="trainBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="tPill">1 / 6</span>
+      <span class="pill quiet" id="tStagePill">① 看</span>
+      <div class="sp"></div>
+    </div>
+
+    <div class="pstepbar" id="tSteps">
+      <span class="psdot" data-s="see">① 看</span>
+      <i class="pline"></i>
+      <span class="psdot" data-s="guided">② 跟做</span>
+      <i class="pline"></i>
+      <span class="psdot" data-s="solo">③ 自己来</span>
+    </div>
+
+    <div class="tcard">
+      <h2 id="tTitle">读天平</h2>
+      <div class="tExprBox">
+        <div class="exprline orig" id="tExprOrig">原题：左盘 3 枚，右盘 3 枚</div>
+        <div class="exprline cur" id="tExprCur"></div>
+        <div class="traces" id="tTraces"></div>
+      </div>
+      <div id="tBody"></div>
+    </div>
+
+    <div class="feedback" id="tFeedback"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="tNext" type="button">跟我做</button>
+      <button class="btn ghost small" id="tSkip" type="button">退出</button>
+    </div>
+  </section>
+
+  <!-- ================= P1 质检台 ================= -->
+  <section class="screen" id="p1">
+    <div class="topbar">
+      <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="lvPill">第 1 / 5 关</span>
+      <span class="pill quiet" id="tagPill">5 枚</span>
+      <div class="sp"></div>
+      <span class="stars" id="stars">⭐⭐⭐</span>
+    </div>
+
+    <div class="order" id="order"></div>
+
+    <div class="stepbar" id="stepbar">
+      <span class="sd" data-s="split">① 分堆</span>
+      <span class="sd" data-s="weigh">② 称一称</span>
+      <span class="sd" data-s="claim">③ 找出来</span>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="balance" id="balance">
+        <div class="beam" id="beam"></div>
+        <div class="panwrap left" id="panLwrap">
+          <div class="rope"></div>
+          <div class="pan" id="panL" data-where="L"><span class="pannum" id="numL">0</span></div>
+        </div>
+        <div class="stand"></div>
+        <div class="panwrap right" id="panRwrap">
+          <div class="rope"></div>
+          <div class="pan" id="panR" data-where="R"><span class="pannum" id="numR">0</span></div>
+        </div>
+      </div>
+      <p class="verdict" id="verdict"></p>
+      <p class="stagetip" id="stageTip">把硬币拖到左盘 / 右盘，剩下的留在台面</p>
+    </div>
+
+    <div class="traybox">
+      <div class="trayhead"><span>待检区</span><span class="traycount" id="trayCount"></span></div>
+      <div class="tray" id="tray" data-where="tray"></div>
+    </div>
+
+    <div class="panel" id="pAct">
+      <div class="actrow">
+        <button class="btn primary" id="btnWeigh" type="button" disabled>⚖️ 称一称</button>
+        <button class="btn ghost" id="btnCollect" type="button" hidden>把好的收走</button>
+      </div>
+      <p class="note" id="actNote">两边要一样多，天平才肯称</p>
+    </div>
+
+    <div class="panel" id="pAsk" hidden>
+      <p class="q" id="askQ">称 4 次最多能从几枚里找出？</p>
+      <div class="opts" id="askOpts"></div>
+      <div class="actrow">
+        <button class="btn ghost" id="btnHowIt" type="button" hidden>👀 回去看规律</button>
+      </div>
+    </div>
+
+    <div class="records" id="records"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="btnbar">
+      <button class="btn ghost" id="btnUndo" type="button">↶ 撤销</button>
+      <button class="btn ghost" id="btnReset" type="button">↺ 重来</button>
+      <button class="btn ghost" id="btnHint" type="button">💡 提示</button>
+      <button class="btn primary" id="btnNext" type="button" hidden>下一关 →</button>
+    </div>
+  </section>
+
+  <!-- ================= P2 质检报告 ================= -->
+  <section class="screen" id="p2">
+    <h2 class="p2title">📋 质检报告 <span id="p2cnt">0 / 5</span></h2>
+    <div class="slip" id="slipList"></div>
+    <p class="total" id="p2total"></p>
+    <div class="btnrow">
+      <button class="btn primary" id="btnAgain" type="button">↺ 再来一轮</button>
+      <button class="btn ghost" id="btnHome" type="button">回到质检单</button>
+    </div>
+  </section>
+
+  <!-- ================= 浮层：提示卡 ================= -->
+  <div class="layer" id="hintLayer" hidden>
+    <div class="card">
+      <h3>⚖️ 小衡说</h3>
+      <p id="hintText"></p>
+      <p class="tiny">用过提示，本关最多 1 星。</p>
+      <button class="btn primary" id="btnHintOk" type="button">知道了</button>
+    </div>
+  </div>
+
+  <!-- ================= 浮层：回去看规律 ================= -->
+  <div class="layer" id="howLayer" hidden>
+    <div class="card">
+      <h3>👀 称几次能测多少</h3>
+      <div class="howtable">
+        <div class="howrow"><span>1 次</span><b>3 枚</b><i>3</i></div>
+        <div class="howrow"><span>2 次</span><b>9 枚</b><i>3 × 3</i></div>
+        <div class="howrow"><span>3 次</span><b>27 枚</b><i>3 × 3 × 3</i></div>
+        <div class="howrow"><span>4 次</span><b>81 枚</b><i>3 × 3 × 3 × 3</i></div>
+      </div>
+      <p class="howline">每次都乘 3：三份分得一样多</p>
+      <button class="btn primary" id="btnHowOk" type="button">知道了</button>
+    </div>
+  </div>
+
+</div>
+<script src="game.js"></script>
+<script>
+/* 从入口页（index.html）点进来时，显示「← 游戏列表」 */
+(function () {
+  if (location.search.indexOf('from=hub') < 0) return;
+  var a = document.getElementById('hubback');
+  a.hidden = false;
+  a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;min-height:38px;' +
+    'padding:0 14px;border-radius:12px;background:#f2f5fd;color:#41527d;font:800 13px/1 system-ui;' +
+    'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
+})();
+</script>
+</body>
+</html>
