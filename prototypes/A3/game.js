@@ -11,69 +11,481 @@
      必须与 levels/A3.json 完全一致（字段、顺序、数值）。
      启动时会做数据自检：answer 必须等于逐步移项后的计算值。 */
   var FALLBACK = {
-    version: 1, game: 'A3', title: '移项过桥',
-    display: { op: { add: '+', sub: '−', mul: '×', div: '÷' } },
-    levels: [
-      { id: 'A3-1', title: 'x + 3 = 8', answer: 5, training: '加变减',
-        hint: '左边的 ＋3 挡着 x。要让 ＋3 消失，两边同时减 3。',
-        principle: '两边同时减 3',
-        left: [{ id: 'x', t: 'var', coef: 1 }, { id: 'c', t: 'add', n: 3 }],
-        right: [{ id: 'r', t: 'const', n: 8 }],
-        steps: [{ id: 'c', flip: 'sub', n: 3, why: '两边同时减 3' }] },
-
-      { id: 'A3-2', title: 'x − 4 = 7', answer: 11, training: '减变加',
-        hint: '左边是「减 4」。要把它消掉，两边同时加 4。',
-        principle: '两边同时加 4',
-        left: [{ id: 'x', t: 'var', coef: 1 }, { id: 'c', t: 'sub', n: 4 }],
-        right: [{ id: 'r', t: 'const', n: 7 }],
-        steps: [{ id: 'c', flip: 'add', n: 4, why: '两边同时加 4' }] },
-
-      { id: 'A3-3', title: '3x = 12', answer: 4, training: '乘变除',
-        hint: '3x 表示 x 乘了 3。要把 3 去掉，两边同时除以 3。',
-        principle: '两边同时除以 3',
-        left: [{ id: 'x', t: 'var', coef: 3 }],
-        right: [{ id: 'r', t: 'const', n: 12 }],
-        steps: [{ id: 'x', flip: 'div', n: 3, why: '两边同时除以 3' }] },
-
-      { id: 'A3-4', title: 'x ÷ 5 = 2', answer: 10, training: '除变乘',
-        hint: '左边是「除以 5」。要把它消掉，两边同时乘 5。',
-        principle: '两边同时乘 5',
-        left: [{ id: 'x', t: 'var', coef: 1 }, { id: 'd', t: 'div', n: 5 }],
-        right: [{ id: 'r', t: 'const', n: 2 }],
-        steps: [{ id: 'd', flip: 'mul', n: 5, why: '两边同时乘 5' }] },
-
-      { id: 'A3-5', title: '2x + 3 = 11', answer: 4, training: '两步：先加减后乘除，且右边先合并',
-        hint: '分两步：先把 ＋3 移过去，再把 2x 里的 ×2 移过去。',
-        principle: '先两边同时减 3，再两边同时除以 2',
-        left: [{ id: 'x', t: 'var', coef: 2 }, { id: 'c', t: 'add', n: 3 }],
-        right: [{ id: 'r', t: 'const', n: 11 }],
-        steps: [{ id: 'c', flip: 'sub', n: 3, why: '两边同时减 3' },
-                { id: 'x', flip: 'div', n: 2, why: '两边同时除以 2' }] },
-
-      { id: 'A3-6', title: 'x ÷ 3 − 2 = 4', answer: 18, training: '两步：先移最右边的项，再处理乘除',
-        hint: '分两步：先把 −2 移过去（变 +2），再把 ÷3 移过去（变 ×3）。',
-        principle: '先两边同时加 2，再两边同时乘 3',
-        left: [{ id: 'x', t: 'var', coef: 1 }, { id: 'd', t: 'div', n: 3 }, { id: 'c', t: 'sub', n: 2 }],
-        right: [{ id: 'r', t: 'const', n: 4 }],
-        steps: [{ id: 'c', flip: 'add', n: 2, why: '两边同时加 2' },
-                { id: 'd', flip: 'mul', n: 3, why: '两边同时乘 3' }] }
-    ]
+    "version": 2,
+    "game": "A3",
+    "title": "移项过桥",
+    "display": {
+      "op": {
+        "add": "+",
+        "sub": "−",
+        "mul": "×",
+        "div": "÷"
+      }
+    },
+    "levels": [
+      {
+        "id": "A3-1",
+        "title": "x + 3 = 8",
+        "answer": 5,
+        "training": "加变减",
+        "hint": "左边的 ＋3 挡着 x。要让 ＋3 消失，两边同时减 3。",
+        "principle": "两边同时减 3",
+        "left": [
+          {
+            "id": "x",
+            "t": "var",
+            "coef": 1
+          },
+          {
+            "id": "c",
+            "t": "add",
+            "n": 3
+          }
+        ],
+        "right": [
+          {
+            "id": "r",
+            "t": "const",
+            "n": 8
+          }
+        ],
+        "steps": [
+          {
+            "id": "c",
+            "flip": "sub",
+            "n": 3,
+            "why": "两边同时减 3"
+          }
+        ]
+      },
+      {
+        "id": "A3-2",
+        "title": "x − 4 = 7",
+        "answer": 11,
+        "training": "减变加",
+        "hint": "左边是「减 4」。要把它消掉，两边同时加 4。",
+        "principle": "两边同时加 4",
+        "left": [
+          {
+            "id": "x",
+            "t": "var",
+            "coef": 1
+          },
+          {
+            "id": "c",
+            "t": "sub",
+            "n": 4
+          }
+        ],
+        "right": [
+          {
+            "id": "r",
+            "t": "const",
+            "n": 7
+          }
+        ],
+        "steps": [
+          {
+            "id": "c",
+            "flip": "add",
+            "n": 4,
+            "why": "两边同时加 4"
+          }
+        ]
+      },
+      {
+        "id": "A3-3",
+        "title": "3x = 12",
+        "answer": 4,
+        "training": "乘变除",
+        "hint": "3x 表示 x 乘了 3。要把 3 去掉，两边同时除以 3。",
+        "principle": "两边同时除以 3",
+        "left": [
+          {
+            "id": "x",
+            "t": "var",
+            "coef": 3
+          }
+        ],
+        "right": [
+          {
+            "id": "r",
+            "t": "const",
+            "n": 12
+          }
+        ],
+        "steps": [
+          {
+            "id": "x",
+            "flip": "div",
+            "n": 3,
+            "why": "两边同时除以 3"
+          }
+        ]
+      },
+      {
+        "id": "A3-4",
+        "title": "x ÷ 5 = 2",
+        "answer": 10,
+        "training": "除变乘",
+        "hint": "左边是「除以 5」。要把它消掉，两边同时乘 5。",
+        "principle": "两边同时乘 5",
+        "left": [
+          {
+            "id": "x",
+            "t": "var",
+            "coef": 1
+          },
+          {
+            "id": "d",
+            "t": "div",
+            "n": 5
+          }
+        ],
+        "right": [
+          {
+            "id": "r",
+            "t": "const",
+            "n": 2
+          }
+        ],
+        "steps": [
+          {
+            "id": "d",
+            "flip": "mul",
+            "n": 5,
+            "why": "两边同时乘 5"
+          }
+        ]
+      },
+      {
+        "id": "A3-5",
+        "title": "2x + 3 = 11",
+        "answer": 4,
+        "training": "两步：先加减后乘除，且右边先合并",
+        "hint": "分两步：先把 ＋3 移过去，再把 2x 里的 ×2 移过去。",
+        "principle": "先两边同时减 3，再两边同时除以 2",
+        "left": [
+          {
+            "id": "x",
+            "t": "var",
+            "coef": 2
+          },
+          {
+            "id": "c",
+            "t": "add",
+            "n": 3
+          }
+        ],
+        "right": [
+          {
+            "id": "r",
+            "t": "const",
+            "n": 11
+          }
+        ],
+        "steps": [
+          {
+            "id": "c",
+            "flip": "sub",
+            "n": 3,
+            "why": "两边同时减 3"
+          },
+          {
+            "id": "x",
+            "flip": "div",
+            "n": 2,
+            "why": "两边同时除以 2"
+          }
+        ]
+      },
+      {
+        "id": "A3-6",
+        "title": "x ÷ 3 − 2 = 4",
+        "answer": 18,
+        "training": "两步：先移最右边的项，再处理乘除",
+        "hint": "分两步：先把 −2 移过去（变 +2），再把 ÷3 移过去（变 ×3）。",
+        "principle": "先两边同时加 2，再两边同时乘 3",
+        "left": [
+          {
+            "id": "x",
+            "t": "var",
+            "coef": 1
+          },
+          {
+            "id": "d",
+            "t": "div",
+            "n": 3
+          },
+          {
+            "id": "c",
+            "t": "sub",
+            "n": 2
+          }
+        ],
+        "right": [
+          {
+            "id": "r",
+            "t": "const",
+            "n": 4
+          }
+        ],
+        "steps": [
+          {
+            "id": "c",
+            "flip": "add",
+            "n": 2,
+            "why": "两边同时加 2"
+          },
+          {
+            "id": "d",
+            "flip": "mul",
+            "n": 3,
+            "why": "两边同时乘 3"
+          }
+        ]
+      }
+    ],
+    "training": {
+      "intro": "学一学：6 张卡",
+      "cards": [
+        {
+          "id": "T1",
+          "kind": "calc",
+          "title": "加变减",
+          "expr": "x + 3 = 8",
+          "rhs": 8,
+          "x": 5,
+          "steps": [
+            {
+              "from": "add",
+              "n": 3
+            }
+          ],
+          "why": [
+            "＋3 挡着 x",
+            "过桥要变号：加变减",
+            "两边同时减 3",
+            "x = 8 − 3 = 5"
+          ],
+          "solo": {
+            "expr": "x + 5 = 12",
+            "rhs": 12,
+            "x": 7,
+            "steps": [
+              {
+                "from": "add",
+                "n": 5
+              }
+            ]
+          }
+        },
+        {
+          "id": "T2",
+          "kind": "calc",
+          "title": "减变加",
+          "expr": "x − 4 = 7",
+          "rhs": 7,
+          "x": 11,
+          "steps": [
+            {
+              "from": "sub",
+              "n": 4
+            }
+          ],
+          "why": [
+            "−4 挡着 x",
+            "过桥要变号：减变加",
+            "两边同时加 4",
+            "x = 7 + 4 = 11"
+          ],
+          "solo": {
+            "expr": "x − 6 = 9",
+            "rhs": 9,
+            "x": 15,
+            "steps": [
+              {
+                "from": "sub",
+                "n": 6
+              }
+            ]
+          }
+        },
+        {
+          "id": "T3",
+          "kind": "calc",
+          "title": "乘变除",
+          "expr": "3x = 12",
+          "rhs": 12,
+          "x": 4,
+          "steps": [
+            {
+              "from": "mul",
+              "n": 3
+            }
+          ],
+          "why": [
+            "3x 就是 x 乘 3",
+            "过桥要变号：乘变除",
+            "两边同时除以 3",
+            "x = 12 ÷ 3 = 4"
+          ],
+          "solo": {
+            "expr": "4x = 20",
+            "rhs": 20,
+            "x": 5,
+            "steps": [
+              {
+                "from": "mul",
+                "n": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "T4",
+          "kind": "calc",
+          "title": "除变乘",
+          "expr": "x ÷ 5 = 2",
+          "rhs": 2,
+          "x": 10,
+          "steps": [
+            {
+              "from": "div",
+              "n": 5
+            }
+          ],
+          "why": [
+            "÷5 挡着 x",
+            "过桥要变号：除变乘",
+            "两边同时乘 5",
+            "x = 2 × 5 = 10"
+          ],
+          "solo": {
+            "expr": "x ÷ 4 = 3",
+            "rhs": 3,
+            "x": 12,
+            "steps": [
+              {
+                "from": "div",
+                "n": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "T5",
+          "kind": "calc",
+          "title": "两步：先减后除",
+          "expr": "2x + 3 = 11",
+          "rhs": 11,
+          "x": 4,
+          "steps": [
+            {
+              "from": "add",
+              "n": 3
+            },
+            {
+              "from": "mul",
+              "n": 2
+            }
+          ],
+          "why": [
+            "两步：先移 ＋3",
+            "两边同时减 3 → 8",
+            "再移 2x 里的 ×2",
+            "两边同时除以 2",
+            "x = 8 ÷ 2 = 4"
+          ],
+          "solo": {
+            "expr": "3x + 2 = 17",
+            "rhs": 17,
+            "x": 5,
+            "steps": [
+              {
+                "from": "add",
+                "n": 2
+              },
+              {
+                "from": "mul",
+                "n": 3
+              }
+            ]
+          }
+        },
+        {
+          "id": "T6",
+          "kind": "calc",
+          "title": "两步：先移最右边",
+          "expr": "x ÷ 3 − 2 = 4",
+          "rhs": 4,
+          "x": 18,
+          "steps": [
+            {
+              "from": "sub",
+              "n": 2
+            },
+            {
+              "from": "div",
+              "n": 3
+            }
+          ],
+          "why": [
+            "先移最右边的 −2",
+            "两边同时加 2 → 6",
+            "再移 ÷3",
+            "两边同时乘 3",
+            "x = 6 × 3 = 18"
+          ],
+          "solo": {
+            "expr": "x ÷ 2 − 3 = 4",
+            "rhs": 4,
+            "x": 14,
+            "steps": [
+              {
+                "from": "sub",
+                "n": 3
+              },
+              {
+                "from": "div",
+                "n": 2
+              }
+            ]
+          }
+        }
+      ]
+    }
   };
 
   var OP = { add: '+', sub: '−', mul: '×', div: '÷' };
   var FLIP = { add: 'sub', sub: 'add', mul: 'div', div: 'mul' };
   var LEVELS = FALLBACK.levels;
+  var TRAIN = FALLBACK.training;
 
   /* ================= 进度（localStorage，可一键清除） ================= */
-  var KEY_DONE = 'a3.done';
+  var KEY_DONE = 'a3.done', KEY_TRAIN = 'a3.train';
   function storeGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DONE = storeGet(KEY_DONE, []);            // 已通关的关卡 id 数组
   if (!(DONE instanceof Array)) DONE = [];
+  var TRAIN_PASS = storeGet(KEY_TRAIN, []);     // 已通过的训练卡 id 数组（AX-07：不记星）
+  if (!(TRAIN_PASS instanceof Array)) TRAIN_PASS = [];
+  function trainCount() { return TRAIN_PASS.length; }
+  function trainAll() { return !!TRAIN.cards && trainCount() >= TRAIN.cards.length; }
+  function firstUnfinishedCard() {
+    for (var i = 0; i < (TRAIN.cards || []).length; i++) if (TRAIN_PASS.indexOf(TRAIN.cards[i].id) < 0) return i;
+    return 0;
+  }
 
   /* ================= DOM ================= */
   function $(id) { return document.getElementById(id); }
   var el = {
+    p0: $('p0'), p1: $('p1'), pTrain: $('pTrain'),
+    btnTrain: $('btnTrain'), btnStart: $('btnStart'), p0Line: $('p0Line'), p0grid: $('p0grid'),
+    ver: $('ver'), btnClear0: $('btnClear0'), btnBack: $('btnBack'),
+    tPill: $('tPill'), tStagePill: $('tStagePill'), tSteps: $('tSteps'),
+    tTitle: $('tTitle'), tExpr: $('tExpr'), tBody: $('tBody'),
+    tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'), trainBack: $('trainBack'),
     stars: $('stars'), levelPill: $('levelPill'), trainPill: $('trainPill'), stepPill: $('stepPill'),
     lvchips: $('lvchips'), clearBtn: $('clearBtn'),
     stage: $('stage'), leftSide: $('leftSide'), rightSide: $('rightSide'), bridge: $('bridge'),
@@ -95,7 +507,8 @@
     hideTimer: null,
     history: [],
     drag: null,
-    clearArm: false
+    clearArm: false,
+    train: null               // 训练屏状态（AX-02/04）
   };
 
   /* ================= 数学小工具 ================= */
@@ -245,6 +658,205 @@
       var t = st ? S.left.filter(function (x) { return x.id === st.id; })[0] : null;
       if (t) el.principle.innerHTML = '想一想：要让 <b>' + signedText(t) + '</b> 从左边消失，两边要同时做什么运算？';
     }
+  }
+
+  /* ================= 屏幕切换（AX-01/03） ================= */
+  function show(id) {
+    [el.p0, el.p1, el.pTrain].forEach(function (x) { if (x) x.classList.toggle('on', x.id === id); });
+    if (id !== 'p0') { try { location.hash = id; } catch (e) {} }
+  }
+
+  /* ================= 开始页（通用项 P0） ================= */
+  function firstUnfinished() {
+    for (var i = 0; i < LEVELS.length; i++) if (DONE.indexOf(LEVELS[i].id) < 0) return i;
+    return 0;
+  }
+  function renderP0() {
+    var done = DONE.length, all = done >= LEVELS.length;
+    el.p0.dataset.state = all ? 'cleared' : (done > 0 ? 'ongoing' : 'fresh');
+    var next = firstUnfinished();
+    var allT = trainAll(), kT = trainCount(), nCards = (TRAIN.cards || []).length;
+
+    /* 训练没做完：只留一个入口（AX-03） */
+    el.btnTrain.hidden = !allT;
+    if (allT) el.btnTrain.innerHTML = '🎓 学一学 ✅';
+    el.btnStart.innerHTML = !allT
+      ? ('🎓 学一学 ' + kT + '/' + nCards)
+      : (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开始过桥'));
+    el.p0Line.innerHTML = !allT
+      ? '先学完 <b>' + nCards + ' 张卡</b>，再过桥'
+      : (all
+        ? '六座桥都过了，厉害！<br><b>再来一轮练速度？</b>'
+        : (done > 0
+          ? '上次到了第 ' + (next + 1) + ' 座桥。<br><b>过桥记得变号。</b>'
+          : '今天你当摆渡人。<br><b>过桥要变号：加变减、乘变除。</b>'));
+
+    el.p0grid.innerHTML = '';
+    LEVELS.forEach(function (L, idx) {
+      var unlocked = allT && isUnlocked(idx);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lvcard' + (DONE.indexOf(L.id) >= 0 ? ' done' : '') + (unlocked ? '' : ' lock');
+      b.innerHTML = '<span class="no">' + (idx + 1) + '</span>' +
+        '<span class="ico">' + (DONE.indexOf(L.id) >= 0 ? '✅' : (unlocked ? '🌉' : '🔒')) + '</span>' +
+        '<span class="nm">' + (L.title || '').replace(/ /g, '') + '</span>';
+      b.onclick = function () {
+        if (!allT) { say('tip', '先把 ' + nCards + ' 张卡学完', ''); return; }
+        if (!isUnlocked(idx)) { say('tip', '先过第 ' + idx + ' 关', ''); return; }
+        loadLevel(idx); show('p1'); clearSay();
+      };
+      el.p0grid.appendChild(b);
+    });
+    el.ver.textContent = (window.GRADES && window.GRADES.appVersion) || 'v0.6.2';
+  }
+
+  /* ================= 训练阶段（通用项 AX-02/04/05/06/20） ================= */
+  function uniq(list) {
+    var seen = {}, out = [];
+    list.forEach(function (v) { var k = String(v); if (seen[k]) return; seen[k] = 1; out.push(k); });
+    return out;
+  }
+  function shuffleArr(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function fmtN(v) { return String(Math.round(v * 1e6) / 1e6); }
+  /* 右值按 steps 依次取反运算 → 剩下的就是 x */
+  function runFlips(rhs, steps) {
+    var v = rhs;
+    steps.forEach(function (s) {
+      var f = FLIP[s.from];
+      v = f === 'add' ? v + s.n : f === 'sub' ? v - s.n : f === 'mul' ? v * s.n : v / s.n;
+    });
+    return round6(v);
+  }
+  function trainSteps(card, useSolo) {
+    var d = (useSolo && card.solo) ? card.solo : card;   /* AX-20：数据与显示一起切 */
+    var out = [];
+    d.steps.forEach(function (s, k) {
+      var ok = OP[FLIP[s.from]] + s.n;
+      var opts = shuffleArr(uniq(['+', '−', '×', '÷'].map(function (sym) { return sym + s.n; })));
+      out.push({
+        q: d.steps.length > 1 ? ('第 ' + (k + 1) + ' 步：两边同时做什么？') : '两边同时做什么？',
+        opts: opts, ok: ok,
+        tip: '这里移的是 ' + (s.from === 'mul' || s.from === 'div' ? '乘除' : '加减') + '，过桥要变号：' + ok
+      });
+    });
+    var x = d.x;
+    var pool = [x, d.rhs, d.rhs + 1, x + 1, x - 1, x + 2, d.rhs + 2, x * 2];
+    var o2 = uniq(pool.filter(function (v) { return isFinite(v) && Number(v) >= 0 && v === Math.round(v); })).slice(0, 4);
+    while (o2.length < 4) o2.push(o2.length + 7);
+    out.push({
+      q: 'x 等于几？', opts: shuffleArr(o2.map(String)), ok: String(x),
+      tip: '把右边算出来：x = ' + x
+    });
+    return out;
+  }
+  function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
+  function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
+  function openTrain(idx) {
+    S.train = {
+      i: Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1)),
+      card: null, stage: 'see', step: 0, steps: [], cardDone: false
+    };
+    S.train.card = TRAIN.cards[S.train.i];
+    S.train.steps = trainSteps(S.train.card, false);
+    tClear();
+    show('pTrain');
+    renderTrain();
+  }
+  function renderTrain() {
+    var c = S.train.card, st = S.train.stage;
+    var d = (st === 'solo' && c.solo) ? c.solo : c;      /* AX-20 */
+    el.tPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
+    el.tStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    [].forEach.call(el.tSteps.querySelectorAll('.psdot'), function (p) {
+      var k = p.dataset.s;
+      p.classList.toggle('on', k === st);
+      p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
+    });
+    el.tTitle.textContent = c.title;
+    el.tExpr.textContent = d.expr;
+    el.tBody.innerHTML = '';
+
+    if (st === 'see') {
+      var ul = document.createElement('ul');
+      ul.className = 'twhy';
+      (c.why || []).forEach(function (line) { var li = document.createElement('li'); li.innerHTML = line; ul.appendChild(li); });
+      el.tBody.appendChild(ul);
+      el.tNext.hidden = false;
+      el.tNext.textContent = '跟我做';
+      return;
+    }
+    var step = S.train.steps[S.train.step];
+    if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
+    var q = document.createElement('p');
+    q.className = 'tq';
+    q.textContent = step.q;
+    el.tBody.appendChild(q);
+    var box = document.createElement('div');
+    box.className = 'opts' + (step.opts.length === 3 ? ' three' : '');
+    el.tBody.appendChild(box);
+    step.opts.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt small';
+      b.textContent = v;
+      b.onclick = function () { trainAnswer(v, b); };
+      box.appendChild(b);
+    });
+    el.tNext.hidden = true;
+  }
+  function trainAnswer(v, btn) {
+    if (!btn || !btn.classList) btn = { classList: { add: function () {}, remove: function () {} } };
+    var step = S.train.steps[S.train.step];
+    if (!step) return;
+    if (String(v) === String(step.ok)) {
+      btn.classList.add('right');
+      var last = S.train.step >= S.train.steps.length - 1;
+      if (!last) {
+        tSay('ok', '对了！');
+        S.train.step++;
+        setTimeout(renderTrain, 480);
+        return;
+      }
+      if (S.train.stage === 'guided') {
+        var cr = S.train.card;
+        S.train.stage = 'solo';
+        S.train.step = 0;
+        S.train.steps = trainSteps(cr, true);
+        tSay('ok', '换一题，你来！');
+        setTimeout(renderTrain, 1400);
+        return;
+      }
+      S.train.cardDone = true;
+      el.tNext.hidden = true;
+      if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
+        TRAIN_PASS.push(S.train.card.id);
+        storeSet(KEY_TRAIN, TRAIN_PASS);
+      }
+      if (trainAll()) {
+        tSay('ok', '🎉 学会啦！开始过桥');
+        setTimeout(function () { loadLevel(0); show('p1'); }, 1600);   /* AX-06 */
+      } else {
+        tSay('ok', '这张过了');
+        setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1500);
+      }
+      return;
+    }
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 420);
+    tSay('no', '再想想<span class="why">' + step.tip + '</span>');
+  }
+  function trainNext() {
+    if (S.train.stage === 'see') {
+      S.train.stage = 'guided';
+      S.train.step = 0;
+      tClear();
+      renderTrain();
+      return;
+    }
+    openTrain(firstUnfinishedCard());
   }
 
   /* ================= 载入关卡 ================= */
@@ -576,29 +1188,82 @@
   });
 
   /* 清除进度（点两次确认） */
-  el.clearBtn.onclick = function () {
+  function clearAll() {
+    DONE = [];
+    storeSet(KEY_DONE, DONE);
+    TRAIN_PASS = [];
+    storeSet(KEY_TRAIN, TRAIN_PASS);
+    loadLevel(0);
+  }
+  function armClear(btn) {
     if (!S.clearArm) {
       S.clearArm = true;
-      el.clearBtn.textContent = '再点一次确认清除';
-      say('tip', '确定要清除进度吗？', '再点一次「再点一次确认清除」，所有关卡勾选会清空。');
+      btn.textContent = '再点一次确认';
       setTimeout(function () {
         if (!S.clearArm) return;
         S.clearArm = false;
-        el.clearBtn.textContent = '清除进度';
+        btn.textContent = '清除进度';
       }, 4000);
-      return;
+      return false;
     }
     S.clearArm = false;
-    el.clearBtn.textContent = '清除进度';
-    DONE = [];
-    storeSet(KEY_DONE, DONE);
-    loadLevel(0);
+    btn.textContent = '清除进度';
+    return true;
+  }
+  el.clearBtn.onclick = function () {
+    if (!armClear(el.clearBtn)) { say('tip', '确定要清除吗？', '再点一次「再点一次确认」，关卡勾选会清空。'); return; }
+    clearAll();
     say('tip', '进度已清除', '从第 1 关重新开始。');
   };
+  el.btnClear0.onclick = function () {
+    if (!armClear(el.btnClear0)) { el.p0Line.innerHTML = '再点一次「再点一次确认」，进度会清空。'; return; }
+    clearAll();
+    renderP0();
+  };
+
+  /* ================= P0 / 训练屏按钮 ================= */
+  el.btnTrain.onclick = function () { openTrain(firstUnfinishedCard()); };
+  el.btnStart.onclick = function () {
+    if (!trainAll()) { openTrain(firstUnfinishedCard()); return; }
+    loadLevel(firstUnfinished());      /* AX-03：训练完直接进游戏 */
+    show('p1');
+    clearSay();
+  };
+  el.btnBack.onclick = function () { renderP0(); show('p0'); clearSay(); };
+  el.trainBack.onclick = function () { renderP0(); show('p0'); clearSay(); };
+  el.tSkip.onclick = function () { renderP0(); show('p0'); clearSay(); };
+  el.tNext.onclick = trainNext;
 
   /* ================= 数据自检 ================= */
-  function validate(levels) {
+  function validate(levels, training) {
     var errs = [];
+    /* 训练卡：两轮必须是不同的新题，且数值自洽（AX-05/20） */
+    function chkCard(id, d) {
+      if (!d || !d.steps || !d.steps.length) { errs.push(id + ' 缺 steps'); return; }
+      d.steps.forEach(function (s, k) {
+        if (FLIP[s.from] === undefined) errs.push(id + ' 第 ' + (k + 1) + ' 步 from 非法：' + s.from);
+        if (!(Number(s.n) > 0)) errs.push(id + ' 第 ' + (k + 1) + ' 步 n 应为正数');
+      });
+      var v = runFlips(Number(d.rhs), d.steps);
+      if (v !== Number(d.x)) errs.push(id + ' 移项后得 ' + v + '，与 x=' + d.x + ' 不符');
+      var f = Number(d.x);
+      for (var i = d.steps.length - 1; i >= 0; i--) {
+        var s2 = d.steps[i], o = s2.from;
+        f = o === 'add' ? f + s2.n : o === 'sub' ? f - s2.n : o === 'mul' ? f * s2.n : f / s2.n;
+      }
+      if (round6(f) !== Number(d.rhs)) errs.push(id + ' 代回原方程得 ' + round6(f) + '，与右边 ' + d.rhs + ' 不符');
+      if (!d.expr || String(d.expr).indexOf('x') < 0) errs.push(id + ' expr 里没有 x');
+    }
+    if (training && training.cards) {
+      if (training.cards.length !== 6) errs.push('训练卡应为 6 张（覆盖 6 关），实际 ' + training.cards.length);
+      training.cards.forEach(function (C) {
+        chkCard(C.id + '/跟做', C);
+        if (!C.solo) { errs.push(C.id + ' 缺 solo（自己来要换新题）'); return; }
+        chkCard(C.id + '/自己来', C.solo);
+        if (C.solo.expr === C.expr) errs.push(C.id + ' 「跟做」与「自己来」是同一个算式');
+        if (C.solo.x === C.x) errs.push(C.id + ' 两轮答案相同（' + C.x + '）');
+      });
+    }
     levels.forEach(function (L) {
       var left = deep(L.left), right = deep(L.right);
       L.steps.forEach(function (st, k) {
@@ -622,20 +1287,22 @@
   }
 
   /* ================= 启动 ================= */
-  validate(LEVELS);
-  /* 若上次通过过，直接从第一个未通关的关卡开始；全部通过则从第 1 关 */
+  validate(LEVELS, TRAIN);
+  /* 若上次通过过，先从第一个未通关的关卡开始；全部通过则从第 1 关 */
   var start = 0;
   for (var s = 0; s < LEVELS.length; s++) {
     if (DONE.indexOf(LEVELS[s].id) < 0) { start = s; break; }
   }
   loadLevel(start);
+  renderP0();
+  show('p0');        /* AX-01：先到开始页，训练做完才进游戏 */
 
   /* http 打开时优先读 levels/A3.json（方便改题库）；file:// 下会失败，用兜底数据 */
   try {
     fetch('../../levels/A3.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (d && d.levels && d.levels.length) {
-        var errs = validate(d.levels);
-        if (!errs.length) { LEVELS = d.levels; loadLevel(Math.min(S.i, LEVELS.length - 1)); }
+        var errs = validate(d.levels, d.training);
+        if (!errs.length) { LEVELS = d.levels; TRAIN = d.training; loadLevel(Math.min(S.i, LEVELS.length - 1)); renderP0(); }
       }
     }).catch(function () {});
   } catch (e) {}
@@ -643,10 +1310,22 @@
   /* 供自动化验收使用的最小调试接口（不影响孩子使用） */
   window.A3 = {
     get levels() { return LEVELS; },
+    get training() { return TRAIN; },
     get state() { return S; },
-    validate: function () { return validate(LEVELS); },
+    validate: function () { return validate(LEVELS, TRAIN); },
     loadLevel: loadLevel,
     line: sideLine,
-    evalSide: evalSide
+    evalSide: evalSide,
+    renderP0: renderP0,
+    show: show,
+    openTrain: openTrain,
+    trainAnswer: trainAnswer,
+    trainNext: function () { el.tNext.click(); },
+    trainStage: function () { return S.train && S.train.stage; },
+    trainIndex: function () { return S.train && S.train.i; },
+    trainDone: function () { return trainAll(); },
+    trainPass: function () { return TRAIN_PASS.slice(); },
+    DONE: function () { return DONE.slice(); },
+    screen: function () { return ['p0', 'p1', 'pTrain'].filter(function (id) { var e = $(id); return e && e.classList.contains('on'); })[0]; }
   };
 })();

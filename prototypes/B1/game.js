@@ -9,6 +9,99 @@
   /* ---------- 兜底数据（与 levels/B1.json 逐字一致） ---------- */
   var FALLBACK = {
     version: 1, game: 'B1', title: '方格纸剪拼', subtitle: '海边纸艺小铺',
+    training: {
+    intro: "学一学：4 张卡",
+    cards: [
+      {
+        id: "T1",
+        shape: "para",
+        title: "平行四边形：底 × 高",
+        given: "底 6 格，高 4 格",
+        base: 6,
+        height: 4,
+        area: 24,
+        why: [
+          "沿高剪下一块",
+          "平移到另一边",
+          "长 = 底，宽 = 高"
+        ],
+        solo: {
+          shape: "para",
+          given: "底 7 格，高 4 格",
+          base: 7,
+          height: 4,
+          area: 28
+        }
+      },
+      {
+        id: "T2",
+        shape: "tri",
+        title: "三角形：底 × 高 ÷ 2",
+        given: "底 8 格，高 5 格",
+        base: 8,
+        height: 5,
+        area: 20,
+        why: [
+          "再要一块一样的",
+          "转半圈拼成平行四边形",
+          "三角形是它的一半"
+        ],
+        solo: {
+          shape: "tri",
+          given: "底 6 格，高 6 格",
+          base: 6,
+          height: 6,
+          area: 18
+        }
+      },
+      {
+        id: "T3",
+        shape: "trap",
+        title: "梯形：(上底＋下底) × 高 ÷ 2",
+        given: "上底 3 格，下底 5 格，高 4 格",
+        top: 3,
+        base: 5,
+        height: 4,
+        area: 16,
+        why: [
+          "再要一块转半圈",
+          "拼成平行四边形",
+          "底 = 上底 + 下底"
+        ],
+        solo: {
+          shape: "trap",
+          given: "上底 2 格，下底 6 格，高 3 格",
+          top: 2,
+          base: 6,
+          height: 3,
+          area: 12
+        }
+      },
+      {
+        id: "T4",
+        shape: "htrap",
+        title: "反着求高",
+        given: "面积 18 格，上底 4 格，下底 5 格",
+        top: 4,
+        base: 5,
+        area: 18,
+        height: 4,
+        why: [
+          "面积 × 2 就是平行四边形",
+          "它的底 = 上底 + 下底",
+          "高 = 面积 × 2 ÷ 底"
+        ],
+        solo: {
+          shape: "htrap",
+          given: "面积 24 格，上底 3 格，下底 5 格",
+          top: 3,
+          base: 5,
+          area: 24,
+          height: 6
+        }
+      }
+    ]
+  },
     levels: [
       {
         id: 'B1-1', kind: 'parallelogram',
@@ -170,18 +263,37 @@
   }
 
   /* ---------- 状态 ---------- */
-  var KEY_DONE = 'b1.done', KEY_STARS = 'b1.stars';
+  var KEY_DONE = 'b1.done', KEY_STARS = 'b1.stars', KEY_TRAIN = 'b1.train';
   var LEVELS = FALLBACK.levels.slice();
+  var TRAIN = FALLBACK.training;
   var DONE = sget(KEY_DONE, []);
   var STARS = sget(KEY_STARS, {});
+  var TRAIN_PASS = sget(KEY_TRAIN, []);
+  if (!(TRAIN_PASS instanceof Array)) TRAIN_PASS = [];
+  function trainCount() { return TRAIN_PASS.length; }
+  function trainAll() { return !!TRAIN.cards && trainCount() >= TRAIN.cards.length; }
+  function firstUnfinishedCard() {
+    for (var i = 0; i < (TRAIN.cards || []).length; i++) if (TRAIN_PASS.indexOf(TRAIN.cards[i].id) < 0) return i;
+    return 0;
+  }
   var S = {
     i: 0, L: null, phase: 'measure', stars: 3, hasWrong: false, hintUsed: false,
     mBase: false, baseN: 0, hr: null, cutX: null, cutDone: false, pieceOff: { x: 0, y: 0 },
     left: null, right: null,
     secondOn: false, secondOff: { x: 0, y: 0 },
-    assembled: false, hist: [], drag: null, view: null, clearArm: false
+    assembled: false, hist: [], drag: null, view: null, clearArm: false,
+    train: null
   };
   var el = {};
+
+  /* 训练卡公式选项（4 种题各一条正确公式 + 2 条干扰） */
+  var FORMULAS = [
+    '底 × 高',
+    '底 × 高 ÷ 2',
+    '（上底＋下底）× 高 ÷ 2',
+    '面积 × 2 ÷（上底＋下底）'
+  ];
+  var FORMULA_OK = { para: 0, tri: 1, trap: 2, htrap: 3 };
 
   /* ---------- 视图与坐标 ---------- */
   var PAD = 8, MAXCELL = 46, MINCELL = 24;
@@ -575,7 +687,7 @@
   }
 
   function show(id) {
-    ['p0', 'p1', 'p2'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+    ['p0', 'p1', 'p2', 'pTrain'].forEach(function (s) { if ($(s)) $(s).classList.toggle('on', s === id); });
     location.hash = id;
   }
 
@@ -816,26 +928,38 @@
     var st = DONE.length >= LEVELS.length ? 'cleared' : (DONE.length ? 'ongoing' : 'fresh');
     el.p0.setAttribute('data-state', st);
     var names = { 'B1-1': '书签', 'B1-2': '三角旗', 'B1-3': '招牌', 'B1-4': '验收' };
+    var allT = trainAll(), kT = trainCount(), nCards = (TRAIN.cards || []).length;
+
+    /* 训练没做完：只留一个入口（AX-03） */
+    if (el.btnTrain) {
+      el.btnTrain.hidden = !allT;
+      if (allT) el.btnTrain.innerHTML = '🎓 学一学 ✅';
+    }
     el.lvgrid.innerHTML = '';
     LEVELS.forEach(function (L, i) {
       var done = DONE.indexOf(L.id) >= 0;
-      var unlocked = i === 0 || DONE.indexOf(LEVELS[i - 1].id) >= 0;
+      var unlocked = allT && (i === 0 || DONE.indexOf(LEVELS[i - 1].id) >= 0);
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lvcard' + (done ? ' done' : '') + (unlocked ? '' : ' lock');
       b.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="ico">' + (done ? '✅' : (unlocked ? '📐' : '🔒')) +
         '</span><span class="nm">' + (names[L.id] || L.item) + '</span>';
       b.onclick = function () {
+        if (!allT) { el.npcLine.innerHTML = '先学完 <b>' + nCards + ' 张卡</b>，再来接单。'; return; }
         if (!unlocked) { el.npcLine.innerHTML = '先通过第 ' + i + ' 关，这张订单才轮到你哦。'; return; }
         startLevel(i);
       };
       el.lvgrid.appendChild(b);
     });
-    el.btnStart.textContent = st === 'cleared' ? '↺ 再来一轮' : (st === 'ongoing' ? '▶ 继续第 ' + (first + 1) + ' 关' : '▶ 开工');
-    el.npcLine.innerHTML = st === 'cleared'
-      ? '今天的单都结完了，厉害！<br><b>想复习就再来一轮。</b>'
-      : (st === 'ongoing' ? '上次做到第 ' + (first + 1) + ' 张。<br><b>接着来吧。</b>'
-        : '今天你来当学徒。<br><b>不会算的，剪一剪、拼一拼，就变成会算的。</b>');
+    el.btnStart.textContent = !allT
+      ? ('🎓 学一学 ' + kT + '/' + nCards)
+      : (st === 'cleared' ? '↺ 再来一轮' : (st === 'ongoing' ? '▶ 继续第 ' + (first + 1) + ' 关' : '▶ 开工'));
+    el.npcLine.innerHTML = !allT
+      ? '先学完 <b>' + nCards + ' 张卡</b>，再来接单'
+      : (st === 'cleared'
+        ? '今天的单都结完了，厉害！<br><b>想复习就再来一轮。</b>'
+        : (st === 'ongoing' ? '上次做到第 ' + (first + 1) + ' 张。<br><b>接着来吧。</b>'
+          : '今天你来当学徒。<br><b>不会算的，剪一剪、拼一拼，就变成会算的。</b>'));
   }
   function renderP2() {
     el.slipList.innerHTML = '';
@@ -915,9 +1039,169 @@
     }
   }
 
+  /* ---------- 训练阶段（通用项 AX-02/04/05/06/20） ---------- */
+  function uniq(a) {
+    var seen = {}, out = [];
+    a.forEach(function (v) { var k = String(v); if (seen[k]) return; seen[k] = 1; out.push(k); });
+    return out;
+  }
+  function shuffleArr(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function areaOf(d) {
+    if (d.shape === 'para') return d.base * d.height;
+    if (d.shape === 'tri') return d.base * d.height / 2;
+    return (d.top + d.base) * d.height / 2;
+  }
+  /* 每张卡两问：① 用哪个公式 ② 答案是多少 */
+  function trainSteps(card, useSolo) {
+    var d = (useSolo && card.solo) ? card.solo : card;      /* AX-20：数据与显示一起切 */
+    var okIdx = FORMULA_OK[d.shape];
+    var opts1 = shuffleArr(FORMULAS.slice());
+    var isH = d.shape === 'htrap';
+    var ans = isH ? d.height : (d.area != null ? d.area : areaOf(d));
+    var pool = isH
+      ? [d.height, d.area, d.top + d.base, d.area / 2]
+      : [ans, d.base * d.height, areaOf(d) * 2, d.base + d.height];
+    var opts2 = uniq(pool.map(function (v) { return String(Math.round(v * 100) / 100); }))
+      .filter(function (v) { return Number(v) > 0; }).slice(0, 3);
+    return [
+      { q: '用哪个公式？', opts: opts1, ok: FORMULAS[okIdx], tip: '选 ' + FORMULAS[okIdx] },
+      { q: isH ? '高是几格？' : '面积是多少格？', opts: shuffleArr(opts2), ok: String(ans), tip: '算出来是 ' + ans }
+    ];
+  }
+  function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
+  function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
+  function openTrain(idx) {
+    S.train = { i: Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1)), card: null, stage: 'see', step: 0, steps: [] };
+    S.train.card = TRAIN.cards[S.train.i];
+    S.train.steps = trainSteps(S.train.card, false);
+    tClear();
+    show('pTrain');
+    renderTrain();
+  }
+  function renderTrain() {
+    var c = S.train.card, st = S.train.stage;
+    var d = (st === 'solo' && c.solo) ? c.solo : c;          /* AX-20 */
+    el.tPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
+    el.tStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    [].forEach.call(el.tSteps.querySelectorAll('.psdot'), function (p) {
+      var k = p.dataset.s;
+      p.classList.toggle('on', k === st);
+      p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
+    });
+    el.tTitle.textContent = c.title;
+    el.tExpr.textContent = d.given;
+    el.tBody.innerHTML = '';
+    if (st === 'see') {
+      var ul = document.createElement('ul');
+      ul.className = 'twhy';
+      (c.why || []).forEach(function (line) { var li = document.createElement('li'); li.innerHTML = line; ul.appendChild(li); });
+      el.tBody.appendChild(ul);
+      el.tNext.hidden = false;
+      el.tNext.textContent = '跟我做';
+      return;
+    }
+    var step = S.train.steps[S.train.step];
+    if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
+    var q = document.createElement('p');
+    q.className = 'tq';
+    q.textContent = step.q;
+    el.tBody.appendChild(q);
+    var box = document.createElement('div');
+    box.className = 'opts three';
+    el.tBody.appendChild(box);
+    step.opts.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt small';
+      b.textContent = v;
+      b.onclick = function () { trainAnswer(v, b); };
+      box.appendChild(b);
+    });
+    el.tNext.hidden = true;
+  }
+  function trainAnswer(v, btn) {
+    var step = S.train.steps[S.train.step];
+    if (!step) return;
+    if (!btn || !btn.classList) btn = { classList: { add: function () {}, remove: function () {} } };
+    if (String(v) === String(step.ok)) {
+      btn.classList.add('right');
+      var last = S.train.step >= S.train.steps.length - 1;
+      if (!last) {
+        tSay('ok', '对了！');
+        S.train.step++;
+        setTimeout(renderTrain, 480);
+        return;
+      }
+      if (S.train.stage === 'guided') {
+        var cr = S.train.card;
+        S.train.stage = 'solo';
+        S.train.step = 0;
+        S.train.steps = trainSteps(cr, true);
+        tSay('ok', '换一题，你来！');
+        setTimeout(renderTrain, 1400);
+        return;
+      }
+      el.tNext.hidden = true;
+      if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
+        TRAIN_PASS.push(S.train.card.id);
+        sset(KEY_TRAIN, TRAIN_PASS);
+      }
+      if (trainAll()) {
+        tSay('ok', '🎉 学会啦！开工');
+        setTimeout(function () { startLevel(0); }, 1600);      /* AX-06 */
+      } else {
+        tSay('ok', '这张过了');
+        setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1500);
+      }
+      return;
+    }
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 420);
+    tSay('no', '再想想<span class="why">' + step.tip + '</span>');
+  }
+  function trainNext() {
+    if (S.train.stage === 'see') {
+      S.train.stage = 'guided';
+      S.train.step = 0;
+      tClear();
+      renderTrain();
+      return;
+    }
+    openTrain(firstUnfinishedCard());
+  }
+
   /* ---------- 数据自检 ---------- */
-  function validate(levels) {
+  function validate(levels, training) {
     var errs = [];
+    /* 训练卡：两轮不同、公式与数值自洽（AX-05/20） */
+    function chkCard(id, d) {
+      if (!d) { errs.push(id + ' 缺数据'); return; }
+      var ok = FORMULA_OK[d.shape];
+      if (ok === undefined) { errs.push(id + ' shape 非法：' + d.shape); return; }
+      if (d.given !== undefined && (!d.given || String(d.given).indexOf('格') < 0)) errs.push(id + ' given 写法异常');
+      if (d.shape === 'para' && !near(areaOf(d), d.base * d.height)) errs.push(id + ' 平行四边形面积不对');
+      if (d.shape === 'tri' && !near(areaOf(d), d.base * d.height / 2)) errs.push(id + ' 三角形面积不对');
+      if (d.shape === 'trap' || d.shape === 'htrap') {
+        if (!near(areaOf(d), (d.top + d.base) * d.height / 2)) errs.push(id + ' 梯形面积不对');
+      }
+      if (d.shape === 'htrap' && !near(d.area * 2 / (d.top + d.base), d.height)) errs.push(id + ' htrap 反推高不对');
+      if (d.area !== undefined && !near(areaOf(d), d.area)) errs.push(id + ' area 与图形不符');
+    }
+    if (training && training.cards) {
+      if (training.cards.length !== 4) errs.push('训练卡应为 4 张，实际 ' + training.cards.length);
+      training.cards.forEach(function (C) {
+        chkCard(C.id + '/跟做', C);
+        if (!C.solo) { errs.push(C.id + ' 缺 solo（自己来要换新题）'); return; }
+        chkCard(C.id + '/自己来', C.solo);
+        if (C.solo.given === C.given) errs.push(C.id + ' 「跟做」与「自己来」是同一道题');
+        var a1 = C.shape === 'htrap' ? C.height : C.area;
+        var a2 = C.solo.shape === 'htrap' ? C.solo.height : C.solo.area;
+        if (String(a1) === String(a2)) errs.push(C.id + ' 两轮答案相同（' + a1 + '）');
+      });
+    }
     levels.forEach(function (L) {
       var A = area(L.figure);
       if (!near(A, L.area)) errs.push(L.id + ' figure 面积 ' + A + ' ≠ ' + L.area);
@@ -951,7 +1235,12 @@
   /* ---------- 启动 ---------- */
   function bind() {
     el = {
-      p0: $('p0'), p1: $('p1'), p2: $('p2'), npcLine: $('npcLine'), btnStart: $('btnStart'),
+      p0: $('p0'), p1: $('p1'), p2: $('p2'), pTrain: $('pTrain'),
+      btnTrain: $('btnTrain'), trainBack: $('trainBack'),
+      tPill: $('tPill'), tStagePill: $('tStagePill'), tSteps: $('tSteps'),
+      tTitle: $('tTitle'), tExpr: $('tExpr'), tBody: $('tBody'),
+      tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
+      npcLine: $('npcLine'), btnStart: $('btnStart'),
       lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
       btnBack: $('btnBack'), lvPill: $('lvPill'), trainPill: $('trainPill'), stars: $('stars'),
       order: $('order'), stepbar: $('stepbar'), stage: $('stage'), cv: $('cv'), stageTip: $('stageTip'),
@@ -981,11 +1270,16 @@
     el.cv.addEventListener('pointercancel', onUp);
 
     el.btnStart.onclick = function () {
+      if (!trainAll()) { openTrain(firstUnfinishedCard()); return; }
       var idx = 0;
       for (var i = 0; i < LEVELS.length; i++) { if (DONE.indexOf(LEVELS[i].id) < 0) { idx = i; break; } }
       if (DONE.length >= LEVELS.length) idx = 0;
       startLevel(idx);
     };
+    el.btnTrain.onclick = function () { openTrain(firstUnfinishedCard()); };
+    el.trainBack.onclick = function () { renderP0(); show('p0'); };
+    el.tSkip.onclick = function () { renderP0(); show('p0'); };
+    el.tNext.onclick = trainNext;
     el.btnBack.onclick = function () { renderP0(); show('p0'); };
     el.btnCut.onclick = doCut;
     el.btnSecond.onclick = requestSecond;
@@ -1009,6 +1303,7 @@
       }
       S.clearArm = false; el.btnClear.textContent = '清除进度';
       DONE = []; STARS = {}; sset(KEY_DONE, DONE); sset(KEY_STARS, STARS);
+      TRAIN_PASS = []; sset(KEY_TRAIN, TRAIN_PASS);
       renderP0();
     };
     el.hintLayer.onclick = function (e) { if (e.target === el.hintLayer) el.hintLayer.hidden = true; };
@@ -1019,7 +1314,7 @@
       layout(); render();
     });
 
-    validate(LEVELS);
+    validate(LEVELS, TRAIN);
     renderP0();
     show('p0');
 
@@ -1027,8 +1322,8 @@
     try {
       fetch('../../levels/B1.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (d && d.levels && d.levels.length) {
-          var errs = validate(d.levels);
-          if (!errs.length) { LEVELS = d.levels; renderP0(); }
+          var errs = validate(d.levels, d.training);
+          if (!errs.length) { LEVELS = d.levels; TRAIN = d.training; renderP0(); }
         }
       }).catch(function () { });
     } catch (e) { }
@@ -1037,8 +1332,19 @@
   /* 供无头浏览器验收调用 */
   window.B1 = {
     get levels() { return LEVELS; },
+    get training() { return TRAIN; },
     get state() { return S; },
-    validate: function () { return validate(LEVELS); },
+    validate: function () { return validate(LEVELS, TRAIN); },
+    renderP0: renderP0,
+    show: show,
+    openTrain: openTrain,
+    trainAnswer: trainAnswer,
+    trainNext: function () { el.tNext.click(); },
+    trainStage: function () { return S.train && S.train.stage; },
+    trainIndex: function () { return S.train && S.train.i; },
+    trainDone: function () { return trainAll(); },
+    trainPass: function () { return TRAIN_PASS.slice(); },
+    screen: function () { return ['p0', 'p1', 'p2', 'pTrain'].filter(function (s) { return $(s) && $(s).classList.contains('on'); })[0]; },
     startLevel: startLevel,
     tapBase: function () {
       var e = baseEdge();

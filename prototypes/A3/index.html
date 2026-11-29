@@ -12,60 +12,129 @@
 
   <a class="hubback" id="hubback" href="../../index.html" hidden>← 游戏列表</a>
 
-  <header class="top">
-    <h1>🌉 A3 移项过桥</h1>
-    <div class="sp"></div>
-    <div class="stars" id="stars" aria-label="星级">⭐⭐⭐</div>
-  </header>
-
-  <main class="board">
-    <div class="hud">
-      <span class="pill" id="levelPill">第 1 / 6 关</span>
-      <span class="pill quiet" id="trainPill">加变减</span>
-      <span class="pill quiet" id="stepPill">第 1 / 1 步</span>
-      <div class="sp"></div>
-      <button class="btn ghost" id="undoBtn" type="button">↶ 撤销</button>
-      <button class="btn ghost" id="resetBtn" type="button">↺ 重来</button>
-      <button class="btn ghost" id="hintBtn" type="button">💡 提示</button>
+  <!-- ========== P0 开始页 ========== -->
+  <section class="screen on" id="p0" data-state="fresh">
+    <div class="hero">
+      <span class="badge">A3 · 五年级 · 简易方程</span>
+      <h1>🌉 移项过桥</h1>
+      <p class="sub">把挡路的项送过桥，符号要反过来。</p>
     </div>
+
+    <div class="npc">
+      <span class="face">🦊</span>
+      <p class="bubble" id="p0Line">今天你当摆渡人。<br><b>过桥要变号：加变减、乘变除。</b></p>
+    </div>
+
+    <button class="btn ghost big" id="btnTrain" type="button">🎓 学一学</button>
+    <button class="btn primary big" id="btnStart" type="button">▶ 开始过桥</button>
 
     <div class="lvs">
-      <span class="lvsTitle">关卡</span>
-      <div class="lvchips" id="lvchips"></div>
-      <button class="btn ghost small" id="clearBtn" type="button">清除进度</button>
+      <div class="lvshead"><h2>6 座桥</h2><span class="meta">难度 ★★☆ · 6 关</span></div>
+      <div class="lvgrid" id="p0grid"></div>
     </div>
 
-    <div class="stage" id="stage">
-      <div class="side left" id="leftSide"></div>
-      <div class="bridge" id="bridge">
-        <span class="eq">=</span>
-        <span class="bname">等号桥</span>
-      </div>
-      <div class="side right" id="rightSide"></div>
+    <details class="rules">
+      <summary>ⓘ 规则（点一下看）</summary>
+      <p>拖左边的项过「等号桥」，<b>过桥符号要反向</b>：＋ 变 −、× 变 ÷。
+        移完左边只剩 x，再算右边是多少。两步的题一层层脱，先移最右边的项。</p>
+    </details>
+
+    <footer class="foot">
+      <span id="ver">v0.6.2</span> · 离线可玩 · 不收集任何数据
+      <button class="link" id="btnClear0" type="button">清除进度</button>
+    </footer>
+  </section>
+
+  <!-- ========== 训练屏 ========== -->
+  <section class="screen" id="pTrain">
+    <div class="pthead">
+      <button class="back" id="trainBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="tPill">1 / 6</span>
+      <span class="pill quiet" id="tStagePill">① 看</span>
+      <div class="sp"></div>
     </div>
 
-    <div class="eqline" id="eqline">x + 3 = 8</div>
-    <div class="principle" id="principle"></div>
-
-    <div class="panel chooser" id="chooser" hidden>
-      <div class="pq" id="cq"></div>
-      <div class="pbtns" id="cbtns"></div>
+    <div class="pstepbar" id="tSteps">
+      <span class="psdot" data-s="see">① 看</span>
+      <i class="pline"></i>
+      <span class="psdot" data-s="guided">② 跟做</span>
+      <i class="pline"></i>
+      <span class="psdot" data-s="solo">③ 自己来</span>
     </div>
 
-    <div class="panel calc" id="calcBox" hidden>
-      <div class="pq" id="calcQ"></div>
-      <div class="pbtns" id="calcBtns"></div>
+    <div class="tcard">
+      <h2 id="tTitle">加变减</h2>
+      <div class="texpr" id="tExpr">x + 3 = 8</div>
+      <div id="tBody"></div>
     </div>
 
-    <div class="feedback" id="feedback"></div>
+    <div class="feedback" id="tFeedback"></div>
 
     <div class="actions">
-      <button class="btn primary" id="calcBtn" type="button" disabled>🧮 计算</button>
-      <button class="btn primary" id="nextBtn" type="button" hidden>下一关 →</button>
+      <button class="btn primary" id="tNext" type="button">跟我做</button>
+      <button class="btn ghost small" id="tSkip" type="button">退出</button>
     </div>
-  </main>
+  </section>
 
-  <p class="foot">拖左边的项过「等号桥」→ 自己判断它变成什么符号 → 点「🧮 计算」求出 x</p>
+  <!-- ========== P1 游戏主屏 ========== -->
+  <section class="screen" id="p1">
+    <header class="top">
+      <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
+      <h1>🌉 A3 移项过桥</h1>
+      <div class="sp"></div>
+      <div class="stars" id="stars" aria-label="星级">⭐⭐⭐</div>
+    </header>
+
+    <main class="board">
+      <div class="hud">
+        <span class="pill" id="levelPill">第 1 / 6 关</span>
+        <span class="pill quiet" id="trainPill">加变减</span>
+        <span class="pill quiet" id="stepPill">第 1 / 1 步</span>
+        <div class="sp"></div>
+        <button class="btn ghost" id="undoBtn" type="button">↶ 撤销</button>
+        <button class="btn ghost" id="resetBtn" type="button">↺ 重来</button>
+        <button class="btn ghost" id="hintBtn" type="button">💡 提示</button>
+      </div>
+
+      <div class="lvs">
+        <span class="lvsTitle">关卡</span>
+        <div class="lvchips" id="lvchips"></div>
+        <button class="btn ghost small" id="clearBtn" type="button">清除进度</button>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="side left" id="leftSide"></div>
+        <div class="bridge" id="bridge">
+          <span class="eq">=</span>
+          <span class="bname">等号桥</span>
+        </div>
+        <div class="side right" id="rightSide"></div>
+      </div>
+
+      <div class="eqline" id="eqline">x + 3 = 8</div>
+      <div class="principle" id="principle"></div>
+
+      <div class="panel chooser" id="chooser" hidden>
+        <div class="pq" id="cq"></div>
+        <div class="pbtns" id="cbtns"></div>
+      </div>
+
+      <div class="panel calc" id="calcBox" hidden>
+        <div class="pq" id="calcQ"></div>
+        <div class="pbtns" id="calcBtns"></div>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="actions">
+        <button class="btn primary" id="calcBtn" type="button" disabled>🧮 计算</button>
+        <button class="btn primary" id="nextBtn" type="button" hidden>下一关 →</button>
+      </div>
+    </main>
+
+    <p class="foot">拖左边的项过「等号桥」→ 判断它变成什么符号 → 点「🧮 计算」求出 x</p>
+  </section>
+
 </div>
 <script src="game.js"></script>
 <script>
