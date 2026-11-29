@@ -499,6 +499,9 @@
   }
   function renderTrain() {
     var c = S.train.card, st = S.train.stage;
+    /* 训练屏按钮：只有「看」这一步需要（跟做/自己来点卡片里的选项） */
+    var tActs = document.querySelector('#pTrain .actions');
+    if (tActs) tActs.hidden = (st !== 'see');
     el.trainPill2.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
     el.trainStagePill2.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
     [].forEach.call(el.trainSteps.querySelectorAll('.sdot'), function (d) {

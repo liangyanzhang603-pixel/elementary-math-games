@@ -539,6 +539,9 @@ function firstUnfinishedCard() {
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
   function renderTrain() {
     var c = S.train.card, st = S.train.stage;
+    /* 训练屏按钮：只有「看」这一步需要（跟做/自己来点卡片里的选项） */
+    var tActs = document.querySelector('#pTrain .actions');
+    if (tActs) tActs.hidden = (st !== 'see');
     var d = (st === 'solo' && c.solo) ? c.solo : c;   /* 自己来用新题的算式 */
     el.trainPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
     el.trainStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');

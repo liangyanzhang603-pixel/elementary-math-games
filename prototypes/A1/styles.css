@@ -327,3 +327,8 @@ body.fast .sdot.on{box-shadow:none}
 }
 
 .btn[hidden]{display:none !important}
+
+
+/* 训练屏只有「看」这一步需要按钮（v0.9.3）：跟做/自己来这两步只点卡片里的选项 */
+.actions[hidden]{display:none!important}
+.btn[hidden]{display:none!important}
