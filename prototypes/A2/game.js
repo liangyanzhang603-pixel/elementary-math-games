@@ -321,7 +321,8 @@ function firstUnfinishedCard() {
     p0: $('p0'), p1: $('p1'), p2: $('p2'), pTrain: $('pTrain'),
     btnTrain: $('btnTrain'), trainBack: $('trainBack'), trainPill: $('trainPill'), trainStagePill: $('trainStagePill'),
     trainSteps: $('trainSteps'), tTitle: $('tTitle'),
-    tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
+    tExprOrig: $('tExprOrig'), tExprArrows: $('tExprArrows'), tExprCur: $('tExprCur'),
+    tExprBox: $('tExprBox'), tTraces: $('tTraces'), tBody: $('tBody'),
     tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
     npcLine: $('npcLine'), btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
     btnBack: $('btnBack'), lvPill: $('lvPill'), trPill: $('trPill'), stars: $('stars'),
@@ -502,40 +503,48 @@ function firstUnfinishedCard() {
     renderTrain();
   }
   function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
-  /* A1 同款：原题 → 当前算式（右上角〔搬 N 位〕）→ 痕迹 chips */
+  /* 训练算式：和正式关同一套「原题 → 箭头 → 现在 → 痕迹」（v0.9.6） */
   function renderTrainExpr() {
     var c = S.train.card;
     if (!c) return;
     var st = S.train.stage;
     var d = (st === 'solo' && c.solo) ? c.solo : c;
     var concept = c.kind === 'concept';
-    el.tExprOrig.textContent = concept ? '比一比' : ('原题：' + d.a + ' ÷ ' + d.b + ' = ?');
-    el.tExprCur.innerHTML = '';
-    el.tTraces.innerHTML = '';
-    if (concept) { el.tExprCur.textContent = '商比它大还是小？'; return; }
     var doneCard = !!(S.train.cardDone || S.train.stageDone);
+    if (concept) {
+      el.tExprOrig.innerHTML = '比一比';
+      el.tExprArrows.hidden = true;
+      el.tExprArrows.innerHTML = '';
+      el.tExprCur.innerHTML = '商比它大还是小？';
+      el.tTraces.hidden = true;
+      el.tTraces.textContent = '';
+      return;
+    }
     var lv = st === 'see' ? 0 : (doneCard ? 2 : (S.train.step >= 1 ? 1 : 0));
-    var row = document.createElement('span');
-    row.className = 'currow';
-    if (lv === 0) {
-      row.appendChild(numWrap(d.a)); row.appendChild(opSpan('÷')); row.appendChild(numWrap(d.b));
-      row.appendChild(opSpan('=')); row.appendChild(opSpan('?'));
-    } else if (lv === 1) {
-      row.appendChild(numWrap(d.movedA)); row.appendChild(opSpan('÷')); row.appendChild(numWrap(d.movedB));
-      row.appendChild(opSpan('=')); row.appendChild(opSpan('?'));
+    var moved = lv >= 1;
+    /* 原题行（①看 时不显示，下面大字就是原题） */
+    el.tExprOrig.hidden = (lv === 0);
+    el.tExprOrig.innerHTML = '<span class="origlabel">原题</span>' + exprRow(d.a, d.b, '?');
+    /* 现在行 */
+    el.tExprCur.innerHTML = moved
+      ? exprRow(d.movedA, d.movedB, (lv === 2 && !concept) ? d.q : '?')
+      : exprRow(d.a, d.b, '?');
+    /* 箭头行：搬完才出现（跟正式关一样长出） */
+    if (moved && Number(d.k) > 0) {
+      el.tExprArrows.hidden = false;
+      el.tExprArrows.innerHTML = arrowRow(d, true, '搬 ' + d.k + ' 位');
     } else {
-      row.appendChild(numWrap(d.movedA)); row.appendChild(opSpan('÷')); row.appendChild(numWrap(d.movedB));
-      row.appendChild(opSpan('=')); row.appendChild(numWrap(d.q));
+      el.tExprArrows.hidden = true;
+      el.tExprArrows.innerHTML = '';
     }
-    if (st !== 'see' && (doneCard || S.train.step >= 1)) {
-      row.appendChild(badgeSpan(d.k === 0 ? '不用搬' : ('搬 ' + d.k + ' 位'), doneCard));
-    }
-    el.tExprCur.appendChild(row);
-    if (lv >= 1 && Number(d.k) > 0) {
-      el.tTraces.appendChild(chip(d.a + ' → ' + d.movedA));
-      el.tTraces.appendChild(chip(d.b + ' → ' + d.movedB));
+    /* 痕迹：整卡完成时缩成一行 */
+    if (doneCard && Number(d.k) > 0) {
       var z = extraZeros(d.a, d.k);
-      if (z > 0) el.tTraces.appendChild(chip('补 ' + z + ' 个 0'));
+      el.tTraces.hidden = false;
+      el.tTraces.textContent = d.a + ' ─▶ ' + d.movedA + '　' + d.b + ' ─▶ ' + d.movedB + (z > 0 ? '　补 ' + z + ' 个 0' : '');
+    } else {
+      el.tTraces.hidden = true;
+      el.tTraces.textContent = '';
     }
   }
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
@@ -1096,7 +1105,7 @@ function firstUnfinishedCard() {
     trainAnswer: trainAnswer,
     trainNext: function () { el.tNext.click(); },
     trainExpr: function () {
-      var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.curnum,.opnum'), function (x) { return x.textContent; }).join('') : '';
+      var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.num,.op,.eq,.qm'), function (x) { return x.textContent; }).join('') : '';
       if (!cur && el.tExprCur) cur = el.tExprCur.textContent;
       return { orig: el.tExprOrig ? el.tExprOrig.textContent : '', cur: cur, chips: el.tTraces ? [].map.call(el.tTraces.children, function (b) { return b.textContent; }) : [] };
     },

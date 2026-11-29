@@ -40,7 +40,7 @@
     </details>
 
     <footer class="foot">
-      <span id="ver">v0.9.5</span> · 离线可玩 · 不收集任何数据
+      <span id="ver">v0.9.6</span> · 离线可玩 · 不收集任何数据
       <button class="link" id="btnClear" type="button">清除进度</button>
     </footer>
   </section>
@@ -64,10 +64,11 @@
 
     <div class="tcard">
       <h2 id="tTitle">除数是整数</h2>
-      <div class="tExprBox">
-        <div class="exprline orig" id="tExprOrig">原题：12.6 ÷ 3 = ?</div>
-        <div class="exprline cur" id="tExprCur"></div>
-        <div class="traces" id="tTraces"></div>
+      <div class="exprblock tExprBox" id="tExprBox">
+        <div class="exprorig" id="tExprOrig">原题：12.6 ÷ 3 = ?</div>
+        <div class="exparrow" id="tExprArrows" hidden></div>
+        <div class="exprnow" id="tExprCur"></div>
+        <div class="exprtrace" id="tTraces" hidden></div>
       </div>
       <div id="tBody"></div>
     </div>
