@@ -64,7 +64,11 @@
 
     <div class="tcard">
       <h2 id="tTitle">除数是整数</h2>
-      <div class="texpr" id="tExpr">12.6 ÷ 3 = ?</div>
+      <div class="tExprBox">
+        <div class="exprline orig" id="tExprOrig">原题：12.6 ÷ 3 = ?</div>
+        <div class="exprline cur" id="tExprCur"></div>
+        <div class="traces" id="tTraces"></div>
+      </div>
       <div id="tBody"></div>
     </div>
 
@@ -105,13 +109,15 @@
 
     <!-- ② 搬：拖把手 -->
     <div class="panel" id="pMove" hidden>
-      <div class="nums">
+      <div class="nums" id="nums">
         <span class="num a" id="numA">2.5</span>
         <span class="op">÷</span>
         <span class="num b" id="numB">0.5</span>
         <span class="eq">=</span>
         <span class="qm">?</span>
+        <span class="exprbadge" id="moveBadge" hidden>搬 1 位</span>
       </div>
+      <div class="traces" id="moveTags"></div>
       <div class="track" id="track">
         <div class="rail"></div>
         <div class="tick" data-i="1"><i>1</i></div>

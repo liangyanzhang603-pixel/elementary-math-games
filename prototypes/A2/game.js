@@ -319,13 +319,15 @@ function firstUnfinishedCard() {
   var el = {
     p0: $('p0'), p1: $('p1'), p2: $('p2'), pTrain: $('pTrain'),
     btnTrain: $('btnTrain'), trainBack: $('trainBack'), trainPill: $('trainPill'), trainStagePill: $('trainStagePill'),
-    trainSteps: $('trainSteps'), tTitle: $('tTitle'), tExpr: $('tExpr'), tBody: $('tBody'),
+    trainSteps: $('trainSteps'), tTitle: $('tTitle'),
+    tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
     tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
     npcLine: $('npcLine'), btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
     btnBack: $('btnBack'), lvPill: $('lvPill'), trPill: $('trPill'), stars: $('stars'),
     receipt: $('receipt'), stepbar: $('stepbar'), expr: $('expr'),
     pCheck: $('pCheck'), bTxt: $('bTxt'), checkOpts: $('checkOpts'),
-    pMove: $('pMove'), numA: $('numA'), numB: $('numB'), track: $('track'), knob: $('knob'), moveStatus: $('moveStatus'),
+    pMove: $('pMove'), nums: $('nums'), numA: $('numA'), numB: $('numB'), track: $('track'), knob: $('knob'), moveStatus: $('moveStatus'),
+    moveBadge: $('moveBadge'), moveTags: $('moveTags'),
     pCalc: $('pCalc'), calcQ: $('calcQ'), calcOpts: $('calcOpts'),
     pVerify: $('pVerify'), aTxt: $('aTxt'), verOpts: $('verOpts'),
     feedback: $('feedback'), btnUndo: $('btnUndo'), btnReset: $('btnReset'), btnHint: $('btnHint'), btnNext: $('btnNext'),
@@ -352,6 +354,36 @@ function firstUnfinishedCard() {
   function extraZeros(orig, steps) {
     var d = dec(orig);
     return Math.max(0, steps - d);
+  }
+  function numWrap(text) {
+    var w = document.createElement('span');
+    w.className = 'numwrap';
+    var row = document.createElement('span');
+    row.className = 'tagrow';
+    w.appendChild(row);
+    var nEl = document.createElement('span');
+    nEl.className = 'curnum';
+    nEl.textContent = text;
+    w.appendChild(nEl);
+    return w;
+  }
+  function opSpan(t) {
+    var e = document.createElement('span');
+    e.className = 'opnum';
+    e.textContent = t;
+    return e;
+  }
+  function badgeSpan(text, done) {
+    var b = document.createElement('span');
+    b.className = 'exprbadge' + (done ? ' done' : '');
+    b.textContent = text;
+    return b;
+  }
+  function chip(text) {
+    var b = document.createElement('span');
+    b.className = 'tracechip';
+    b.textContent = text;
+    return b;
   }
   function say(kind, title, why) {
     el.feedback.className = 'feedback ' + kind;
@@ -467,6 +499,41 @@ function firstUnfinishedCard() {
     renderTrain();
   }
   function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
+  /* A1 同款：原题 → 当前算式（右上角〔搬 N 位〕）→ 痕迹 chips */
+  function renderTrainExpr() {
+    var c = S.train.card;
+    if (!c) return;
+    var st = S.train.stage;
+    var d = (st === 'solo' && c.solo) ? c.solo : c;
+    var concept = c.kind === 'concept';
+    el.tExprOrig.textContent = concept ? '比一比' : ('原题：' + d.a + ' ÷ ' + d.b + ' = ?');
+    el.tExprCur.innerHTML = '';
+    el.tTraces.innerHTML = '';
+    if (concept) { el.tExprCur.textContent = '商比它大还是小？'; return; }
+    var lv = st === 'see' ? 0 : (S.train.cardDone ? 2 : Math.min(S.train.step, 2));
+    var row = document.createElement('span');
+    row.className = 'currow';
+    if (lv === 0) {
+      row.appendChild(numWrap(d.a)); row.appendChild(opSpan('÷')); row.appendChild(numWrap(d.b));
+      row.appendChild(opSpan('=')); row.appendChild(opSpan('?'));
+    } else if (lv === 1) {
+      row.appendChild(numWrap(d.movedA)); row.appendChild(opSpan('÷')); row.appendChild(numWrap(d.movedB));
+      row.appendChild(opSpan('=')); row.appendChild(opSpan('?'));
+    } else {
+      row.appendChild(numWrap(d.movedA)); row.appendChild(opSpan('÷')); row.appendChild(numWrap(d.movedB));
+      row.appendChild(opSpan('=')); row.appendChild(numWrap(d.q));
+    }
+    if (st !== 'see' && (S.train.cardDone || S.train.step >= 1)) {
+      row.appendChild(badgeSpan(d.k === 0 ? '不用搬' : ('搬 ' + d.k + ' 位'), !!S.train.cardDone));
+    }
+    el.tExprCur.appendChild(row);
+    if (lv >= 1) {
+      el.tTraces.appendChild(chip(d.a + ' → ' + d.movedA));
+      el.tTraces.appendChild(chip(d.b + ' → ' + d.movedB));
+      var z = extraZeros(d.a, d.k);
+      if (z > 0) el.tTraces.appendChild(chip('补 ' + z + ' 个 0'));
+    }
+  }
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
   function renderTrain() {
     var c = S.train.card, st = S.train.stage;
@@ -479,7 +546,7 @@ function firstUnfinishedCard() {
       d.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && (k === 'see' || k === 'guided')));
     });
     el.tTitle.textContent = c.title;
-    el.tExpr.textContent = c.kind === 'concept' ? '比一比' : (d.a + ' ÷ ' + d.b + ' = ?');
+    renderTrainExpr();
     el.tBody.innerHTML = '';
     if (st === 'see') {
       if (c.kind === 'concept') {
@@ -605,7 +672,7 @@ function firstUnfinishedCard() {
       d.classList.toggle('on', i === cur);
     });
     /* 式子 / 面板 */
-    el.expr.textContent = L.a + ' ÷ ' + L.b + ' = ' + (S.phase === 'done' ? L.q : '?');
+    el.expr.innerHTML = '<span class="exprorig">原题</span>' + L.a + ' ÷ ' + L.b + ' = ' + (S.phase === 'done' ? L.q : '?');
     el.pCheck.hidden = S.phase !== 'check';
     el.pMove.hidden = S.phase !== 'move';
     el.pCalc.hidden = S.phase !== 'calc';
@@ -632,6 +699,7 @@ function firstUnfinishedCard() {
       el.numB.textContent = L.b;
       layoutTrack();
       setKnobPos(0, false);
+      renderMoveTags(false);
     }
     /* ③ 算 */
     if (S.phase === 'calc') {
@@ -712,6 +780,20 @@ function firstUnfinishedCard() {
       t.style.left = (g.left + g.step * i) + 'px';
     });
   }
+  function renderMoveTags(final) {
+    var L = S.L;
+    if (!L || !el.moveBadge) return;
+    el.moveBadge.hidden = false;
+    var k = final ? L.k : S.steps;
+    el.moveBadge.textContent = k === 0 ? '不用搬' : ('搬 ' + k + ' 位');
+    el.moveBadge.classList.toggle('done', !!final);
+    el.moveTags.innerHTML = '';
+    if (!final) return;
+    el.moveTags.appendChild(chip(L.a + ' → ' + L.movedA));
+    el.moveTags.appendChild(chip(L.b + ' → ' + L.movedB));
+    var z = extraZeros(L.a, L.k);
+    if (z > 0) el.moveTags.appendChild(chip('补 ' + z + ' 个 0'));
+  }
   function setKnobPos(steps, live) {
     var g = trackGeom();
     el.knob.style.left = (g.left + g.step * steps) + 'px';
@@ -720,6 +802,7 @@ function firstUnfinishedCard() {
       el.numB.textContent = movedText(S.L.b, steps);
       var z = extraZeros(S.L.a, steps);
       el.moveStatus.textContent = '已搬 ' + steps + ' 位' + (z > 0 ? '（被除数补了 ' + z + ' 个 0）' : '');
+      renderMoveTags(false);
     }
   }
   function stepFromX(x) {
@@ -757,6 +840,7 @@ function firstUnfinishedCard() {
       el.numA.textContent = S.L.movedA;
       el.numB.textContent = S.L.movedB;
       pulse(el.numA, 'bump'); pulse(el.numB, 'bump');
+      renderMoveTags(true);
       say('ok', '啪！两个数一起搬 ' + S.L.k + ' 位',
         S.L.a + ' → ' + S.L.movedA + '，' + S.L.b + ' → ' + S.L.movedB);
       setTimeout(function () { S.phase = 'calc'; render(); }, 800);
@@ -849,17 +933,23 @@ function firstUnfinishedCard() {
     renderP2();
     show('p2');
   };
+  function flashClearBtn() {
+    el.btnClear.textContent = '已清空 ✓';
+    setTimeout(function () { el.btnClear.textContent = '清除进度'; }, 1600);
+  }
   el.btnClear.onclick = function () {
     if (!S.clearArm) {
       S.clearArm = true; el.btnClear.textContent = '再点一次确认';
-      say('tip', '要清空进度吗？', '再点一次就清');
+      say('tip', '要清空进度吗？', '再点一次就清（含训练）');
       setTimeout(function () { if (S.clearArm) { S.clearArm = false; el.btnClear.textContent = '清除进度'; } }, 4000);
       return;
     }
     S.clearArm = false; el.btnClear.textContent = '清除进度';
-    DONE = []; STARS = {}; sset(K_DONE, []); sset(K_STARS, {});
+    DONE = []; STARS = {}; TRAIN_PASS = [];
+    sset(K_DONE, DONE); sset(K_STARS, STARS); sset(K_TRAIN, TRAIN_PASS);
     renderP0(); clearSay();
-    say('tip', '进度已清除', '从第 1 张小票重新开始。');
+    flashClearBtn();
+    say('tip', '进度已清除', '训练和关卡都回到开头');
   };
   el.btnAgain.onclick = function () { startLevel(0); };
   el.btnHome.onclick = function () { renderP0(); show('p0'); clearSay(); };
@@ -962,6 +1052,11 @@ function firstUnfinishedCard() {
     openTrain: openTrain,
     trainAnswer: trainAnswer,
     trainNext: function () { el.tNext.click(); },
+    trainExpr: function () {
+      var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.curnum,.opnum'), function (x) { return x.textContent; }).join('') : '';
+      return { orig: el.tExprOrig ? el.tExprOrig.textContent : '', cur: cur, chips: el.tTraces ? [].map.call(el.tTraces.children, function (b) { return b.textContent; }) : [] };
+    },
+    moveExpr: function () { return { badge: el.moveBadge ? el.moveBadge.textContent : '', done: el.moveBadge ? el.moveBadge.classList.contains('done') : false, chips: el.moveTags ? [].map.call(el.moveTags.children, function (b) { return b.textContent; }) : [] }; },
     trainStage: function () { return S.train && S.train.stage; },
     trainIndex: function () { return S.train && S.train.i; },
     trainDone: function () { return trainAll(); },

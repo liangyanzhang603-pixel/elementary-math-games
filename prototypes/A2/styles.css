@@ -201,3 +201,31 @@ body{
 
 /* 顶栏药丸兜底：万一文案仍偏长，也不许把布局撑宽（AX-14 无横向滚动） */
 .topbar .pill{max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ================= A1 同款「原题 + 徽章 + 痕迹」（v0.7.1） ================= */
+.tExprBox{position:relative;background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;
+  padding:10px 8px 6px;margin-bottom:10px}
+.exprline{text-align:center;font-variant-numeric:tabular-nums;font-weight:900;letter-spacing:.5px}
+.exprline.orig{font-size:clamp(14px,4vw,16px);color:#b3bdd4;margin:0 0 2px}
+.exprline.cur{font-size:0;color:#22306b;margin-bottom:6px}
+.currow{display:inline-flex;align-items:flex-end;justify-content:center;gap:8px}
+.numwrap{display:inline-flex;flex-direction:column;align-items:center;gap:1px}
+.tagrow{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;min-height:14px}
+.curnum{font-size:clamp(22px,6.4vw,28px);font-weight:900;color:#22306b;font-variant-numeric:tabular-nums;line-height:1.15}
+.opnum{font-size:clamp(17px,4.6vw,20px);font-weight:900;color:#8b97b6;line-height:1.35}
+.exprbadge{position:relative;display:inline-block;align-self:center;margin-left:10px;
+  font-size:10.5px;font-weight:900;color:#c0392b;background:#fdecec;border:1px solid #f7c5c6;
+  border-radius:8px;padding:2px 6px;white-space:nowrap}
+.exprbadge.done{color:#c2cadb;background:#f4f6fb;border-color:#e6ebf7}
+.exprbadge.done::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;
+  border-top:2px solid #e5484d;transform:rotate(-9deg)}
+.traces{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.tracechip{font-size:10px;font-weight:800;color:#0f7a43;background:#eafaf1;border:1px solid #bfe9cf;
+  border-radius:8px;padding:2px 6px;white-space:nowrap}
+.tExprBox .traces{min-height:0}
+#pMove .nums{position:relative}
+#pMove #moveBadge{margin-left:10px}
+#pMove .traces{margin-top:8px;min-height:0}
+@media (max-width:380px){ .curnum{font-size:22px} .exprbadge{font-size:10px} .tracechip{font-size:9.5px} }
+.exprorig{font-size:11px;font-weight:800;color:#b3bdd4;margin-right:6px;vertical-align:middle;letter-spacing:0}
+.exprbadge[hidden]{display:none!important}
