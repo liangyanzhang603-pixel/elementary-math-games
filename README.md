@@ -279,7 +279,37 @@ elementary-math-games/
 - 📚 [教材差异](../../issues/new?template=textbook-diff.yml)：你们教材的顺序或讲法不同
 - 💡 [游戏建议](../../issues/new?template=game-idea.yml)：想要哪个知识点、想改哪个玩法
 
-## 八、下一步
+## 八、分享与维护约定
+
+### 8.1 分享给别人（两种方式）
+
+| 方式 | 发什么 | 适合 |
+| --- | --- | --- |
+| **在线（首选）** | <https://liangyanzhang603-pixel.github.io/elementary-math-games/> | 网络好的朋友；手机点开就能玩 |
+| **离线包** | 整个项目打包成 zip（约 1.8MB），对方解压后双击 `index.html` | 打不开 github.io 的朋友、学校电脑无网络 |
+
+> ⚠️ 大陆访问 `github.io` 有时慢或打不开，建议发链接时补一句「打不开我发你离线包」。
+> 微信里若提示非官方网页，让对方点右上角 `⋯ → 在浏览器打开`。
+
+生成离线包的办法：把项目根目录（**不含 `.git`**）压缩成 zip 即可；桌面已有现成的一个。
+
+### 8.2 维护三条约定的简版（详见 `VERSION.md` §十）
+
+1. **改文件只在本地**：本机改 → Commit → Push；不要在网页点铅笔改文件。
+2. **Tag 按需**：不强制、不定节奏，想留回滚点/发下载时再打。
+3. **代理按需**：改文件和 Commit 不需要代理；只有 Push / Fetch / Pull 和访问线上才需要。
+
+### 8.3 线上是谁在托管
+
+| 层 | 在哪 | 说明 |
+| --- | --- | --- |
+| 代码仓库 | `github.com/liangyanzhang603-pixel/elementary-math-games` | public，可看 / 可下载 / 可 fork |
+| 网站 | GitHub Pages（`…github.io/…`） | 每次 Push 到 `main` 后自动重新部署（约 1 分钟） |
+| 版本包 | Releases（`v0.4.0`） | 手工发布，含说明与 `Source code (zip)` |
+| 进度 | 浏览器 `localStorage` | 只在本机，不上传 |
+
+## 九、下一步
+
 
 按 `docs/04-game-index.md` 的建设顺序：**A1 ✅ → A2 小数除法（除号搬家）→ B1 面积 → C1 可能性 → D1 植树问题**。
 A2 可以直接复用 A1 的"借条"组件：区别是被除数和除数要**一次同时**搬同样多位（商不变）。
