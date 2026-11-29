@@ -511,7 +511,7 @@ function firstUnfinishedCard() {
     el.tTraces.innerHTML = '';
     if (concept) { el.tExprCur.textContent = '商比它大还是小？'; return; }
     var doneCard = !!(S.train.cardDone || S.train.stageDone);
-    var lv = st === 'see' ? 0 : (doneCard ? 2 : Math.min(S.train.step, 2));
+    var lv = st === 'see' ? 0 : (doneCard ? 2 : (S.train.step >= 1 ? 1 : 0));
     var row = document.createElement('span');
     row.className = 'currow';
     if (lv === 0) {
@@ -528,7 +528,7 @@ function firstUnfinishedCard() {
       row.appendChild(badgeSpan(d.k === 0 ? '不用搬' : ('搬 ' + d.k + ' 位'), doneCard));
     }
     el.tExprCur.appendChild(row);
-    if (lv >= 1) {
+    if (lv >= 1 && Number(d.k) > 0) {
       el.tTraces.appendChild(chip(d.a + ' → ' + d.movedA));
       el.tTraces.appendChild(chip(d.b + ' → ' + d.movedB));
       var z = extraZeros(d.a, d.k);
@@ -792,7 +792,7 @@ function firstUnfinishedCard() {
     el.moveBadge.textContent = k === 0 ? '不用搬' : ('搬 ' + k + ' 位');
     el.moveBadge.classList.toggle('done', !!final);
     el.moveTags.innerHTML = '';
-    if (!final) return;
+    if (!final || Number(L.k) === 0) return;
     el.moveTags.appendChild(chip(L.a + ' → ' + L.movedA));
     el.moveTags.appendChild(chip(L.b + ' → ' + L.movedB));
     var z = extraZeros(L.a, L.k);
