@@ -14,28 +14,32 @@
 小学数学游戏（repo `elementary-math-games`）：统一入口 `index.html` 可按一~六年级切换，
 **现在只有五年级有内容**（已交付 A1 小数点借还、A2 除号搬家、A3 移项过桥 + 8 合 1 综合练习），
 线上地址 <https://liangyanzhang603-pixel.github.io/elementary-math-games/>，当前版本 **v0.4.0**。
+**进行中：B1 方格纸剪拼** —— 阶段 0 剧本（家长已确认）、11 章设计文档、`levels/B1.json` 均已完成并自检通过，
+只差 `prototypes/B1/`。
 
 ### 0.2 下一步
 
-按 `docs/04-game-index.md` 的顺序，下一个游戏二选一（都属五上）：
-**B1 多边形面积（方格纸剪拼）** 或 **C1 可能性（双骰押注）**。
-流程：先写**剧本与场景**（`docs/games/{编号}-*-storyboard.md`）→ 家长确认「这个游戏定了」→
-再写 11 章设计文档 + `levels/{编号}.json` → 再做 `prototypes/{编号}/`。
+**B1 阶段 3：写 `prototypes/B1/`**（canvas 方格纸 + `measure→guess→act→ask→done` 四步状态机 + 三星 + `localStorage` 进度 + 无头 Chrome 四宽度验收），
+完成后升版、补 `06-requirements.md §11.4` 的两条设计决定。
+B1 之后按 `docs/04-game-index.md` 顺序接 **C1 可能性（双骰押注）**，流程仍是：
+剧本（`docs/games/{编号}-*-storyboard.md`）→ 家长确认「这个游戏定了」→ 11 章设计文档 + `levels/{编号}.json` → `prototypes/{编号}/`。
 
-### 0.3 三条硬约定（必须遵守）
+### 0.3 四条硬约定（必须遵守）
 
 | # | 约定 | 说明 |
 | --- | --- | --- |
 | 1 | **先剧本、后开发** | 未确认「这个游戏定了」之前，不写设计文档、不写代码（见 `docs/00-project-brief.md §4.1`） |
 | 2 | **打 Tag 按需** | 自己家用的项目，Tag 不强制、不设节奏；只在想要回滚点 / 下载 / 对外展示时打（见 §三「打 Tag 的规则」） |
 | 3 | **文件只在本地改** | 改文件一律在本机；**不要在 GitHub 网页点铅笔改文件**，网页只改设置（Topics / Pages / Release） |
+| 4 | **先问后提交**（2026-11-29 定） | 一次改动做完，AI 助手**先汇报、再问「现在提交并推送吗？」**；家长回「提交 / 可以 / OK」才 commit + push，回「先不用」就留在本地。**没问过不许碰 Git** |
 
 ### 0.4 新对话开场白（可直接复制）
 
 > 继续做《小学数学游戏》项目，目录是项目根目录（Git 仓库，分支 main）。
-> 请先读 `VERSION.md` 的「零、给新对话的接续说明」与 `docs/06-requirements.md §11`，
-> 然后按 `docs/04-game-index.md` 的顺序，为下一个游戏 **B1 多边形面积（方格纸剪拼）** 写「阶段 0 剧本与场景」，
-> 等我确认后再做设计文档和原型。网络/代理、GitHub 操作先不用管。
+> 请先读 `VERSION.md` 的「零、给新对话的接续说明」与 `docs/06-requirements.md §11`。
+> 当前进度：B1 的剧本 / 11 章设计文档 / `levels/B1.json` 已完成并自检通过，下一步做 `prototypes/B1/`。
+> 两条约定必须遵守：① **先剧本后开发**；② **改动做完先问我「现在提交并推送吗」**，我同意后再 commit + push
+> （本机已配好 PAT，直连即可推，不需要代理）。
 
 ### 0.5 关键文件索引
 
@@ -58,8 +62,9 @@
 | 项目目录 | 项目根目录（Git 仓库，分支 `main`） |
 | GitHub 账号 | `liangyanzhang603-pixel` |
 | 提交邮箱 | `256584682+liangyanzhang603-pixel@users.noreply.github.com`（隐私邮箱，**勿改回 gmail**） |
-| 代理 | 需要时开 v2rayN 一类，本地 HTTP 端口 `10808`；`git config --global http(s).proxy` 已指向它 |
-| GitHub Desktop | 3.5.4（日常只用：Commit to main → Push origin） |
+| 代理 | **默认不用**：git 的全局代理已删除（直连，2026-11-29 实测 3 秒可 push）；系统代理也是关的。真要开时用 v2rayN（HTTP `10808`），git 需临时 `-c http.proxy=...` 才生效 |
+| 命令行 Push | 已配好：PAT 存 `%USERPROFILE%\.git-credentials`（无 BOM）；本仓库 `credential.helper=store` + `http.sslBackend=openssl`；重配用 `tools/setup-push.bat` |
+| GitHub Desktop | 3.5.4（**现在几乎不用**：Commit/Push 由 AI 助手代做；只有自己手改文件时才用，或看改动历史） |
 | 自动验收 | 无头 **Chrome** + CDP（`C:\Program Files\Google\Chrome\Application\chrome.exe`），**不用 Edge 做验收** |
 | 浏览器桥接 | Kimi 扩展装在 **Edge**（Chrome 里没装）；需要"看用户浏览器"时会连 Edge，而 Edge 未登录 GitHub |
 | 分享用离线包 | 桌面 `小学数学游戏-离线版.zip`（约 1.8MB，解压双击 `index.html` 即可玩） |
@@ -263,17 +268,19 @@
 ### 10.1 改完文件怎么上线
 
 ```
-我改本地文件 → 我直接 Commit to main（本地存档，不联网；提交说明我也写好）
-             → 你 Push origin（需联网 / 代理）
+我改本地文件 → 自检通过 → 汇报改了哪些文件
+             → 问你一句「现在提交并推送吗？」
+             → 你同意 → 我 commit（中文说明）+ push（一口气做完）
              → GitHub Pages 约 1 分钟后自动更新
 ```
 
-> **2026-11-29 更新（家长要求"最省事"）**：**Commit 和 Push 都由 AI 助手直接做**，家长只管看结果。
-> 本机已配好命令行 Push：个人访问令牌（PAT，只勾 `repo`）存在 `%USERPROFILE%\.git-credentials`，
-> 本仓库用 `credential.helper=store`（已把全局 `manager` 顶掉）+ `http.sslBackend=openssl`。
-> 需要重配时双击 `tools/setup-push.bat`（注意：凭据文件**不能带 BOM**，脚本已内置自检）。
-> 家长自己改文件时的备选：`tools/commit-msg.bat` 生成中文提交说明；
-> 或在 Desktop 里只勾选部分文件分批提交。
+> **2026-11-29 更新（家长要"最省事"，同时要有掌控感）**
+> ① **先问后提交**：改动做完我先停下来问「现在提交并推送吗？」；回「提交 / 可以 / OK」我才 commit + push，回「先不用」就留在本地。**一次任务只问一次**（不是每个文件问一次）。这条等于"手动确认的自动化"。
+> ② **Commit 与 Push 由 AI 助手连着做**，家长不用打开 Desktop 点任何按钮。
+> ③ 本机已配好命令行 Push：PAT（只勾 `repo`）存在 `%USERPROFILE%\.git-credentials`（**不能带 BOM**），
+>    本仓库 `credential.helper=store`（把全局 `manager` 顶掉）+ `http.sslBackend=openssl`；重配双击 `tools/setup-push.bat`。
+> ④ 家长自己改文件时的备选：`tools/commit-msg.bat` 生成中文提交说明（正文进剪贴板）；
+>    或在 Desktop 里只勾选部分文件分批提交。
 
 ### 10.2 Fetch / Pull 什么时候才需要
 
