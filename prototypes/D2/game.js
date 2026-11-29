@@ -473,10 +473,13 @@
 
   /* ---------- 存储（AX-15） ---------- */
   var K_DONE = 'd2.done', K_STARS = 'd2.stars', K_TRAIN = 'd2.train';
+  /* AX-21：进度走当前档案（window.MM） */
   function sget(k, d) {
-    try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }
+    try { if (window.MM) return window.MM.get(k, d); var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; }
   }
-  function sset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  function sset(k, v) {
+    try { if (window.MM) return window.MM.set(k, v); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { }
+  }
   var DONE = sget(K_DONE, []); if (!(DONE instanceof Array)) DONE = [];
   var STARS = sget(K_STARS, {}); if (!STARS || typeof STARS !== 'object') STARS = {};
   var TRAIN_PASS = sget(K_TRAIN, []); if (!(TRAIN_PASS instanceof Array)) TRAIN_PASS = [];
@@ -996,15 +999,16 @@
     S.phase = 'done';
     var n = S.weighs.length;
     S.stars = S.hintUsed ? 1 : (n <= L.best ? 3 : 2);
-    if (DONE.indexOf(L.id) < 0) DONE.push(L.id);
+    var isNew = DONE.indexOf(L.id) < 0;
+    if (isNew) DONE.push(L.id);
     STARS[L.id] = Math.max(STARS[L.id] || 0, S.stars);
     sset(K_DONE, DONE); sset(K_STARS, STARS);
     render();
     pulse(el.stars, 'pop');
     if (n <= L.best) {
-      say('ok', '🎉 找到了！' + n + ' 次', '最快就是 ' + L.best + ' 次<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : ''));
+      say('ok', '🎉 找到了！' + n + ' 次', '最快就是 ' + L.best + ' 次<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : '') + (isNew ? '<br>🏅 +1 币' : ''));
     } else {
-      say('ok', '🎉 找到了！' + n + ' 次', '最快 ' + L.best + ' 次，再试试？<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : ''));
+      say('ok', '🎉 找到了！' + n + ' 次', '最快 ' + L.best + ' 次，再试试？<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : '') + (isNew ? '<br>🏅 +1 币' : ''));
     }
     var why = '';
     (L.wrongs || []).forEach(function (w) { if (Number(w[0]) === n) why = w[1]; });
@@ -1019,12 +1023,13 @@
       btn.classList.add('right');
       S.phase = 'done';
       S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
-      if (DONE.indexOf(L.id) < 0) DONE.push(L.id);
+      var isNewA = DONE.indexOf(L.id) < 0;
+      if (isNewA) DONE.push(L.id);
       STARS[L.id] = Math.max(STARS[L.id] || 0, S.stars);
       sset(K_DONE, DONE); sset(K_STARS, STARS);
       render();
       pulse(el.stars, 'pop');
-      say('ok', '🎉 ' + v + ' 枚！', '3 × 3 × 3 × 3 = 81<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>');
+      say('ok', '🎉 ' + v + ' 枚！', '3 × 3 × 3 × 3 = 81<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (isNewA ? '<br>🏅 +1 币' : ''));
       return;
     }
     S.errors++; loseStar(2);
@@ -1092,8 +1097,10 @@
     say('tip', '已重来本关', '星级也回到三颗星');
   };
   el.btnHint.onclick = function () {
-    S.hintUsed = true; S.stars = 1; renderStars();
-    el.hintText.innerHTML = S.L.hint + '<br><br>原理：' + S.L.why;
+    var paid = !!(window.MM && MM.hintByCoin());   /* 花 3 币换提示，不降星 */
+    if (!paid) { S.hintUsed = true; S.stars = 1; renderStars(); }
+    el.hintText.innerHTML = S.L.hint + '<br><br>原理：' + S.L.why +
+      '<br><br><span style="font-size:12px;color:#8b97b6">' + (paid ? '花了 3 币，本关星保住' : '用过提示，本关最多 1 星') + '</span>';
     el.hintLayer.hidden = false;
   };
   el.btnHintOk.onclick = function () { el.hintLayer.hidden = true; };

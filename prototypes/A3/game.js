@@ -466,8 +466,9 @@
 
   /* ================= 进度（localStorage，可一键清除） ================= */
   var KEY_DONE = 'a3.done', KEY_TRAIN = 'a3.train';
-  function storeGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /* AX-21：进度走当前档案（window.MM）；没有 profiles.js 时退回本机单档 */
+  function storeGet(k, d) { try { if (window.MM) return window.MM.get(k, d); var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function storeSet(k, v) { try { if (window.MM) return window.MM.set(k, v); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DONE = storeGet(KEY_DONE, []);            // 已通关的关卡 id 数组
   if (!(DONE instanceof Array)) DONE = [];
   var TRAIN_PASS = storeGet(KEY_TRAIN, []);     // 已通过的训练卡 id 数组（AX-07：不记星）
@@ -1205,7 +1206,8 @@
       btn.classList.add('right');
       S.phase = 'done';
       S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
-      if (DONE.indexOf(S.L.id) < 0) { DONE.push(S.L.id); storeSet(KEY_DONE, DONE); }
+      var isNew = DONE.indexOf(S.L.id) < 0;
+    if (isNew) { DONE.push(S.L.id); storeSet(KEY_DONE, DONE); }
       renderStars();
       render();
       el.calcBox.hidden = true;
@@ -1213,7 +1215,7 @@
       el.principle.innerHTML = '最终结果：<b>x = ' + right + '</b>';
       say('ok', '🎉 x = ' + right + '！',
         '检验：把 x = ' + right + ' 代回原方程 ' + S.L.title + '，两边是相等的。得分 <b>' +
-        '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : ''));
+        '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : '') + (isNew ? '<br>🏅 +1 币' : ''));
     } else {
       S.errors++;
       loseStar(2);
@@ -1251,10 +1253,9 @@
     say('tip', '已重来本关', '星级也回到三颗星，加油！');
   };
   el.hintBtn.onclick = function () {
-    S.hintUsed = true;
-    S.stars = 1;
-    renderStars();
-    say('tip', '💡 提示（用过提示后本关最多 1 星）', S.L.hint);
+    var paid = !!(window.MM && MM.hintByCoin());   /* 花 3 币换提示，不降星 */
+    if (!paid) { S.hintUsed = true; S.stars = 1; renderStars(); }
+    say('tip', paid ? '💡 提示（花了 3 币）' : '💡 提示（本关最多 1 星）', S.L.hint);
   };
   el.nextBtn.onclick = function () {
     loadLevel(S.i + 1 < LEVELS.length ? S.i + 1 : 0);

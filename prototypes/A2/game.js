@@ -302,8 +302,9 @@
 
   /* ================= 存储 ================= */
   var K_DONE = 'a2.done', K_STARS = 'a2.stars', K_TRAIN = 'a2.train';
-  function sget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function sset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /* AX-21：进度走当前档案（window.MM）；没有 profiles.js 时退回本机单档 */
+  function sget(k, d) { try { if (window.MM) return window.MM.get(k, d); var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function sset(k, v) { try { if (window.MM) return window.MM.set(k, v); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DONE = sget(K_DONE, []); if (!(DONE instanceof Array)) DONE = [];
   var STARS = sget(K_STARS, {}); if (!STARS || typeof STARS !== 'object') STARS = {};
 var TRAIN_PASS = sget(K_TRAIN, []); if (!(TRAIN_PASS instanceof Array)) TRAIN_PASS = [];
@@ -888,7 +889,8 @@ function firstUnfinishedCard() {
       btn.classList.add('right');
       S.phase = 'done';
       S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
-      if (DONE.indexOf(S.L.id) < 0) DONE.push(S.L.id);
+      var isNew = DONE.indexOf(S.L.id) < 0;
+      if (isNew) DONE.push(S.L.id);
       STARS[S.L.id] = Math.max(STARS[S.L.id] || 0, S.stars);
       sset(K_DONE, DONE); sset(K_STARS, STARS);
       render();
@@ -897,7 +899,7 @@ function firstUnfinishedCard() {
         ? '搬 ' + S.L.k + ' 位 → ' + S.L.movedA + ' ÷ ' + S.L.movedB + ' = ' + S.L.q
         : '除数是整数，商的小数点对齐';
       say('ok', '🎉 ' + S.L.a + ' ÷ ' + S.L.b + ' = ' + S.L.q + '！',
-        chain + '<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : ''));
+        chain + '<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' + (S.hintUsed ? '（用过提示）' : '') + (isNew ? '<br>🏅 +1 币' : ''));
       return;
     }
     S.errors++; loseStar(2);
@@ -929,8 +931,10 @@ function firstUnfinishedCard() {
   };
   el.btnReset.onclick = function () { startLevel(S.i); say('tip', '已重来本关', '星级也回到三颗星，加油！'); };
   el.btnHint.onclick = function () {
-    S.hintUsed = true; S.stars = 1; renderStars();
-    say('tip', '💡 提示', S.L.hint + '<br><span style="font-size:12px">用过提示，本关最多 1 星</span>');
+    var paid = !!(window.MM && MM.hintByCoin());   /* 花 3 币换提示，不降星 */
+    if (!paid) { S.hintUsed = true; S.stars = 1; renderStars(); }
+    say('tip', paid ? '💡 提示（花了 3 币）' : '💡 提示（本关最多 1 星）',
+      S.L.hint + '<br><span style="font-size:12px">' + (paid ? '这 3 币保住了星' : '用过提示，本关最多 1 星') + '</span>');
   };
   el.btnNext.onclick = function () {
     if (S.i + 1 < LEVELS.length) { startLevel(S.i + 1); return; }

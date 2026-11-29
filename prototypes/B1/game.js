@@ -221,11 +221,14 @@
 
   /* ---------- 小工具 ---------- */
   function $(id) { return document.getElementById(id); }
+  /* AX-21：进度走当前档案（window.MM） */
   function sget(key, dflt) {
-    try { var v = localStorage.getItem(key); return v == null ? dflt : JSON.parse(v); }
+    try { if (window.MM) return window.MM.get(key, dflt); var v = localStorage.getItem(key); return v == null ? dflt : JSON.parse(v); }
     catch (e) { return dflt; }
   }
-  function sset(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { } }
+  function sset(key, val) {
+    try { if (window.MM) return window.MM.set(key, val); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { }
+  }
   function area(pts) {
     var s = 0;
     for (var i = 0; i < pts.length; i++) {
@@ -697,7 +700,8 @@
 
   function levelDone() {
     var id = S.L.id;
-    if (DONE.indexOf(id) < 0) DONE.push(id);
+    S.isNew = DONE.indexOf(id) < 0;            /* AX-22：首通才 +1 币 */
+    if (S.isNew) DONE.push(id);
     STARS[id] = Math.max(STARS[id] || 0, S.stars);
     sset(KEY_DONE, DONE); sset(KEY_STARS, STARS);
   }
@@ -851,7 +855,7 @@
       S.phase = 'done';
       levelDone();
       var lines = (L.derive || []).map(function (t, i) { return '<div class="dline"><b>' + (i + 1) + '.</b> ' + t + '</div>'; }).join('');
-      say('ok', '🎉 ' + L.formula.replace(/<[^>]+>/g, '') + '！' + L.success,
+      say('ok', '🎉 ' + L.formula.replace(/<[^>]+>/g, '') + '！' + L.success + (S.isNew ? '　🏅 +1 币' : ''),
         '', '<div style="margin-top:6px">' + lines + '</div><div class="dres">' + L.formula + '</div>');
       render(); renderPanels();
     } else {
@@ -983,9 +987,11 @@
 
   /* ---------- 浮层 ---------- */
   function showHint() {
-    el.hintText.innerHTML = S.L.hint + '<br><br>原理：' + (S.L.formula || '');
+    var paid = !!(window.MM && MM.hintByCoin());   /* 花 3 币换提示，不降星 */
+    el.hintText.innerHTML = S.L.hint + '<br><br>原理：' + (S.L.formula || '') +
+      '<br><br><span style="font-size:12px;color:#8b97b6">' + (paid ? '花了 3 币，本关星保住' : '用过提示，本关最多 1 星') + '</span>';
     el.hintLayer.hidden = false;
-    if (!S.hintUsed) { S.hintUsed = true; S.stars = Math.min(S.stars, 1); renderStars(); }
+    if (!paid && !S.hintUsed) { S.hintUsed = true; S.stars = Math.min(S.stars, 1); renderStars(); }
   }
   function showHow() {
     var L = S.L;

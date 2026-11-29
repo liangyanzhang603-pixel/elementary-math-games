@@ -240,8 +240,9 @@
 
   /* ================= 进度 ================= */
   var K_DONE = 'a1.done', K_MODE = 'a1.mode', K_TRAIN = 'a1.train', K_STARS = 'a1.stars';
-  function storeGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-  function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  /* AX-21：进度走当前档案（window.MM）；没有 profiles.js 时退回本机单档 */
+  function storeGet(k, d) { try { if (window.MM) return window.MM.get(k, d); var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function storeSet(k, v) { try { if (window.MM) return window.MM.set(k, v); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DONE = storeGet(K_DONE, []); if (!(DONE instanceof Array)) DONE = [];
   var MODE = storeGet(K_MODE, {}); if (!MODE || typeof MODE !== 'object') MODE = {};
   var BEST = storeGet(K_STARS, {}); if (!BEST || typeof BEST !== 'object') BEST = {};
@@ -720,11 +721,12 @@
   function finishLevel() {
     clearAuto();
     S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
-    if (DONE.indexOf(S.L.id) < 0) { DONE.push(S.L.id); storeSet(K_DONE, DONE); }
+    var isNew = DONE.indexOf(S.L.id) < 0;
+    if (isNew) { DONE.push(S.L.id); storeSet(K_DONE, DONE); }
     if (!BEST[S.L.id] || S.stars > BEST[S.L.id]) { BEST[S.L.id] = S.stars; storeSet(K_STARS, BEST); }
     renderStars();
     renderQuiz();
-    say('ok', '🎉 ' + S.L.answer + '！', '⭐'.repeat(S.stars));
+    say('ok', '🎉 ' + S.L.answer + '！', '⭐'.repeat(S.stars) + (isNew ? '<br>🏅 +1 币' : ''));
     pulse(el.stars, 'pop');
   }
   function clearAns() { clearAuto(); S.ans = ''; renderQuiz(); }
@@ -829,8 +831,9 @@
     if (ub) ub.onclick = function () { clearAns(); say('tip', '清空了', ''); };
     if (rb) rb.onclick = function () { loadLevel(S.i); say('tip', '重来', '还是 3 星'); };
     if (hb) hb.onclick = function () {
-      S.hintUsed = true; S.stars = 1; renderStars();
-      say('tip', '💡 提示', S.L.hint);
+      var paid = !!(window.MM && MM.hintByCoin());   /* 花 3 币换提示，不降星 */
+      if (!paid) { S.hintUsed = true; S.stars = 1; renderStars(); }
+      say('tip', paid ? '💡 提示（花了 3 币）' : '💡 提示（本关最多 1 星）', S.L.hint);
     };
 
     validate(LEVELS, TRAIN);
