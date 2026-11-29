@@ -312,3 +312,8 @@ body{
 .tExprBox .exprgrid .acell{height:32px}
 .tExprBox .exprgrid .arrline{height:18px}
 .tExprBox{margin-bottom:10px}
+
+
+/* 「原题」整行收起（①看 时只留现在这一行，避免两行一样的算式） */
+.exprgrid.orig-off .ocell{display:none!important}
+.exprgrid.orig-off .origlabel{display:none!important}

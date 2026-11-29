@@ -517,6 +517,7 @@ function firstUnfinishedCard() {
     var doneCard = !!(S.train.cardDone || S.train.stageDone);
     if (concept) {
       el.tOrigLabel.hidden = true;
+      el.tGrid.classList.add('orig-off');
       fillRow('tOrig', '—', '', '');
       el.tNowA.textContent = '比一比';
       el.tNowB.textContent = '';
@@ -530,6 +531,7 @@ function firstUnfinishedCard() {
     var moved = lv >= 1;
     /* 原题行（①看 时不显示，下面大字就是原题） */
     el.tOrigLabel.hidden = (lv === 0);
+    el.tGrid.classList.toggle('orig-off', lv === 0);   /* 原题整行收起 */
     fillRow('tOrig', d.a, d.b, '?');
     /* 现在行 */
     if (moved) fillRow('tNow', d.movedA, d.movedB, (lv === 2) ? d.q : '?');
@@ -710,6 +712,7 @@ function firstUnfinishedCard() {
     var showOrig = (ph !== 'check');
     /* 原题行（①看 时不显示，下面大字就是原题） */
     el.exprOrigLabel.hidden = !showOrig;
+    el.exprGrid.classList.toggle('orig-off', !showOrig);   /* 原题整行收起 */
     fillRow('orig', L.a, L.b, '?');
     /* 现在行 */
     if (moved || landing) fillRow('now', L.movedA, L.movedB, ph === 'done' ? L.q : '?');
