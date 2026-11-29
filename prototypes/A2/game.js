@@ -449,7 +449,8 @@ function firstUnfinishedCard() {
       };
       el.lvgrid.appendChild(b);
     });
-    el.ver.textContent = (window.GRADES && window.GRADES.appVersion) || 'v0.6.0';
+    /* 版本号以 index.html 里的为准；只有从 Hub 带 GRADES 时才覆盖（避免写死旧版本） */
+    if (window.GRADES && window.GRADES.appVersion) el.ver.textContent = window.GRADES.appVersion;
   }
 
   /* ================= 训练阶段（v0.6.0） ================= */
