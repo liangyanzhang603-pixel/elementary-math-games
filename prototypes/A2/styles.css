@@ -165,3 +165,23 @@ body{
   .knob{width:78px;margin-left:-39px;font-size:12px}
   .btnbar .btn{font-size:12.5px}
 }
+
+/* ================= 训练屏（v0.6.0 引入） ================= */
+.pthead{display:flex;align-items:center;gap:8px;margin:2px 0 10px}
+.back{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  font-size:16px;cursor:pointer;color:#475a94;font-family:inherit}
+.pstepbar{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.psdot{min-width:56px;text-align:center;font-size:11.5px;font-weight:800;color:#8b97b6;
+  background:#f4f6fc;border:1px solid #e6ebf7;border-radius:999px;padding:5px 8px}
+.psdot.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.psdot.done{background:#eafaf1;border-color:#bfe9cf;color:#0f9d58}
+.pline{flex:1;height:2px;background:#e8eefb;border-radius:2px}
+.tcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh)}
+.tcard h2{font-size:15px;margin:0 0 8px;color:#2c3a6b}
+.texpr{text-align:center;font-size:clamp(24px,7vw,32px);font-weight:900;color:#22306b;
+  background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;padding:12px;margin-bottom:10px;
+  font-variant-numeric:tabular-nums}
+.twhy{margin:0;padding-left:22px;font-size:13px;line-height:1.95;color:#41527d}
+.twhy b{color:var(--pri-d)}
+.tq{font-size:14.5px;font-weight:800;color:#33406b;margin:12px 0 8px;text-align:center;line-height:1.6}
+.tBody .opts{margin-top:6px}

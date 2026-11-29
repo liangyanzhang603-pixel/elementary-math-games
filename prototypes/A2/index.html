@@ -25,6 +25,7 @@
       <p class="bubble" id="npcLine">今天你当收银员。<br><b>两个数要一起搬，搬得一样多。</b></p>
     </div>
 
+    <button class="btn ghost big" id="btnTrain" type="button">🎓 学一学</button>
     <button class="btn primary big" id="btnStart" type="button">▶ 开始上班</button>
 
     <div class="lvs">
@@ -42,6 +43,37 @@
       <span id="ver">v0.4.0</span> · 离线可玩 · 不收集任何数据
       <button class="link" id="btnClear" type="button">清除进度</button>
     </footer>
+  </section>
+
+  <!-- ========== 训练屏 ========== -->
+  <section class="screen" id="pTrain">
+    <div class="pthead">
+      <button class="back" id="trainBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="trainPill">1 / 5</span>
+      <span class="pill quiet" id="trainStagePill">① 看</span>
+      <div class="sp"></div>
+    </div>
+
+    <div class="pstepbar" id="trainSteps">
+      <span class="psdot" data-s="see">① 看</span>
+      <i class="pline"></i>
+      <span class="psdot" data-s="guided">② 跟做</span>
+      <i class="pline"></i>
+      <span class="psdot" data-s="solo">③ 自己来</span>
+    </div>
+
+    <div class="tcard">
+      <h2 id="tTitle">除数是整数</h2>
+      <div class="texpr" id="tExpr">12.6 ÷ 3 = ?</div>
+      <div id="tBody"></div>
+    </div>
+
+    <div class="feedback" id="tFeedback"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="tNext" type="button">跟我做</button>
+      <button class="btn ghost small" id="tSkip" type="button">退出</button>
+    </div>
   </section>
 
   <!-- ========== P1 游戏主屏 ========== -->

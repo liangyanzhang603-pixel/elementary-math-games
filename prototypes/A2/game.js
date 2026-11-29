@@ -9,55 +9,318 @@
 
   /* ================= 兜底题库（必须与 levels/A2.json 一致） ================= */
   var FALLBACK = {
-    version: 1, game: 'A2', title: '除号搬家',
-    rule: '除数是小数：被除数和除数同时向右移同样多位，商不变；搬完就变成整数除法。',
-    levels: [
-      { id: 'A2-1', story: { item: '铅笔', deal: '3 支，一共 12.6 元', ask: '每支多少钱？' },
-        a: '12.6', b: '3', k: 0, movedA: '12.6', movedB: '3', q: '4.2', bigger: false,
-        training: '除数是整数：商的小数点要和被除数对齐',
-        hint: '除数是整数，不用搬家；直接算 12.6 ÷ 3，商的小数点和被除数对齐。',
-        wrongs: [['42', '小数点丢了：商的小数点要和被除数对齐'], ['0.42', '小数点退多了：4.2 才对'], ['4.02', '小数点位置错，应该是 4.2']] },
-
-      { id: 'A2-2', story: { item: '泡泡糖', deal: '一颗 0.5 元，小朋友付了 2.5 元', ask: '能买几颗？' },
-        a: '2.5', b: '0.5', k: 1, movedA: '25', movedB: '5', q: '5', bigger: true,
-        training: '两个数一起搬 1 位',
-        hint: '0.5 有一位小数，两个数一起往右搬 1 位：25 ÷ 5。',
-        wrongs: [['0.5', '只把除数搬了（变成 2.5 ÷ 5）。两个数要一起搬'], ['50', '被除数多搬了一位（250 ÷ 5），搬的位数要一样'], ['2.5', '把 0.5 当成 1 了']] },
-
-      { id: 'A2-3', story: { item: '果冻', deal: '一盒 0.25 元，阿姨有 6 元', ask: '能买几盒？' },
-        a: '6', b: '0.25', k: 2, movedA: '600', movedB: '25', q: '24', bigger: true,
-        training: '被除数位数不够，要补 0',
-        hint: '0.25 要搬 2 位；6 是整数，要补两个 0 变成 600 → 600 ÷ 25。',
-        wrongs: [['0.24', '只把除数搬了（6 ÷ 25）。两个数要一起搬'], ['240', '被除数多搬了一位（6000 ÷ 25），搬的位数要一样'], ['2.4', '搬完补 0 位数不对：6 要变成 600']] },
-
-      { id: 'A2-4', story: { item: '橙汁', deal: '3 瓶，一共 1.8 元', ask: '一瓶多少钱？' },
-        a: '1.8', b: '3', k: 0, movedA: '1.8', movedB: '3', q: '0.6', bigger: false,
-        training: '商比 1 小：整数部分写 0',
-        hint: '除数是整数，不用搬。商的整数部分不够 1，要写 0，小数点对齐。',
-        wrongs: [['6', '小数点丢了：商的小数点要和被除数对齐'], ['0.06', '小数点退多了：0.6 才对'], ['0.18', '算错了：1.8 ÷ 3 = 0.6']] },
-
-      { id: 'A2-5', story: { item: '橡皮', deal: '一块 0.05 元，同学有 1.5 元', ask: '能买几块？' },
-        a: '1.5', b: '0.05', k: 2, movedA: '150', movedB: '5', q: '30', bigger: true,
-        training: '搬 2 位 + 被除数补 0',
-        hint: '0.05 要搬 2 位；1.5 只有一位小数，补一个 0 变成 150 → 150 ÷ 5。',
-        wrongs: [['3', '只搬了一位（15 ÷ 5），0.05 要搬 2 位'], ['300', '被除数多搬了一位（1500 ÷ 5）'], ['0.3', '小数点位置错：150 ÷ 5 = 30']] }
-    ]
+    "version": 1,
+    "game": "A2",
+    "title": "除号搬家",
+    "rule": "除数是小数：被除数和除数同时向右移同样多位，商不变；搬完就变成整数除法。借了几位就要搬几位，位数不够要补 0。",
+    "levels": [
+      {
+        "id": "A2-1",
+        "story": {
+          "item": "铅笔",
+          "deal": "3 支，一共 12.6 元",
+          "ask": "每支多少钱？"
+        },
+        "a": "12.6",
+        "b": "3",
+        "k": 0,
+        "movedA": "12.6",
+        "movedB": "3",
+        "q": "4.2",
+        "bigger": false,
+        "training": "除数是整数：商的小数点要和被除数对齐",
+        "hint": "除数是整数，不用搬家；直接算 12.6 ÷ 3，商的小数点和被除数对齐。",
+        "wrongs": [
+          [
+            "42",
+            "小数点丢了：商的小数点要和被除数对齐"
+          ],
+          [
+            "0.42",
+            "小数点退多了：4.2 才对"
+          ],
+          [
+            "4.02",
+            "小数点位置错，应该是 4.2"
+          ]
+        ]
+      },
+      {
+        "id": "A2-2",
+        "story": {
+          "item": "泡泡糖",
+          "deal": "一颗 0.5 元，小朋友付了 2.5 元",
+          "ask": "能买几颗？"
+        },
+        "a": "2.5",
+        "b": "0.5",
+        "k": 1,
+        "movedA": "25",
+        "movedB": "5",
+        "q": "5",
+        "bigger": true,
+        "training": "两个数一起搬 1 位",
+        "hint": "0.5 有一位小数，两个数一起往右搬 1 位：25 ÷ 5。",
+        "wrongs": [
+          [
+            "0.5",
+            "只把除数搬了（变成 2.5 ÷ 5）。两个数要一起搬"
+          ],
+          [
+            "50",
+            "被除数多搬了一位（250 ÷ 5），搬的位数要一样"
+          ],
+          [
+            "2.5",
+            "把 0.5 当成 1 了"
+          ]
+        ]
+      },
+      {
+        "id": "A2-3",
+        "story": {
+          "item": "果冻",
+          "deal": "一盒 0.25 元，阿姨有 6 元",
+          "ask": "能买几盒？"
+        },
+        "a": "6",
+        "b": "0.25",
+        "k": 2,
+        "movedA": "600",
+        "movedB": "25",
+        "q": "24",
+        "bigger": true,
+        "training": "被除数位数不够，要补 0",
+        "hint": "0.25 要搬 2 位；6 是整数，要补两个 0 变成 600 → 600 ÷ 25。",
+        "wrongs": [
+          [
+            "0.24",
+            "只把除数搬了（6 ÷ 25）。两个数要一起搬"
+          ],
+          [
+            "240",
+            "被除数多搬了一位（6000 ÷ 25），搬的位数要一样"
+          ],
+          [
+            "2.4",
+            "搬完补 0 位数不对：6 要变成 600"
+          ]
+        ]
+      },
+      {
+        "id": "A2-4",
+        "story": {
+          "item": "橙汁",
+          "deal": "3 瓶，一共 1.8 元",
+          "ask": "一瓶多少钱？"
+        },
+        "a": "1.8",
+        "b": "3",
+        "k": 0,
+        "movedA": "1.8",
+        "movedB": "3",
+        "q": "0.6",
+        "bigger": false,
+        "training": "商比 1 小：整数部分写 0",
+        "hint": "除数是整数，不用搬。商的整数部分不够 1，要写 0，小数点对齐。",
+        "wrongs": [
+          [
+            "6",
+            "小数点丢了：商的小数点要和被除数对齐"
+          ],
+          [
+            "0.06",
+            "小数点退多了：0.6 才对"
+          ],
+          [
+            "0.18",
+            "算错了：1.8 ÷ 3 = 0.6"
+          ]
+        ]
+      },
+      {
+        "id": "A2-5",
+        "story": {
+          "item": "橡皮",
+          "deal": "一块 0.05 元，同学有 1.5 元",
+          "ask": "能买几块？"
+        },
+        "a": "1.5",
+        "b": "0.05",
+        "k": 2,
+        "movedA": "150",
+        "movedB": "5",
+        "q": "30",
+        "bigger": true,
+        "training": "搬 2 位 + 被除数补 0",
+        "hint": "0.05 要搬 2 位；1.5 只有一位小数，补一个 0 变成 150 → 150 ÷ 5。",
+        "wrongs": [
+          [
+            "3",
+            "只搬了一位（15 ÷ 5），0.05 要搬 2 位"
+          ],
+          [
+            "300",
+            "被除数多搬了一位（1500 ÷ 5）"
+          ],
+          [
+            "0.3",
+            "小数点位置错：150 ÷ 5 = 30"
+          ]
+        ]
+      }
+    ],
+    "training": {
+      "intro": "学一学：5 张卡",
+      "cards": [
+        {
+          "id": "T1",
+          "kind": "calc",
+          "title": "除数是整数",
+          "a": "12.6",
+          "b": "3",
+          "k": 0,
+          "movedA": "12.6",
+          "movedB": "3",
+          "q": "4.2",
+          "why": [
+            "除数是整数 → 不用搬",
+            "直接算 12.6 ÷ 3",
+            "商的小数点对齐：4.2"
+          ],
+          "solo": {
+            "a": "8.4",
+            "b": "4",
+            "k": 0,
+            "movedA": "8.4",
+            "movedB": "4",
+            "q": "2.1"
+          }
+        },
+        {
+          "id": "T2",
+          "kind": "calc",
+          "title": "除数是小数（搬 1 位）",
+          "a": "2.5",
+          "b": "0.5",
+          "k": 1,
+          "movedA": "25",
+          "movedB": "5",
+          "q": "5",
+          "why": [
+            "0.5 有 1 位小数 → 搬 1 位",
+            "两个数一起搬：25 ÷ 5",
+            "商不变：5"
+          ],
+          "solo": {
+            "a": "3.6",
+            "b": "0.4",
+            "k": 1,
+            "movedA": "36",
+            "movedB": "4",
+            "q": "9"
+          }
+        },
+        {
+          "id": "T3",
+          "kind": "calc",
+          "title": "搬 2 位 + 补 0",
+          "a": "6",
+          "b": "0.25",
+          "k": 2,
+          "movedA": "600",
+          "movedB": "25",
+          "q": "24",
+          "why": [
+            "0.25 有 2 位小数 → 搬 2 位",
+            "6 位数不够，补 2 个 0 → 600",
+            "600 ÷ 25 = 24"
+          ],
+          "solo": {
+            "a": "3.6",
+            "b": "0.04",
+            "k": 2,
+            "movedA": "360",
+            "movedB": "4",
+            "q": "90"
+          }
+        },
+        {
+          "id": "T4",
+          "kind": "concept",
+          "title": "商比被除数大还是小",
+          "q": "一个数除以 0.5，商比它大还是小？",
+          "opts": [
+            "大",
+            "小",
+            "一样"
+          ],
+          "ok": 0,
+          "why": "除以小于 1 的数，商变大",
+          "solo": {
+            "q": "一个数除以 2，商比它大还是小？",
+            "opts": [
+              "大",
+              "小",
+              "一样"
+            ],
+            "ok": 1,
+            "why": "除以大于 1 的数，商变小"
+          }
+        },
+        {
+          "id": "T5",
+          "kind": "calc",
+          "title": "热身 第 1 关就是它",
+          "a": "1.8",
+          "b": "3",
+          "k": 0,
+          "movedA": "1.8",
+          "movedB": "3",
+          "q": "0.6",
+          "why": [
+            "除数是整数 → 不用搬",
+            "1.8 ÷ 3",
+            "整数部分不够 1 → 商 0.6"
+          ],
+          "solo": {
+            "a": "0.9",
+            "b": "3",
+            "k": 0,
+            "movedA": "0.9",
+            "movedB": "3",
+            "q": "0.3"
+          }
+        }
+      ]
+    }
   };
   var LEVELS = FALLBACK.levels;
+  var TRAIN = FALLBACK.training;
   var NAMES = ['铅笔', '泡泡糖', '果冻', '橙汁', '橡皮'];
   var ICONS = ['✏️', '🍬', '🍮', '🧃', '🧽'];
 
   /* ================= 存储 ================= */
-  var K_DONE = 'a2.done', K_STARS = 'a2.stars';
+  var K_DONE = 'a2.done', K_STARS = 'a2.stars', K_TRAIN = 'a2.train';
   function sget(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function sset(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var DONE = sget(K_DONE, []); if (!(DONE instanceof Array)) DONE = [];
   var STARS = sget(K_STARS, {}); if (!STARS || typeof STARS !== 'object') STARS = {};
+var TRAIN_PASS = sget(K_TRAIN, []); if (!(TRAIN_PASS instanceof Array)) TRAIN_PASS = [];
+function trainCount() { return TRAIN_PASS.length; }
+function trainAll() { return TRAIN.cards && trainCount() >= TRAIN.cards.length; }
+function firstUnfinishedCard() {
+  for (var i = 0; i < (TRAIN.cards || []).length; i++) if (TRAIN_PASS.indexOf(TRAIN.cards[i].id) < 0) return i;
+  return 0;
+}
 
   /* ================= DOM ================= */
   function $(id) { return document.getElementById(id); }
   var el = {
-    p0: $('p0'), p1: $('p1'), p2: $('p2'),
+    p0: $('p0'), p1: $('p1'), p2: $('p2'), pTrain: $('pTrain'),
+    btnTrain: $('btnTrain'), trainBack: $('trainBack'), trainPill: $('trainPill'), trainStagePill: $('trainStagePill'),
+    trainSteps: $('trainSteps'), tTitle: $('tTitle'), tExpr: $('tExpr'), tBody: $('tBody'),
+    tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
     npcLine: $('npcLine'), btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
     btnBack: $('btnBack'), lvPill: $('lvPill'), trPill: $('trPill'), stars: $('stars'),
     receipt: $('receipt'), stepbar: $('stepbar'), expr: $('expr'),
@@ -105,8 +368,8 @@
 
   /* ================= 屏幕切换 ================= */
   function show(id) {
-    [el.p0, el.p1, el.p2].forEach(function (s) { s.classList.toggle('on', s.id === id); });
-    window.scrollTo(0, 0);
+    [el.p0, el.p1, el.p2, el.pTrain].forEach(function (x) { if (x) x.classList.toggle('on', x.id === id); });
+    if (id !== 'p0' && location.hash !== '#' + id) { try { location.hash = id; } catch (e) { } }
   }
 
   /* ================= P0 渲染 ================= */
@@ -119,29 +382,187 @@
     var state = all ? 'cleared' : (done > 0 ? 'ongoing' : 'fresh');
     el.p0.dataset.state = state;
     var next = firstUnfinished();
-    el.btnStart.innerHTML = all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开始上班');
-    el.npcLine.innerHTML = all
-      ? '今天的单都结完了，厉害！<br><b>再来一轮练速度？</b>'
-      : (done > 0
-        ? '上次做到第 ' + (next + 1) + ' 张。<br><b>两个数要一起搬，搬得一样多。</b>'
-        : '今天你当收银员。<br><b>两个数要一起搬，搬得一样多。</b>');
+    var allT = trainAll(), kT = trainCount(), nCards = (TRAIN.cards || []).length;
+
+    /* 训练没做完：只留一个入口（主按钮） */
+    el.btnTrain.hidden = !allT;
+    if (allT) el.btnTrain.innerHTML = '🎓 学一学 ✅';
+    el.btnStart.innerHTML = !allT
+      ? ('🎓 学一学 ' + kT + '/' + nCards)
+      : (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开始上班'));
+    el.npcLine.innerHTML = !allT
+      ? '先学完 <b>' + nCards + ' 张卡</b>，才能上班'
+      : (all
+        ? '今天的单都结完了，厉害！<br><b>再来一轮练速度？</b>'
+        : (done > 0
+          ? '上次做到第 ' + (next + 1) + ' 张。<br><b>两个数要一起搬，搬得一样多。</b>'
+          : '今天你当收银员。<br><b>两个数要一起搬，搬得一样多。</b>'));
 
     el.lvgrid.innerHTML = '';
     LEVELS.forEach(function (L, idx) {
+      var unlocked = allT && isUnlocked(idx);
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'lvcard' + (DONE.indexOf(L.id) >= 0 ? ' done' : '') + (isUnlocked(idx) ? '' : ' lock');
+      b.className = 'lvcard' + (DONE.indexOf(L.id) >= 0 ? ' done' : '') + (unlocked ? '' : ' lock');
       b.dataset.i = String(idx);
       b.innerHTML = '<span class="no">' + (idx + 1) + '</span>' +
-        '<span class="ico">' + (DONE.indexOf(L.id) >= 0 ? '✅' : (isUnlocked(idx) ? ICONS[idx] : '🔒')) + '</span>' +
+        '<span class="ico">' + (DONE.indexOf(L.id) >= 0 ? '✅' : (unlocked ? ICONS[idx] : '🔒')) + '</span>' +
         '<span class="nm">' + NAMES[idx] + '</span>';
       b.onclick = function () {
-        if (!isUnlocked(idx)) { say('tip', '这一关还没解锁', '先通过第 ' + idx + ' 关。'); return; }
+        if (!allT) { say('tip', '先把 ' + nCards + ' 张卡学完', ''); return; }
+        if (!isUnlocked(idx)) { say('tip', '先过第 ' + idx + ' 关', ''); return; }
         startLevel(idx);
       };
       el.lvgrid.appendChild(b);
     });
-    el.ver.textContent = (window.GRADES && window.GRADES.appVersion) || 'v0.4.0';
+    el.ver.textContent = (window.GRADES && window.GRADES.appVersion) || 'v0.6.0';
+  }
+
+  /* ================= 训练阶段（v0.6.0） ================= */
+  function fmtS(v) { return String(Math.round(v * 1e10) / 1e10); }
+  function uniq(list) {
+    var seen = {}, out = [];
+    list.forEach(function (v) { var k = String(v); if (seen[k]) return; seen[k] = 1; out.push(k); });
+    return out;
+  }
+  function trainSteps(card, useSolo) {
+    var d = (useSolo && card.solo) ? card.solo : card;
+    if (card.kind === 'concept') {
+      return [{ q: d.q, opts: d.opts, ok: String(d.opts[d.ok]), tip: d.why }];
+    }
+    var k = d.k;
+    /* ① 除数搬几位 */
+    var o1 = uniq([k, k + 1, k - 1]).filter(function (v) { return Number(v) >= 0; }).slice(0, 3);
+    var add = 2;
+    while (o1.length < 3) { if (o1.indexOf(k + add) < 0) o1.push(k + add); add++; }
+    /* ② 搬完是哪个算式 */
+    var correct = d.movedA + ' ÷ ' + d.movedB;
+    var cands = [correct, d.a + ' ÷ ' + d.b];
+    if (d.k > 0) {
+      cands.push(d.movedA + ' ÷ ' + fmtS(Number(d.movedB) * 10));
+      cands.push(fmtS(Number(d.movedA) * 10) + ' ÷ ' + d.movedB);
+    } else {
+      cands.push(d.movedB + ' ÷ ' + d.movedA);
+      cands.push(d.movedA + ' ÷ ' + fmtS(Number(d.movedB) * 10));
+    }
+    var o2 = uniq(cands).slice(0, 4);
+    /* ③ 商 */
+    var q = d.q;
+    var o3 = uniq([q, fmtS(Number(q) * 10), fmtS(Number(q) / 10), fmtS(Number(q) / 100)]).slice(0, 4);
+    return [
+      { q: '除数要搬几位？', opts: shuffle(o1.map(String)), ok: String(k), tip: '除数有 ' + k + ' 位小数 → 搬 ' + k + ' 位' },
+      { q: '搬完是哪个算式？', opts: shuffle(o2), ok: correct, tip: '两个数一起往右搬 ' + k + ' 位：' + correct },
+      { q: '商是多少？', opts: shuffle(o3), ok: String(q), tip: correct + ' = ' + q }
+    ];
+  }
+  function openTrain(idx) {
+    S.train = {
+      i: Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1)),
+      card: null, stage: 'see', step: 0, steps: [], trace: [], cardDone: false, locked: false
+    };
+    S.train.card = TRAIN.cards[S.train.i];
+    S.train.steps = trainSteps(S.train.card, false);
+    tClear();
+    show('pTrain');
+    renderTrain();
+  }
+  function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
+  function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
+  function renderTrain() {
+    var c = S.train.card, st = S.train.stage;
+    var d = (st === 'solo' && c.solo) ? c.solo : c;   /* 自己来用新题的算式 */
+    el.trainPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
+    el.trainStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    [].forEach.call(el.trainSteps.querySelectorAll('.psdot'), function (d) {
+      var k = d.dataset.s;
+      d.classList.toggle('on', k === st);
+      d.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && (k === 'see' || k === 'guided')));
+    });
+    el.tTitle.textContent = c.title;
+    el.tExpr.textContent = c.kind === 'concept' ? '比一比' : (d.a + ' ÷ ' + d.b + ' = ?');
+    el.tBody.innerHTML = '';
+    if (st === 'see') {
+      if (c.kind === 'concept') {
+        var p1 = document.createElement('p');
+        p1.className = 'tq'; p1.textContent = c.q;
+        el.tBody.appendChild(p1);
+      }
+      var ul = document.createElement('ul');
+      ul.className = 'twhy';
+      var whys = c.kind === 'concept' ? [c.why] : c.why;
+      whys.forEach(function (t) { var li = document.createElement('li'); li.innerHTML = t; ul.appendChild(li); });
+      el.tBody.appendChild(ul);
+      el.tNext.hidden = false;
+      el.tNext.textContent = '跟我做';
+      return;
+    }
+    var step = S.train.steps[S.train.step];
+    if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
+    var q = document.createElement('p');
+    q.className = 'tq'; q.textContent = (S.train.step + 1) + '. ' + step.q;
+    el.tBody.appendChild(q);
+    var box = document.createElement('div');
+    box.className = 'opts';
+    el.tBody.appendChild(box);
+    step.opts.forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt small'; b.textContent = v;
+      b.onclick = function () { trainAnswer(v, b); };
+      box.appendChild(b);
+    });
+    el.tNext.hidden = true;
+  }
+  function trainAnswer(v, btn) {
+    if (!btn || !btn.classList) btn = { classList: { add: function () { }, remove: function () { } } };
+    var step = S.train.steps[S.train.step];
+    if (!step) return;
+    if (String(v) === String(step.ok)) {
+      btn.classList.add('right');
+      var last = S.train.step >= S.train.steps.length - 1;
+      if (last) {
+        if (S.train.stage === 'guided') {
+          var cr = S.train.card;
+          S.train.stage = 'solo';
+          S.train.step = 0;
+          S.train.trace = [];
+          S.train.steps = trainSteps(cr, true);
+          tSay('ok', '换一题，你来！');
+          setTimeout(renderTrain, 1400);
+        } else {
+          S.train.cardDone = true;
+          el.tNext.hidden = true;
+          if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
+            TRAIN_PASS.push(S.train.card.id);
+            sset(K_TRAIN, TRAIN_PASS);
+          }
+          if (trainAll()) {
+            tSay('ok', '🎉 学会啦！开始吧');
+            setTimeout(function () { startLevel(0); }, 1600);
+          } else {
+            tSay('ok', '这张过了');
+            setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1500);
+          }
+        }
+      } else {
+        tSay('ok', '对了！');
+        S.train.step++;
+        setTimeout(renderTrain, 480);
+      }
+      return;
+    }
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 420);
+    tSay('no', '再想想<span class="why">' + step.tip + '</span>');
+  }
+  function trainNext() {
+    if (S.train.stage === 'see') {
+      S.train.stage = 'guided';
+      S.train.step = 0;
+      tClear();
+      renderTrain();
+      return;
+    }
+    openTrain(firstUnfinishedCard());
   }
 
   /* ================= 关卡 ================= */
@@ -390,9 +811,14 @@
 
   /* ================= 按钮 ================= */
   el.btnStart.onclick = function () {
+    if (!trainAll()) { openTrain(firstUnfinishedCard()); return; }
     var all = DONE.length >= LEVELS.length;
     startLevel(all ? 0 : firstUnfinished());
   };
+  el.btnTrain.onclick = function () { openTrain(firstUnfinishedCard()); };
+  el.trainBack.onclick = function () { renderP0(); show('p0'); };
+  el.tSkip.onclick = function () { renderP0(); show('p0'); };
+  el.tNext.onclick = trainNext;
   el.btnBack.onclick = function () { renderP0(); show('p0'); clearSay(); };
   el.btnUndo.onclick = function () {
     if (!S.hist.length) { say('tip', '没有可撤销的步骤', '还没有动过呢。'); return; }
@@ -447,8 +873,32 @@
   }
 
   /* ================= 数据自检 ================= */
-  function validate(levels) {
+  function validate(levels, training) {
     var errs = [];
+    function chkCalc(id, d) {
+      var db = dec(d.b), kk = db;
+      if (kk !== d.k) errs.push(id + ' k(' + d.k + ') ≠ 除数小数位(' + db + ')');
+      var mvA = Number((Number(d.a) * pow10(d.k)).toFixed(6));
+      var mvB = Number((Number(d.b) * pow10(d.k)).toFixed(6));
+      if (Number(d.movedA) !== mvA) errs.push(id + ' movedA ' + d.movedA + ' ≠ ' + mvA);
+      if (Number(d.movedB) !== mvB) errs.push(id + ' movedB ' + d.movedB + ' ≠ ' + mvB);
+      var q = mvA / mvB;
+      if (Math.abs(Number(d.q) - q) > 1e-9) errs.push(id + ' q ' + d.q + ' ≠ ' + q);
+    }
+    if (training && training.cards) {
+      if (training.cards.length !== 5) errs.push('训练卡应为 5 张，实际 ' + training.cards.length);
+      training.cards.forEach(function (C) {
+        if (C.kind === 'calc') { chkCalc(C.id, C); chkCalc(C.id + '/solo', C.solo); }
+        else {
+          if (!C.opts || C.opts.length < 3) errs.push(C.id + ' opts 至少 3 项');
+          if (!(C.ok >= 0 && C.ok < C.opts.length)) errs.push(C.id + ' ok 越界');
+          if (C.solo) {
+            if (!C.solo.opts || C.solo.opts.length < 3) errs.push(C.id + '/solo opts 至少 3 项');
+            if (!(C.solo.ok >= 0 && C.solo.ok < C.solo.opts.length)) errs.push(C.id + '/solo ok 越界');
+          }
+        }
+      });
+    }
     levels.forEach(function (L) {
       var db = dec(L.b), da = dec(L.a);
       if (db !== L.k) errs.push(L.id + ' k(' + L.k + ') ≠ 除数小数位(' + db + ')');
@@ -475,7 +925,7 @@
   }
 
   /* ================= 启动 ================= */
-  validate(LEVELS);
+  validate(LEVELS, TRAIN);
   renderP0();
   show('p0');
   window.addEventListener('resize', function () {
@@ -493,10 +943,19 @@
 
   window.A2 = {
     get levels() { return LEVELS; },
+    get training() { return TRAIN; },
     get state() { return S; },
-    validate: function () { return validate(LEVELS); },
+    validate: function () { return validate(LEVELS, TRAIN); },
     startLevel: startLevel,
     renderP0: renderP0,
+    openTrain: openTrain,
+    trainAnswer: trainAnswer,
+    trainNext: function () { el.tNext.click(); },
+    trainStage: function () { return S.train && S.train.stage; },
+    trainIndex: function () { return S.train && S.train.i; },
+    trainDone: function () { return trainAll(); },
+    trainPass: function () { return TRAIN_PASS.slice(); },
+    screen: function () { return ['p0','p1','p2','pTrain'].filter(function (id) { var e = $(id); return e && e.classList.contains('on'); })[0]; },
     DONE: function () { return DONE.slice(); },
     STARS: function () { return Object.assign({}, STARS); }
   };
