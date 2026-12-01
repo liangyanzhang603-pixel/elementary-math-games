@@ -39,7 +39,7 @@
     </details>
 
     <footer class="foot">
-      <span id="ver">v0.9.9</span> · 离线可玩
+      <span id="ver">v0.13.0</span> · 离线可玩
       <button class="link" id="clearBtn0" type="button">清进度</button>
     </footer>
   </section>
@@ -62,10 +62,11 @@
     </div>
 
     <div class="tcard">
-      <h2 id="tTitle">例1 小数乘整数</h2>
+      <div class="lampwrap"><h2 class="lamp" id="tTitle">教什么</h2></div>
       <div class="tExprBox">
         <div class="exprline orig" id="tExprOrig">3.5 × 3 = ?</div>
         <div class="exprline cur" id="tExprCur"></div>
+        <div class="pairbox" id="tPair" hidden></div>
         <div class="traces" id="tTraces"></div>
       </div>
       <div id="tBody"></div>
@@ -91,7 +92,7 @@
     <main class="board">
       <div class="hud">
         <span class="pill" id="levelPill">1 / 6</span>
-        <span class="pill quiet" id="trainPill">一位小数 × 整数</span>
+        <span class="lamp" id="trainPill">教什么</span>
         <div class="sp"></div>
         <button class="btn ghost small" id="undoBtn" type="button">↶ 撤</button>
         <button class="btn ghost small" id="resetBtn" type="button">↺ 重来</button>

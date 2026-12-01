@@ -200,7 +200,7 @@ body{
 .lvshead h2{font-size:15px;margin:0;font-weight:900;color:#2c3a6b}
 .lvshead .meta{font-size:11.5px;color:#9aa5bd;font-weight:700}
 .lvgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lvcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 6px;
+.lvcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 6px;min-width:0;
   display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-family:inherit;
   box-shadow:0 3px 0 #eef2fb;transition:transform .1s ease,border-color .16s}
 .lvcard:active{transform:scale(.97)}
@@ -332,3 +332,25 @@ body.fast .sdot.on{box-shadow:none}
 /* 训练屏只有「看」这一步需要按钮（v0.9.3）：跟做/自己来这两步只点卡片里的选项 */
 .actions[hidden]{display:none!important}
 .btn[hidden]{display:none!important}
+
+/* ================= 黄灯：这张卡 / 这关教什么（AX-23） ================= */
+.lampwrap{display:flex;justify-content:center;margin:2px 0 10px}
+.lamp{display:inline-flex;align-items:center;gap:7px;margin:0;background:#ffd645;color:#1c2340;
+  border-radius:999px;padding:6px 15px;font-size:clamp(16px,4.6vw,20px);font-weight:900;
+  letter-spacing:.5px;box-shadow:0 2px 0 #e9b800,0 6px 16px rgba(255,196,0,.3);white-space:nowrap}
+.lamp::before{content:'';flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#ff9f1a;
+  box-shadow:0 0 0 3px rgba(255,159,26,.3);animation:lampblink 1.6s ease-in-out infinite}
+@keyframes lampblink{0%,100%{opacity:1}50%{opacity:.35}}
+.tcard h2.lamp{font-size:clamp(16px,4.6vw,20px);margin:0;color:#1c2340}
+
+/* 对比卡：每行 6 格 = 基数 运算符 跟1比的数 = 结果 变大/变小 */
+.pairbox{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;align-items:center;
+  column-gap:clamp(8px,3vw,16px);row-gap:8px;padding:10px 8px;border-radius:14px;
+  background:#fffdf3;border:1px dashed #ffe0a3;font-variant-numeric:tabular-nums;margin:8px 0 4px}
+.pairbox .pb{font-size:clamp(18px,5.2vw,22px);font-weight:900;color:#22306b;text-align:center}
+.pairbox .po{font-size:clamp(15px,4.2vw,18px);font-weight:900;color:#8b97b6;text-align:center}
+.pairbox .pres{font-size:clamp(20px,5.8vw,24px);font-weight:900;color:#0f7b3f;text-align:center}
+.pairbox .pdir{font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pairbox .pdir.big{color:#0a6b36;background:#e2f7ea}
+.pairbox .pdir.small{color:#a8410a;background:#ffefe2}
+.pairbox[hidden],.tExprBox .exprline[hidden]{display:none!important}

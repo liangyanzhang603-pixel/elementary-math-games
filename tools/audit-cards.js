@@ -112,6 +112,60 @@ function checkFind(id, d) {
     else if (!(q.ok >= 0 && q.ok < q.opts.length)) errs.push(id + ' 第' + (i + 1) + '问 ok 越界');
   });
 }
+function checkPair(id, d) {
+  if (!d || !d.rows || d.rows.length < 2) { errs.push(id + ' rows 至少 2 行'); return; }
+  d.rows.forEach((r, i) => {
+    const base = Number(r.base), dv = Number(r.d), res = Number(r.res);
+    const calc = r.op === '×' ? base * dv : base / dv;
+    if (Math.abs(calc - res) > 1e-9) errs.push(id + ' 第' + (i + 1) + ' 行 ' + r.base + ' ' + r.op + ' ' + r.d + ' = ' + r.res + ' 算错（应 ' + f2(calc) + '）');
+    const dir = res > base ? 'big' : 'small';
+    if (r.dir !== dir) errs.push(id + ' 第' + (i + 1) + ' 行 dir 应为 ' + dir);
+  });
+  const steps = d.steps || [];
+  if (steps.length < 2) errs.push(id + ' 跟做至少 2 问');
+  steps.forEach((st, i) => {
+    if (!st.opts || st.opts.indexOf(String(st.ok)) < 0) errs.push(id + ' 第' + (i + 1) + ' 问 ok 不在选项里');
+  });
+}
+function checkFlip(id, d) {
+  if (!d || !d.rows || d.rows.length < 2) { errs.push(id + ' 变号卡至少 2 行'); return; }
+  const PAIR = { '＋': '−', '−': '＋', '×': '÷', '÷': '×' };
+  d.rows.forEach((r, i) => {
+    const f = r.from[0], t = r.to[0];
+    if (PAIR[f] !== t) errs.push(id + ' 第' + (i + 1) + ' 行不是互逆变号：' + r.from + ' → ' + r.to);
+    if (r.from.slice(1) !== r.to.slice(1)) errs.push(id + ' 第' + (i + 1) + ' 行数字变了：' + r.from + ' → ' + r.to);
+    if (String(r.res) !== String(Number(r.res))) errs.push(id + ' 第' + (i + 1) + ' 行 res 不是数');
+  });
+  (d.steps || []).forEach((st, i) => {
+    if (!st.opts || st.opts.indexOf(String(st.ok)) < 0) errs.push(id + ' 第' + (i + 1) + ' 问 ok 不在选项里');
+  });
+}
+/* A3 过桥式：left/right 两岸项 + moves 每一步 cross 变号；验证 x 代入两边相等 */
+function checkBridge(id, d) {
+  if (!d || !d.left || !d.right) { errs.push(id + ' 缺 left/right'); return; }
+  const val = (side, xv) => {
+    let v = 0, mul = null;
+    side.forEach(t => {
+      if (t.t === 'var') { v = xv * (t.coef || 1); }
+      else if (t.t === 'const') { v = t.n; }
+      else if (t.t === 'add') { v = v + t.n; }
+      else if (t.t === 'sub') { v = v - t.n; }
+      else if (t.t === 'mul') { v = v * t.n; }
+      else if (t.t === 'div') { v = v / t.n; }
+    });
+    return v;
+  };
+  if (d.x === undefined) { errs.push(id + ' 缺 x'); return; }
+  const L = val(d.left, d.x), R2 = val(d.right, d.x);
+  if (Math.abs(L - R2) > 1e-9) errs.push(id + ' 代入 x=' + d.x + ' 两边不等：' + L + ' ≠ ' + R2);
+  if (!Number.isInteger(d.x)) errs.push(id + ' x 不是整数：' + d.x);
+  const moves = d.moves || [];
+  if (!moves.length) errs.push(id + ' 缺 moves');
+  const INV = { add: 'sub', sub: 'add', mul: 'div', div: 'mul' };
+  moves.forEach((m, i) => {
+    if (INV[m.from] !== m.to) errs.push(id + ' 第' + (i + 1) + ' 步不是互逆变号：' + m.from + ' → ' + m.to);
+  });
+}
 function checkMath(id, d) {
   if (d.ip !== undefined) {
     const want = Math.round(Number(d.a) * pow10(dec(d.a))) * Math.round(Number(d.b) * pow10(dec(d.b)));
@@ -147,6 +201,34 @@ files.forEach(file => {
       return;
     }
 
+    /* A2 对比卡（v0.11.0）：rows = 左右对照（×0.9 / ×1.1、÷0.9 / ÷1.1） */
+    if (c.rows && c.rows[0] && c.rows[0].base !== undefined) {
+      const key = r => r.base + r.op + r.d;
+      if (c.solo.rows && c.solo.rows.map(key).join('|') === c.rows.map(key).join('|')) {
+        errs.push(id + ' 对比卡：「跟做」与「自己来」是同一组算式');
+      }
+      checkPair(id + '/跟做', c);
+      checkPair(id + '/自己来', c.solo);
+      return;
+    }
+
+    /* A3 变号对照卡（v2） */
+    if (c.kind === 'flip' || (c.rows && c.rows[0] && c.rows[0].from)) {
+      checkFlip(id + '/跟做', c);
+      checkFlip(id + '/自己来', c.solo);
+      if (c.solo && c.solo.rows && c.rows && c.solo.rows.map(r => r.from).join() === c.rows.map(r => r.from).join()) {
+        errs.push(id + ' 变号卡：跟做与自己来是同一组');
+      }
+      return;
+    }
+    /* A3 过桥卡（v2）：left/right + moves */
+    if (c.moves) {
+      if (String(c.expr) === String(c.solo.expr)) errs.push(id + ' 自己来和跟做是同一个算式：' + c.expr);
+      if (String(c.x) === String(c.solo.x)) errs.push(id + ' 两轮答案相同（' + c.x + '）');
+      checkBridge(id + '/跟做', c);
+      checkBridge(id + '/自己来', c.solo);
+      return;
+    }
     /* A3 式（移项过桥）：expr / x / steps */
     if (c.steps || c.expr) {
       if (String(c.expr) === String(c.solo.expr)) {
@@ -214,6 +296,35 @@ files.forEach(file => {
     checkMath(id + '/跟做', c);
     checkMath(id + '/自己来', c.solo);
   });
+
+  /* A3 专项：关卡算式不得与训练卡（含自己来）重复（AX-24） */
+  if (g === 'A3') {
+    const used = {};
+    cards.forEach(c => {
+      if (c.expr) used[c.expr] = c.id + '/跟做';
+      if (c.solo && c.solo.expr) used[c.solo.expr] = c.id + '/自己来';
+    });
+    (D.levels || []).forEach(L => {
+      if (used[L.expr]) errs.push(g + '/' + L.id + ' 的 ' + L.expr + ' 与训练卡 ' + used[L.expr] + ' 重复（正式关要用新题）');
+    });
+  }
+  /* A2 专项（v0.11.0）：正式关卡的数字不得与训练卡（含自己来、对照的另一半、对比卡里的除法行）重复 */
+  if (g === 'A2') {
+    const used = {};
+    cards.forEach(c => {
+      [c, c.solo].forEach(d => {
+        if (!d) return;
+        const tag = c.id + (d === c ? '/跟做' : '/自己来');
+        if (d.a !== undefined) used[Number(d.a) + '÷' + Number(d.b)] = tag;
+        if (d.twin) used[Number(d.twin.a) + '÷' + Number(d.twin.b)] = c.id + '/对照';
+        if (d.rows) d.rows.forEach(r => { if (r.op === '÷') used[Number(r.base) + '÷' + Number(r.d)] = c.id + '/对照'; });
+      });
+    });
+    (D.levels || []).forEach(L => {
+      const key = Number(L.a) + '÷' + Number(L.b);
+      if (used[key]) errs.push(g + '/' + L.id + ' 的 ' + L.a + ' ÷ ' + L.b + ' 与训练卡 ' + used[key] + ' 重复（正式关要用新题）');
+    });
+  }
 });
 
 if (errs.length) {
