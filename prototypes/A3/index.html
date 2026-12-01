@@ -4,70 +4,53 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#eef3ff" />
-<title>A3 移项过桥 · 五年级简易方程</title>
+<title>A3 过桥 · 五年级简易方程</title>
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<div class="wrap">
+<div id="wrap">
 
-  <a class="hubback" id="hubback" href="../../index.html" hidden>← 游戏列表</a>
-
-  <!-- ========== P0 开始页 ========== -->
-  <section class="screen on" id="p0" data-state="fresh">
-    <div class="hero">
-      <span class="badge">A3 · 五年级 · 简易方程</span>
-      <h1>🌉 移项过桥</h1>
-      <p class="sub">把挡路的项送过桥，符号要反过来。</p>
+  <!-- ============ P0 开始页 ============ -->
+  <section class="screen on" id="p0">
+    <header class="bhead">
+      <h1>🌉 过桥</h1>
+      <span class="ver" id="ver">v0.13.0</span>
+    </header>
+    <p class="npc" id="p0line">把挡住 x 的东西拖过 <b>= 桥</b>，跨过去就变号。</p>
+    <div class="actions">
+      <button class="btn primary big" id="btnStart" type="button">▶ 开始过桥</button>
     </div>
-
-    <div class="npc">
-      <span class="face">🦊</span>
-      <p class="bubble" id="p0Line">今天你当摆渡人。<br><b>过桥要变号：加变减、乘变除。</b></p>
-    </div>
-
-    <button class="btn ghost big" id="btnTrain" type="button">🎓 学一学</button>
-    <button class="btn primary big" id="btnStart" type="button">▶ 开始过桥</button>
-
-    <div class="lvs">
-      <div class="lvshead"><h2>6 座桥</h2><span class="meta">难度 ★★☆ · 6 关</span></div>
-      <div class="lvgrid" id="p0grid"></div>
-    </div>
-
-    <details class="rules">
-      <summary>ⓘ 规则（点一下看）</summary>
-      <p>拖左边的项过「等号桥」，<b>过桥符号要反向</b>：＋ 变 −、× 变 ÷。
-        移完左边只剩 x，再算右边是多少。两步的题一层层脱，先移最右边的项。</p>
-    </details>
-
-    <footer class="foot">
-      <span id="ver">v0.9.9</span> · 离线可玩 · 不收集任何数据
-      <button class="link" id="btnClear0" type="button">清除进度</button>
+    <div class="lvgrid" id="lvgrid"></div>
+    <footer class="pfoot">
+      <button class="link" id="btnClear" type="button">清除进度</button>
+      <span class="pf">离线可玩 · 不收集任何数据</span>
     </footer>
   </section>
 
-  <!-- ========== 训练屏 ========== -->
+  <!-- ============ 训练屏 ============ -->
   <section class="screen" id="pTrain">
     <div class="pthead">
       <button class="back" id="trainBack" type="button" aria-label="返回">←</button>
-      <span class="pill" id="tPill">1 / 6</span>
-      <span class="pill quiet" id="tStagePill">① 看</span>
+      <span class="pill" id="trainPill">1 / 7</span>
+      <span class="pill quiet" id="trainStagePill">① 看</span>
       <div class="sp"></div>
     </div>
 
-    <div class="pstepbar" id="tSteps">
-      <span class="psdot" data-s="see">① 看</span>
-      <i class="pline"></i>
-      <span class="psdot" data-s="guided">② 跟做</span>
-      <i class="pline"></i>
-      <span class="psdot" data-s="solo">③ 自己来</span>
+    <div class="stepbar" id="trainSteps">
+      <span class="sdot" data-s="see">① 看</span>
+      <i class="sline"></i>
+      <span class="sdot" data-s="guided">② 跟做</span>
+      <i class="sline"></i>
+      <span class="sdot" data-s="solo">③ 自己来</span>
     </div>
 
     <div class="tcard">
-      <h2 id="tTitle">加变减</h2>
-      <div class="tExprBox">
-        <div class="exprline orig" id="tExprOrig">原题：x + 3 = 8</div>
-        <div class="exprline cur" id="tExprCur"></div>
-        <div class="traces" id="tTraces"></div>
+      <div class="lampwrap"><h2 class="lamp" id="tTitle">教什么</h2></div>
+      <div class="exprbox">
+        <div class="exprline dim" id="tOrig">x + 5 = 12</div>
+        <div class="exprline big" id="tNow">x + 5 = 12</div>
+        <div class="pairbox" id="tPair" hidden></div>
+        <div class="trace" id="tTraces" hidden></div>
       </div>
       <div id="tBody"></div>
     </div>
@@ -80,79 +63,68 @@
     </div>
   </section>
 
-  <!-- ========== P1 游戏主屏 ========== -->
+  <!-- ============ P1 主屏 ============ -->
   <section class="screen" id="p1">
-    <header class="top">
+    <div class="topbar">
       <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
-      <h1>🌉 A3 移项过桥</h1>
+      <span class="pill" id="lvPill">第 1 / 6 关</span>
       <div class="sp"></div>
-      <div class="stars" id="stars" aria-label="星级">⭐⭐⭐</div>
-    </header>
+      <span class="stars" id="stars">⭐⭐⭐</span>
+    </div>
 
-    <main class="board">
-      <div class="hud">
-        <span class="pill" id="levelPill">第 1 / 6 关</span>
-        <span class="pill quiet" id="trainPill">加变减</span>
-        <span class="pill quiet" id="stepPill">第 1 / 1 步</span>
-        <div class="sp"></div>
-        <button class="btn ghost" id="undoBtn" type="button">↶ 撤销</button>
-        <button class="btn ghost" id="resetBtn" type="button">↺ 重来</button>
-        <button class="btn ghost" id="hintBtn" type="button">💡 提示</button>
+    <div class="receipt" id="receipt"></div>
+
+    <div class="stepbar" id="stepbar">
+      <span class="sdot" data-s="check">① 看</span>
+      <i class="sline"></i>
+      <span class="sdot" data-s="move">② 搬</span>
+      <i class="sline"></i>
+      <span class="sdot" data-s="calc">③ 算</span>
+      <i class="sline"></i>
+      <span class="sdot" data-s="verify">④ 验</span>
+    </div>
+
+    <div class="lampwrap"><span class="lamp" id="lvLamp">教什么</span></div>
+
+    <div class="bridge">
+      <div class="bank" id="bankL" data-side="left"></div>
+      <div class="pier"><b>=</b><span class="pierHint">桥</span></div>
+      <div class="bank" id="bankR" data-side="right"></div>
+    </div>
+    <p class="dropHint" id="dropHint">把项拖到桥的另一边</p>
+
+    <div class="trace" id="traces" hidden></div>
+
+    <div class="panel" id="pCheck">
+      <p class="q" id="checkQ">谁挡住 x？</p>
+      <div class="opts" id="checkOpts"></div>
+    </div>
+
+    <div class="panel" id="pCalc" hidden>
+      <p class="q" id="calcQ">x = ?</p>
+      <div class="opts" id="calcOpts"></div>
+    </div>
+
+    <div class="panel" id="pVerify" hidden>
+      <p class="q" id="verifyQ">代回去对吗？</p>
+      <div class="opts two" id="verOpts">
+        <button class="opt" data-v="yes" type="button">对</button>
+        <button class="opt" data-v="no" type="button">不对</button>
       </div>
+    </div>
 
-      <div class="lvs">
-        <span class="lvsTitle">关卡</span>
-        <div class="lvchips" id="lvchips"></div>
-        <button class="btn ghost small" id="clearBtn" type="button">清除进度</button>
-      </div>
+    <div class="feedback" id="feedback"></div>
 
-      <div class="stage" id="stage">
-        <div class="side left" id="leftSide"></div>
-        <div class="bridge" id="bridge">
-          <span class="eq">=</span>
-          <span class="bname">等号桥</span>
-        </div>
-        <div class="side right" id="rightSide"></div>
-      </div>
-
-      <div class="eqline" id="eqline">x + 3 = 8</div>
-      <div class="traces" id="eqTraces"></div>
-      <div class="principle" id="principle"></div>
-
-      <div class="panel chooser" id="chooser" hidden>
-        <div class="pq" id="cq"></div>
-        <div class="pbtns" id="cbtns"></div>
-      </div>
-
-      <div class="panel calc" id="calcBox" hidden>
-        <div class="pq" id="calcQ"></div>
-        <div class="pbtns" id="calcBtns"></div>
-      </div>
-
-      <div class="feedback" id="feedback"></div>
-
-      <div class="actions">
-        <button class="btn primary" id="calcBtn" type="button" disabled>🧮 计算</button>
-        <button class="btn primary" id="nextBtn" type="button" hidden>下一关 →</button>
-      </div>
-    </main>
-
-    <p class="foot">拖左边的项过「等号桥」→ 判断它变成什么符号 → 点「🧮 计算」求出 x</p>
+    <div class="actions">
+      <button class="btn ghost small" id="btnUndo" type="button">↶ 撤销</button>
+      <button class="btn ghost small" id="btnReset" type="button">↺ 重来</button>
+      <button class="btn ghost small" id="btnHint" type="button">💡 提示</button>
+      <button class="btn primary" id="btnNext" type="button" hidden>下一关 →</button>
+    </div>
   </section>
 
 </div>
 <script src="../../data/profiles.js"></script>
 <script src="game.js"></script>
-<script>
-/* 从入口页（index.html）点进来时，显示「← 游戏列表」 */
-(function () {
-  if (location.search.indexOf('from=hub') < 0) return;
-  var a = document.getElementById('hubback');
-  a.hidden = false;
-  a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;min-height:38px;' +
-    'padding:0 14px;border-radius:12px;background:#f2f5fd;color:#41527d;font:800 13px/1 system-ui;' +
-    'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
-})();
-</script>
 </body>
 </html>
