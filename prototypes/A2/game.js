@@ -9,173 +9,179 @@
 
   /* ================= 兜底题库（必须与 levels/A2.json 一致） ================= */
   var FALLBACK = {
-    "version": 1,
+    "version": 2,
     "game": "A2",
     "title": "除号搬家",
-    "rule": "除数是小数：被除数和除数同时向右移同样多位，商不变；搬完就变成整数除法。借了几位就要搬几位，位数不够要补 0。",
+    "rule": "除数是小数：被除数和除数同时向右移同样多位，商不变；搬完就变成整数除法。记规律：除数比 1 小，商变大；除数比 1 大，商变小（乘法正好反过来）。",
     "levels": [
       {
         "id": "A2-1",
+        "pill": "除数是整数",
         "story": {
           "item": "铅笔",
-          "deal": "3 支，一共 12.6 元",
+          "deal": "4 支，一共 15.6 元",
           "ask": "每支多少钱？"
         },
-        "a": "12.6",
-        "b": "3",
+        "a": "15.6",
+        "b": "4",
         "k": 0,
-        "movedA": "12.6",
-        "movedB": "3",
-        "q": "4.2",
+        "movedA": "15.6",
+        "movedB": "4",
+        "q": "3.9",
         "bigger": false,
         "training": "除数是整数：商的小数点要和被除数对齐",
-        "hint": "除数是整数，不用搬家；直接算 12.6 ÷ 3，商的小数点和被除数对齐。",
+        "hint": "除数是整数，不用搬家；直接算 15.6 ÷ 4，商的小数点和被除数对齐。",
         "wrongs": [
           [
-            "42",
+            "39",
             "商的小数点要和被除数对齐"
           ],
           [
-            "0.42",
-            "小数点退多了，4.2 才对"
+            "0.39",
+            "小数点退多了，3.9 才对"
           ],
           [
-            "4.02",
-            "小数点往前挪一位，是 4.2"
+            "3.09",
+            "小数点往前挪一位，是 3.9"
           ]
         ]
       },
       {
         "id": "A2-2",
+        "pill": "除比 1 小 → 商大",
         "story": {
           "item": "泡泡糖",
-          "deal": "一颗 0.5 元，小朋友付了 2.5 元",
+          "deal": "一颗 0.9 元，付了 9.9 元",
           "ask": "能买几颗？"
         },
-        "a": "2.5",
-        "b": "0.5",
+        "a": "9.9",
+        "b": "0.9",
         "k": 1,
-        "movedA": "25",
-        "movedB": "5",
-        "q": "5",
+        "movedA": "99",
+        "movedB": "9",
+        "q": "11",
         "bigger": true,
         "training": "两个数一起搬 1 位",
-        "hint": "0.5 有一位小数，两个数一起往右搬 1 位：25 ÷ 5。",
+        "hint": "0.9 有 1 位小数，两个数一起搬 1 位：99 ÷ 9 = 11。商 11 比 9.9 大。",
         "wrongs": [
           [
-            "0.5",
+            "1.1",
             "只搬了除数，两个数要一起搬"
           ],
           [
-            "50",
+            "110",
             "被除数多搬了一位"
           ],
           [
-            "2.5",
-            "把 0.5 当成 1 了"
+            "0.11",
+            "小数点退多了，11 才对"
           ]
         ]
       },
       {
         "id": "A2-3",
+        "pill": "除比 1 大 → 商小",
         "story": {
           "item": "果冻",
-          "deal": "一盒 0.25 元，阿姨有 6 元",
-          "ask": "能买几盒？"
+          "deal": "一袋 1.1 元，阿姨有 9.9 元",
+          "ask": "能买几袋？"
         },
-        "a": "6",
-        "b": "0.25",
-        "k": 2,
-        "movedA": "600",
-        "movedB": "25",
-        "q": "24",
-        "bigger": true,
-        "training": "被除数位数不够，要补 0",
-        "hint": "0.25 要搬 2 位；6 是整数，要补两个 0 变成 600 → 600 ÷ 25。",
+        "a": "9.9",
+        "b": "1.1",
+        "k": 1,
+        "movedA": "99",
+        "movedB": "11",
+        "q": "9",
+        "bigger": false,
+        "training": "两个数一起搬 1 位",
+        "hint": "1.1 有 1 位小数，两个数一起搬 1 位：99 ÷ 11 = 9。商 9 比 9.9 小。",
         "wrongs": [
           [
-            "0.24",
-            "只搬了除数，两个数要一起搬"
+            "0.9",
+            "小数点退多了，9 才对"
           ],
           [
-            "240",
+            "90",
             "被除数多搬了一位"
           ],
           [
-            "2.4",
-            "6 要补两个 0 变成 600"
+            "1.1",
+            "把 1.1 当成 1 了"
           ]
         ]
       },
       {
         "id": "A2-4",
+        "pill": "补 0 → 商大",
         "story": {
-          "item": "橙汁",
-          "deal": "3 瓶，一共 1.8 元",
-          "ask": "一瓶多少钱？"
+          "item": "橡皮",
+          "deal": "一块 0.25 元，同学有 5 元",
+          "ask": "能买几块？"
         },
-        "a": "1.8",
-        "b": "3",
-        "k": 0,
-        "movedA": "1.8",
-        "movedB": "3",
-        "q": "0.6",
-        "bigger": false,
-        "training": "商比 1 小：整数部分写 0",
-        "hint": "除数是整数，不用搬。商的整数部分不够 1，要写 0，小数点对齐。",
+        "a": "5",
+        "b": "0.25",
+        "k": 2,
+        "movedA": "500",
+        "movedB": "25",
+        "q": "20",
+        "bigger": true,
+        "training": "被除数位数不够，要补 0",
+        "hint": "0.25 要搬 2 位；5 是整数，补两个 0 变成 500 → 500 ÷ 25 = 20。",
         "wrongs": [
           [
-            "6",
-            "商的小数点要和被除数对齐"
+            "0.2",
+            "只搬了除数，两个数要一起搬"
           ],
           [
-            "0.06",
-            "小数点退多了，0.6 才对"
+            "200",
+            "被除数多搬了一位"
           ],
           [
-            "0.18",
-            "1.8 ÷ 3 = 0.6，再算一次"
+            "2",
+            "5 要补两个 0 变成 500"
           ]
         ]
       },
       {
         "id": "A2-5",
+        "pill": "除比 1 大 → 商小",
         "story": {
-          "item": "橡皮",
-          "deal": "一块 0.05 元，同学有 1.5 元",
-          "ask": "能买几块？"
+          "item": "橙汁",
+          "deal": "一瓶 2.5 元，一共 5 元",
+          "ask": "能买几瓶？"
         },
-        "a": "1.5",
-        "b": "0.05",
-        "k": 2,
-        "movedA": "150",
-        "movedB": "5",
-        "q": "30",
-        "bigger": true,
-        "training": "搬 2 位 + 被除数补 0",
-        "hint": "0.05 要搬 2 位；1.5 只有一位小数，补一个 0 变成 150 → 150 ÷ 5。",
+        "a": "5",
+        "b": "2.5",
+        "k": 1,
+        "movedA": "50",
+        "movedB": "25",
+        "q": "2",
+        "bigger": false,
+        "training": "两个数一起搬 1 位",
+        "hint": "2.5 有 1 位小数，两个数一起搬 1 位：50 ÷ 25 = 2。商 2 比 5 小。",
         "wrongs": [
           [
-            "3",
-            "0.05 要搬 2 位"
+            "0.2",
+            "50 ÷ 25 = 2"
           ],
           [
-            "300",
-            "被除数多搬了一位"
+            "20",
+            "小数点退多了"
           ],
           [
-            "0.3",
-            "150 ÷ 5 = 30"
+            "0.02",
+            "小数点退多了，2 才对"
           ]
         ]
       }
     ],
     "training": {
-      "intro": "学一学：5 张卡",
+      "intro": "学一学：6 张卡",
       "cards": [
         {
           "id": "T1",
           "kind": "calc",
+          "pill": "除数是整数",
           "title": "除数是整数",
           "a": "12.6",
           "b": "3",
@@ -183,6 +189,7 @@
           "movedA": "12.6",
           "movedB": "3",
           "q": "4.2",
+          "bigger": false,
           "why": [
             "除数是整数 → 不用搬",
             "直接算 12.6 ÷ 3",
@@ -194,12 +201,14 @@
             "k": 0,
             "movedA": "8.4",
             "movedB": "4",
-            "q": "2.1"
+            "q": "2.1",
+            "bigger": false
           }
         },
         {
           "id": "T2",
           "kind": "calc",
+          "pill": "搬 1 位",
           "title": "除数是小数（搬 1 位）",
           "a": "2.5",
           "b": "0.5",
@@ -207,6 +216,7 @@
           "movedA": "25",
           "movedB": "5",
           "q": "5",
+          "bigger": true,
           "why": [
             "0.5 有 1 位小数 → 搬 1 位",
             "两个数一起搬：25 ÷ 5",
@@ -218,12 +228,14 @@
             "k": 1,
             "movedA": "36",
             "movedB": "4",
-            "q": "9"
+            "q": "9",
+            "bigger": true
           }
         },
         {
           "id": "T3",
           "kind": "calc",
+          "pill": "搬 2 位 + 补 0",
           "title": "搬 2 位 + 补 0",
           "a": "6",
           "b": "0.25",
@@ -231,6 +243,7 @@
           "movedA": "600",
           "movedB": "25",
           "q": "24",
+          "bigger": true,
           "why": [
             "0.25 有 2 位小数 → 搬 2 位",
             "6 位数不够，补 2 个 0 → 600",
@@ -242,63 +255,297 @@
             "k": 2,
             "movedA": "360",
             "movedB": "4",
-            "q": "90"
+            "q": "90",
+            "bigger": true
           }
         },
         {
           "id": "T4",
-          "kind": "concept",
-          "title": "商比被除数大还是小",
-          "q": "一个数除以 0.5，商比它大还是小？",
-          "opts": [
-            "大",
-            "小",
-            "一样"
+          "kind": "pair",
+          "pill": "×÷ 跟 1 比大小",
+          "title": "比 1 大还是比 1 小",
+          "rows": [
+            {
+              "base": "10",
+              "op": "×",
+              "d": "0.9",
+              "res": "9",
+              "dir": "small"
+            },
+            {
+              "base": "10",
+              "op": "×",
+              "d": "1.1",
+              "res": "11",
+              "dir": "big"
+            },
+            {
+              "base": "19.8",
+              "op": "÷",
+              "d": "0.9",
+              "res": "22",
+              "dir": "big"
+            },
+            {
+              "base": "19.8",
+              "op": "÷",
+              "d": "1.1",
+              "res": "18",
+              "dir": "small"
+            }
           ],
-          "ok": 0,
-          "why": "除以小于 1 的数，商变大",
+          "why": [
+            "乘数比 1 小，积变小",
+            "除数比 1 小，商变大",
+            "乘除正好反过来：先看它跟 1 谁大"
+          ],
+          "steps": [
+            {
+              "q": "10 × 0.9 的积比 10 大还是小？",
+              "opts": [
+                "大",
+                "小"
+              ],
+              "ok": "小",
+              "tip": "乘数 0.9 比 1 小 → 积变小"
+            },
+            {
+              "q": "10 × 1.1 的积比 10 大还是小？",
+              "opts": [
+                "大",
+                "小"
+              ],
+              "ok": "大",
+              "tip": "乘数 1.1 比 1 大 → 积变大"
+            },
+            {
+              "q": "19.8 ÷ 0.9 的商比 19.8 大还是小？",
+              "opts": [
+                "大",
+                "小"
+              ],
+              "ok": "大",
+              "tip": "除数 0.9 比 1 小 → 商变大"
+            },
+            {
+              "q": "哪个积大：10 × 0.9 还是 10 × 1.1？",
+              "opts": [
+                "10 × 0.9",
+                "10 × 1.1"
+              ],
+              "ok": "10 × 1.1",
+              "tip": "乘数 1.1 比 1 大，积变大"
+            }
+          ],
           "solo": {
-            "q": "一个数除以 2，商比它大还是小？",
-            "opts": [
-              "大",
-              "小",
-              "一样"
+            "rows": [
+              {
+                "base": "12",
+                "op": "×",
+                "d": "0.9",
+                "res": "10.8",
+                "dir": "small"
+              },
+              {
+                "base": "12",
+                "op": "×",
+                "d": "1.1",
+                "res": "13.2",
+                "dir": "big"
+              }
             ],
-            "ok": 1,
-            "why": "除以大于 1 的数，商变小"
+            "steps": [
+              {
+                "q": "12 × 0.9 的积比 12 大还是小？",
+                "opts": [
+                  "大",
+                  "小"
+                ],
+                "ok": "小",
+                "tip": "乘数 0.9 比 1 小 → 积变小"
+              },
+              {
+                "q": "12 × 1.1 的积比 12 大还是小？",
+                "opts": [
+                  "大",
+                  "小"
+                ],
+                "ok": "大",
+                "tip": "乘数 1.1 比 1 大 → 积变大"
+              },
+              {
+                "q": "哪个积大？",
+                "opts": [
+                  "10.8",
+                  "13.2"
+                ],
+                "ok": "13.2",
+                "tip": "乘 1.1 的积变大"
+              }
+            ]
           }
         },
         {
           "id": "T5",
-          "kind": "calc",
-          "title": "热身 第 1 关就是它",
-          "a": "1.8",
-          "b": "3",
-          "k": 0,
-          "movedA": "1.8",
-          "movedB": "3",
-          "q": "0.6",
+          "kind": "pair",
+          "pill": "乘比 1 小 → 积小",
+          "title": "乘法：比 1 大还是比 1 小",
+          "rows": [
+            {
+              "base": "10",
+              "op": "×",
+              "d": "0.9",
+              "res": "9",
+              "dir": "small"
+            },
+            {
+              "base": "10",
+              "op": "×",
+              "d": "1.1",
+              "res": "11",
+              "dir": "big"
+            }
+          ],
           "why": [
-            "除数是整数 → 不用搬",
-            "1.8 ÷ 3",
-            "整数部分不够 1 → 商 0.6"
+            "乘数 0.9 比 1 小",
+            "10 × 0.9 = 9，比 10 小",
+            "乘数比 1 小，积就变小"
+          ],
+          "steps": [
+            {
+              "q": "10 × 0.9 的积比 10 大还是小？",
+              "opts": [
+                "大",
+                "小"
+              ],
+              "ok": "小",
+              "tip": "乘数 0.9 比 1 小 → 积变小"
+            },
+            {
+              "q": "10 × 1.1 的积比 10 大还是小？",
+              "opts": [
+                "大",
+                "小"
+              ],
+              "ok": "大",
+              "tip": "乘数 1.1 比 1 大 → 积变大"
+            },
+            {
+              "q": "积 9 和 11，哪个大？",
+              "opts": [
+                "9",
+                "11"
+              ],
+              "ok": "11",
+              "tip": "乘 1.1 的积更大"
+            },
+            {
+              "q": "乘数比 1 小，积会怎样？",
+              "opts": [
+                "变大",
+                "变小"
+              ],
+              "ok": "变小",
+              "tip": "乘数比 1 小 → 积变小"
+            }
           ],
           "solo": {
-            "a": "0.9",
-            "b": "3",
-            "k": 0,
-            "movedA": "0.9",
-            "movedB": "3",
-            "q": "0.3"
+            "rows": [
+              {
+                "base": "12",
+                "op": "×",
+                "d": "0.9",
+                "res": "10.8",
+                "dir": "small"
+              },
+              {
+                "base": "12",
+                "op": "×",
+                "d": "1.1",
+                "res": "13.2",
+                "dir": "big"
+              }
+            ],
+            "steps": [
+              {
+                "q": "12 × 0.9 的积比 12 大还是小？",
+                "opts": [
+                  "大",
+                  "小"
+                ],
+                "ok": "小",
+                "tip": "乘数 0.9 比 1 小 → 积变小"
+              },
+              {
+                "q": "12 × 1.1 的积比 12 大还是小？",
+                "opts": [
+                  "大",
+                  "小"
+                ],
+                "ok": "大",
+                "tip": "乘数 1.1 比 1 大 → 积变大"
+              },
+              {
+                "q": "哪个积大？",
+                "opts": [
+                  "10.8",
+                  "13.2"
+                ],
+                "ok": "13.2",
+                "tip": "乘 1.1 的积变大"
+              }
+            ]
+          }
+        },
+        {
+          "id": "T6",
+          "kind": "calc",
+          "pill": "除比 1 小 → 商大",
+          "title": "除法：比 1 大还是比 1 小",
+          "a": "99",
+          "b": "0.9",
+          "k": 1,
+          "movedA": "990",
+          "movedB": "9",
+          "q": "110",
+          "bigger": true,
+          "twin": {
+            "a": "99",
+            "b": "1.1",
+            "movedA": "990",
+            "movedB": "11",
+            "q": "90"
+          },
+          "why": [
+            "除数 0.9 比 1 小",
+            "99 ÷ 0.9 = 110，比 99 大",
+            "除数比 1 小，商就变大"
+          ],
+          "solo": {
+            "a": "49.5",
+            "b": "1.1",
+            "k": 1,
+            "movedA": "495",
+            "movedB": "11",
+            "q": "45",
+            "bigger": false,
+            "twin": {
+              "a": "49.5",
+              "b": "0.9",
+              "movedA": "495",
+              "movedB": "9",
+              "q": "55"
+            }
           }
         }
       ]
     }
   };
+
   var LEVELS = FALLBACK.levels;
   var TRAIN = FALLBACK.training;
-  var NAMES = ['铅笔', '泡泡糖', '果冻', '橙汁', '橡皮'];
-  var ICONS = ['✏️', '🍬', '🍮', '🧃', '🧽'];
+  var NAMES = ['铅笔', '泡泡糖', '果冻', '橡皮', '橙汁'];
+  var ICONS = ['✏️', '🍬', '🍮', '🧽', '🧃'];
 
   /* ================= 存储 ================= */
   var K_DONE = 'a2.done', K_STARS = 'a2.stars', K_TRAIN = 'a2.train';
@@ -324,10 +571,10 @@ function firstUnfinishedCard() {
     tGrid: $('tGrid'), tOrigLabel: $('tOrigLabel'),
     tOrigA: $('tOrigA'), tOrigB: $('tOrigB'), tArrA: $('tArrA'), tArrB: $('tArrB'), tArrBadge: $('tArrBadge'),
     tNowA: $('tNowA'), tNowB: $('tNowB'), tNowQ: $('tNowQ'),
-    tExprBox: $('tExprBox'), tTraces: $('tTraces'), tBody: $('tBody'),
+    tExprBox: $('tExprBox'), tTraces: $('tTraces'), tBody: $('tBody'), tPair: $('tPair'), tTwin: $('tTwin'),
     tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
     npcLine: $('npcLine'), btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
-    btnBack: $('btnBack'), lvPill: $('lvPill'), trPill: $('trPill'), stars: $('stars'),
+    btnBack: $('btnBack'), lvPill: $('lvPill'), lvLamp: $('lvLamp'), stars: $('stars'),
     receipt: $('receipt'), stepbar: $('stepbar'),
     exprBlock: $('exprBlock'), exprGrid: $('exprGrid'), exprOrigLabel: $('exprOrigLabel'),
     origA: $('origA'), origB: $('origB'), arrA: $('arrA'), arrB: $('arrB'), arrBadge: $('arrBadge'),
@@ -467,6 +714,8 @@ function firstUnfinishedCard() {
   }
   function trainSteps(card, useSolo) {
     var d = (useSolo && card.solo) ? card.solo : card;
+    /* 对比卡（T4 四格 / T5 乘法两格）：题目写在数据里 */
+    if (card.kind === 'pair') return (d.steps || []).slice();
     if (card.kind === 'concept') {
       return [{ q: d.q, opts: d.opts, ok: String(d.opts[d.ok]), tip: d.why }];
     }
@@ -489,10 +738,16 @@ function firstUnfinishedCard() {
     /* ③ 商 */
     var q = d.q;
     var o3 = uniq([q, fmtS(Number(q) * 10), fmtS(Number(q) / 10), fmtS(Number(q) / 100)]).slice(0, 4);
+    /* ④ 跟原数比大小（规律题，v0.11.0 起每张除法卡都有） */
+    var big = Number(q) > Number(d.a);
     return [
       { q: '除数要搬几位？', opts: shuffle(o1.map(String)), ok: String(k), tip: '除数有 ' + k + ' 位小数 → 搬 ' + k + ' 位' },
       { q: '搬完是哪个算式？', opts: shuffle(o2), ok: correct, tip: '两个数一起往右搬 ' + k + ' 位：' + correct },
-      { q: '商是多少？', opts: shuffle(o3), ok: String(q), tip: correct + ' = ' + q }
+      { q: '商是多少？', opts: shuffle(o3), ok: String(q), tip: correct + ' = ' + q },
+      {
+        q: '商比 ' + d.a + ' 大还是小？', opts: ['大', '小'], ok: big ? '大' : '小',
+        tip: '除数 ' + d.b + (Number(d.b) < 1 ? ' 比 1 小 → 商变大' : ' 比 1 大 → 商变小')
+      }
     ];
   }
   function openTrain(idx) {
@@ -515,33 +770,57 @@ function firstUnfinishedCard() {
     var d = (st === 'solo' && c.solo) ? c.solo : c;
     var concept = c.kind === 'concept';
     var doneCard = !!(S.train.cardDone || S.train.stageDone);
+    /* 对比卡（v0.11.0）：不摆算式网格，改摆「左右对照表」 */
+    if (c.kind === 'pair') {
+      var rows = (st === 'solo' && c.solo && c.solo.rows) ? c.solo.rows : (c.rows || []);
+      el.tGrid.hidden = true;
+      el.tPair.hidden = false;
+      el.tPair.innerHTML = rows.map(function (r) {
+        return '<span class="pb">' + r.base + '</span>' +
+          '<span class="po">' + r.op + '</span>' +
+          '<span class="pb">' + r.d + '</span>' +
+          '<span class="po">=</span>' +
+          '<span class="pres">' + r.res + '</span>' +
+          '<span class="pdir ' + r.dir + '">' + (r.dir === 'big' ? '↑ 变大' : '↓ 变小') + '</span>';
+      }).join('');
+      el.tTraces.hidden = true; el.tTraces.textContent = '';
+      el.tTwin.hidden = true; el.tTwin.textContent = '';
+      return;
+    }
+    el.tGrid.hidden = false;
+    el.tPair.hidden = true;
     if (concept) {
       el.tOrigLabel.hidden = true;
       el.tGrid.classList.add('orig-off');
+      el.tGrid.classList.add('noarr');
       fillRow('tOrig', '—', '', '');
       el.tNowA.textContent = '比一比';
       el.tNowB.textContent = '';
       el.tNowQ.textContent = '';
-      fillArrows('tArr', false, '', '', false);
+      fillArrows('tArr', false, '', '', false, true);
       el.tTraces.hidden = true;
       el.tTraces.textContent = '';
       return;
     }
     var lv = st === 'see' ? 0 : (doneCard ? 2 : (S.train.step >= 1 ? 1 : 0));
     var moved = lv >= 1;
-    /* 原题行（①看 时不显示，下面大字就是原题） */
-    el.tOrigLabel.hidden = (lv === 0);
-    el.tGrid.classList.toggle('orig-off', lv === 0);   /* 原题整行收起 */
+    var needMove = Number(d.k) > 0;
+    /* 原题行：k=0 不显示（和现在行一样，看着像重复）；①看 也收起 */
+    var showOrigT = needMove && lv > 0;
+    el.tOrigLabel.hidden = !showOrigT;
+    el.tGrid.classList.toggle('orig-off', !showOrigT);
     fillRow('tOrig', d.a, d.b, '?');
     /* 现在行 */
     if (moved) fillRow('tNow', d.movedA, d.movedB, (lv === 2) ? d.q : '?');
     else fillRow('tNow', d.a, d.b, '?');
-    /* 箭头行：搬完才出现 */
-    if (moved && Number(d.k) > 0) {
+    /* 箭头行：k=0 不用搬，一行都不占；k>0 搬完才出现 */
+    var showArrow = moved && needMove;
+    el.tGrid.classList.toggle('noarr', !showArrow);
+    if (showArrow) {
       var z0t = extraZeros(d.a, d.k);
       fillArrows('tArr', true, z0t > 0 ? ('补 ' + z0t + ' 个 0') : '', '搬 ' + d.k + ' 位', doneCard);
     } else {
-      fillArrows('tArr', false, '', '', false);
+      fillArrows('tArr', false, '', '', false, true);
     }
     /* 痕迹：整卡完成时缩成一行 */
     if (doneCard && Number(d.k) > 0) {
@@ -551,6 +830,15 @@ function firstUnfinishedCard() {
     } else {
       el.tTraces.hidden = true;
       el.tTraces.textContent = '';
+    }
+    /* 对照的那一半（T6：99 ÷ 1.1 = 90，比 99 小） */
+    if (d.twin) {
+      el.tTwin.hidden = false;
+      el.tTwin.textContent = '比一比：' + d.twin.a + ' ÷ ' + d.twin.b + ' = ' + d.twin.q +
+        '，比 ' + d.twin.a + (Number(d.twin.q) > Number(d.twin.a) ? ' 大' : ' 小');
+    } else {
+      el.tTwin.hidden = true;
+      el.tTwin.textContent = '';
     }
   }
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
@@ -567,7 +855,7 @@ function firstUnfinishedCard() {
       d.classList.toggle('on', k === st);
       d.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && (k === 'see' || k === 'guided')));
     });
-    el.tTitle.textContent = c.title;
+    el.tTitle.textContent = c.pill || c.title;
     renderTrainExpr();
     el.tBody.innerHTML = '';
     if (st === 'see') {
@@ -686,12 +974,12 @@ function firstUnfinishedCard() {
     if (B) B.textContent = b;
     if (Q) Q.textContent = tail;
   }
-  /* 箭头格子：on=true 长出实线箭头；offset 时给被除数加「补 N 个 0」小标签 */
-  function fillArrows(k, on, pad, badge, done) {
+  /* 箭头格子：on=true 实线箭头（还没拖到位时用淡线）；hide=true 整格清空（v0.10.0） */
+  function fillArrows(k, on, pad, badge, done, hide) {
     var A = el[k + 'A'], B = el[k + 'B'], BD = el[k + 'Badge'];
-    if (A) A.innerHTML = on ? ('<i class="arrline"></i>' + (pad ? '<b class="padchip">' + pad + '</b>' : '')) : '<i class="arrline ghost"></i>';
-    if (B) B.innerHTML = on ? '<i class="arrline"></i>' : '<i class="arrline ghost"></i>';
-    if (BD) BD.innerHTML = badge ? ('<span class="exprbadge' + (done ? ' done' : '') + '">' + badge + '</span>') : '';
+    if (A) A.innerHTML = hide ? '' : (on ? ('<i class="arrline"></i>' + (pad ? '<b class="padchip">' + pad + '</b>' : '')) : '<i class="arrline ghost"></i>');
+    if (B) B.innerHTML = hide ? '' : (on ? '<i class="arrline"></i>' : '<i class="arrline ghost"></i>');
+    if (BD) BD.innerHTML = (hide || !badge) ? '' : ('<span class="exprbadge' + (done ? ' done' : '') + '">' + badge + '</span>');
   }
   function arrowRow(L, on, badgeTxt) {
     var z = extraZeros(L.a, L.k);
@@ -710,21 +998,23 @@ function firstUnfinishedCard() {
     var moved = (ph === 'calc' || ph === 'verify' || ph === 'done');
     var landing = (ph === 'move' && S.steps >= L.k && L.k > 0);
     var dragging = (ph === 'move' && S.steps > 0);      /* 已经拖动过 */
-    var showOrig = (ph !== 'check') && (ph !== 'move' || dragging);
-    /* 原题行（①看 时不显示，下面大字就是原题） */
+    var showOrig = (Number(L.k) > 0) && (ph !== 'check') && (ph !== 'move' || dragging);
+    /* 原题行：k=0 没有「搬」这回事，原题行永远不出现（否则和现在行一模一样）；①看 / ②搬未拖 也收起 */
     el.exprOrigLabel.hidden = !showOrig;
     el.exprGrid.classList.toggle('orig-off', !showOrig);   /* 原题整行收起 */
     fillRow('orig', L.a, L.b, '?');
     /* 现在行 */
     if (moved || landing) fillRow('now', L.movedA, L.movedB, ph === 'done' ? L.q : '?');
     else fillRow('now', L.a, L.b, ph === 'done' ? L.q : '?');
-    /* 箭头行：②搬 时显示；搬到位才变实线 */
-    var showArrow = (ph === 'move' && L.k > 0 && dragging);
+    /* 箭头行：只有真的要搬（k>0）才占位置；拖到位变实线，搬完/完成都留着当痕迹 */
+    var showArrow = (Number(L.k) > 0) && (moved || dragging);
+    el.exprGrid.classList.toggle('noarr', !showArrow);
     if (showArrow) {
       var z0 = extraZeros(L.a, L.k);
-      fillArrows('arr', landing, landing && z0 > 0 ? ('补 ' + z0 + ' 个 0') : '', landing ? ('搬 ' + L.k + ' 位') : ('拖 ' + L.k + ' 格'), false);
+      var solid = (moved || landing);
+      fillArrows('arr', solid, (solid && z0 > 0) ? ('补 ' + z0 + ' 个 0') : '', moved ? ('搬 ' + L.k + ' 位') : ('拖 ' + L.k + ' 格'), ph === 'done');
     } else {
-      fillArrows('arr', false, '', '', false);
+      fillArrows('arr', false, '', '', false, true);
     }
     el.arrA.parentNode.style.display = '';   /* 占位不变 */
     /* ③④ 的痕迹：缩成一行灰字 */
@@ -743,7 +1033,7 @@ function firstUnfinishedCard() {
     if (!L) return;
     /* 顶栏（AX-11：药丸只放 ≤5 字短标签，长句留给小票） */
     el.lvPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
-    el.trPill.textContent = L.k === 0 ? '直接算' : ('搬 ' + L.k + ' 位');
+    el.lvLamp.textContent = L.pill || L.training || ('搬 ' + L.k + ' 位');
     renderStars();
     /* 小票 */
     el.receipt.innerHTML =
@@ -1045,49 +1335,90 @@ function firstUnfinishedCard() {
   function validate(levels, training) {
     var errs = [];
     function chkCalc(id, d) {
-      var db = dec(d.b), kk = db;
-      if (kk !== d.k) errs.push(id + ' k(' + d.k + ') ≠ 除数小数位(' + db + ')');
-      var mvA = Number((Number(d.a) * pow10(d.k)).toFixed(6));
-      var mvB = Number((Number(d.b) * pow10(d.k)).toFixed(6));
-      if (Number(d.movedA) !== mvA) errs.push(id + ' movedA ' + d.movedA + ' ≠ ' + mvA);
-      if (Number(d.movedB) !== mvB) errs.push(id + ' movedB ' + d.movedB + ' ≠ ' + mvB);
+      if (!d) { errs.push(id + ' 缺数据'); return; }
+      var db = dec(d.b);
+      var kk = (d.k != null) ? Number(d.k) : db;
+      if (d.k != null && db !== kk) errs.push(id + ' k(' + d.k + ') ≠ 除数小数位(' + db + ')');
+      var mvA = Number((Number(d.a) * pow10(kk)).toFixed(6));
+      var mvB = Number((Number(d.b) * pow10(kk)).toFixed(6));
+      if (Math.abs(Number(d.movedA) - mvA) > 1e-9) errs.push(id + ' movedA ' + d.movedA + ' ≠ ' + mvA);
+      if (Math.abs(Number(d.movedB) - mvB) > 1e-9) errs.push(id + ' movedB ' + d.movedB + ' ≠ ' + mvB);
+      if (!Number.isInteger(Number(d.movedB))) errs.push(id + ' movedB 不是整数');
       var q = mvA / mvB;
       if (Math.abs(Number(d.q) - q) > 1e-9) errs.push(id + ' q ' + d.q + ' ≠ ' + q);
+      if (kk > 0 && !Number.isInteger(q)) errs.push(id + ' 搬完要整除，实际商 ' + q);
+      /* 商跟原数比大小（规律题要用） */
+      if (d.bigger != null && d.bigger !== (Number(d.q) > Number(d.a))) {
+        errs.push(id + ' bigger 应为 ' + (Number(d.q) > Number(d.a)));
+      }
+      /* 对照的那一半 */
+      if (d.twin) {
+        chkCalc(id + '/twin', d.twin);
+        if (Number(d.twin.q) === Number(d.q)) errs.push(id + '/twin 商与主式相同');
+      }
+    }
+    function chkPair(id, d) {
+      if (!d || !d.rows || d.rows.length < 2) { errs.push(id + ' 对比卡至少 2 行'); return; }
+      d.rows.forEach(function (r, i) {
+        var base = Number(r.base), dv = Number(r.d), res = Number(r.res);
+        var calc = r.op === '×' ? base * dv : base / dv;
+        if (Math.abs(calc - res) > 1e-9) errs.push(id + ' 第' + (i + 1) + '行 ' + r.base + ' ' + r.op + ' ' + r.d + ' ≠ ' + r.res + '（实际 ' + calc + '）');
+        var dir = res > base ? 'big' : 'small';
+        if (r.dir !== dir) errs.push(id + ' 第' + (i + 1) + '行 dir 应为 ' + dir);
+        /* 规律：乘数/除数必须一小于 1、一大于 1，才能对比 */
+        if (r.op === '×' && (dv < 1) !== (dir === 'small')) errs.push(id + ' 第' + (i + 1) + '行 乘法方向不合规律');
+      });
+      if (!d.rows.length) errs.push(id + ' rows 为空');
+      var steps = d.steps || [];
+      if (steps.length < 2) errs.push(id + ' 跟做至少 2 问');
+      steps.forEach(function (s, i) {
+        if (!s.opts || s.opts.indexOf(String(s.ok)) < 0) errs.push(id + ' 第' + (i + 1) + '问 ok 不在选项里');
+      });
+      if (d.solo) chkPair(id + '/solo', d.solo);
     }
     if (training && training.cards) {
-      if (training.cards.length !== 5) errs.push('训练卡应为 5 张，实际 ' + training.cards.length);
+      if (training.cards.length !== 6) errs.push('训练卡应为 6 张，实际 ' + training.cards.length);
       training.cards.forEach(function (C) {
-        if (C.kind === 'calc') { chkCalc(C.id, C); chkCalc(C.id + '/solo', C.solo); }
-        else {
+        if (!C.pill) errs.push(C.id + ' 缺黄灯文字 pill');
+        if (C.kind === 'pair') { chkPair(C.id, C); }
+        else if (C.kind === 'calc') {
+          chkCalc(C.id, C); chkCalc(C.id + '/solo', C.solo);
+          /* 自己来必须是新题 */
+          if (C.solo && C.a === C.solo.a && C.b === C.solo.b) errs.push(C.id + ' 自己来和跟做题目一样');
+        } else if (C.kind === 'concept') {
           if (!C.opts || C.opts.length < 3) errs.push(C.id + ' opts 至少 3 项');
           if (!(C.ok >= 0 && C.ok < C.opts.length)) errs.push(C.id + ' ok 越界');
-          if (C.solo) {
-            if (!C.solo.opts || C.solo.opts.length < 3) errs.push(C.id + '/solo opts 至少 3 项');
-            if (!(C.solo.ok >= 0 && C.solo.ok < C.solo.opts.length)) errs.push(C.id + '/solo ok 越界');
-          }
         }
       });
     }
     levels.forEach(function (L) {
-      var db = dec(L.b), da = dec(L.a);
-      if (db !== L.k) errs.push(L.id + ' k(' + L.k + ') ≠ 除数小数位(' + db + ')');
-      var mvA = Number((Number(L.a) * pow10(L.k)).toFixed(6));
-      var mvB = Number((Number(L.b) * pow10(L.k)).toFixed(6));
-      if (Number(L.movedA) !== mvA) errs.push(L.id + ' movedA ' + L.movedA + ' ≠ ' + mvA);
-      if (Number(L.movedB) !== mvB) errs.push(L.id + ' movedB ' + L.movedB + ' ≠ ' + mvB);
-      if (!Number.isInteger(mvB)) errs.push(L.id + ' movedB 不是整数');
-      var q = mvA / mvB;
-      if (Math.abs(Number(L.q) - q) > 1e-9) errs.push(L.id + ' q ' + L.q + ' ≠ ' + q);
-      if (L.k > 0 && !Number.isInteger(q)) errs.push(L.id + ' k>0 时商应为整数');
-      var shouldBig = Number(L.q) > Number(L.a);
-      if (L.bigger !== shouldBig) errs.push(L.id + ' bigger 应为 ' + shouldBig);
+      if (!L.pill) errs.push(L.id + ' 缺黄灯文字 pill');
+      if (dec(L.b) !== L.k) errs.push(L.id + ' k(' + L.k + ') ≠ 除数小数位(' + dec(L.b) + ')');
+      chkCalc(L.id, L);
       if (!L.wrongs || L.wrongs.length !== 3) errs.push(L.id + ' wrongs 应为 3 条');
       else {
         var vals = L.wrongs.map(function (w) { return String(w[0]); });
         if (vals.indexOf(String(L.q)) >= 0) errs.push(L.id + ' wrongs 含正确答案');
         if (new Set(vals).size !== 3) errs.push(L.id + ' wrongs 有重复');
       }
-      if (typeof da !== 'number') errs.push(L.id + ' 被除数写法异常');
+      if (!L.story || !L.story.item) errs.push(L.id + ' 缺故事情节');
+    });
+    /* 关卡数字不得和训练卡（含自己来、对照的另一半）重复（v0.11.0） */
+    var used = {};
+    function mark(id, a, b) { used[Number(a) + '÷' + Number(b)] = id; }
+    if (training && training.cards) {
+      training.cards.forEach(function (C) {
+        if (C.kind === 'calc') { mark(C.id, C.a, C.b); if (C.solo) mark(C.id + '/自己来', C.solo.a, C.solo.b); }
+        if (C.twin) mark(C.id + '/对照', C.twin.a, C.twin.b);
+        if (C.solo && C.solo.twin) mark(C.id + '/自己来对照', C.solo.twin.a, C.solo.twin.b);
+        [C, C.solo].forEach(function (d) {
+          if (d && d.rows) d.rows.forEach(function (r) { if (r.op === '÷') mark(C.id + '/对照', r.base, r.d); });
+        });
+      });
+    }
+    levels.forEach(function (L) {
+      var key = Number(L.a) + '÷' + Number(L.b);
+      if (used[key]) errs.push(L.id + ' 的 ' + L.a + ' ÷ ' + L.b + ' 和训练卡 ' + used[key] + ' 重复');
     });
     if (errs.length && window.console) console.warn('[A2 数据自检]', errs);
     return errs;

@@ -178,6 +178,7 @@ body{
 .pline{flex:1;height:2px;background:#e8eefb;border-radius:2px}
 .tcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh)}
 .tcard h2{font-size:15px;margin:0 0 8px;color:#2c3a6b}
+.tcard h2.lamp{font-size:clamp(16px,4.6vw,20px);margin:0;color:#1c2340}
 .texpr{text-align:center;font-size:clamp(24px,7vw,32px);font-weight:900;color:#22306b;
   background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;padding:12px;margin-bottom:10px;
   font-variant-numeric:tabular-nums}
@@ -279,7 +280,9 @@ body{
 /* ================= A2 算式块（v0.9.7）：一个 grid，列宽按内容，缝隙小 ================= */
 .exprblock{position:relative;margin:2px 0 12px;padding:12px 10px 10px;border-radius:16px;
   background:linear-gradient(180deg,#f7f9ff,#fdfdff);border:1px solid #e8eefb}
-.exprblock .origlabel{display:block;font-size:10px;font-weight:900;color:#c3cde3;letter-spacing:1.5px;
+/* 「原题」标签独占一整行（v0.10.0：它原来占掉第 1 格，把 ? 挤到下一行最左边） */
+.exprblock .origlabel{display:block;grid-column:1 / -1;justify-self:start;
+  font-size:10px;font-weight:900;color:#c3cde3;letter-spacing:1.5px;
   margin:0 0 2px 2px}
 .exprblock .origlabel[hidden]{display:none!important}
 .exprgrid{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;align-items:center;
@@ -317,3 +320,28 @@ body{
 /* 「原题」整行收起（①看 时只留现在这一行，避免两行一样的算式） */
 .exprgrid.orig-off .ocell{display:none!important}
 .exprgrid.orig-off .origlabel{display:none!important}
+
+/* 不需要箭头时（k=0 / 还没搬）箭头行整行不占位置（v0.10.0） */
+.exprgrid.noarr .acell{display:none!important}
+
+
+/* ================= 黄灯：这张卡 / 这关教什么（v0.11.0 家长定） ================= */
+.lampwrap{display:flex;justify-content:center;margin:2px 0 10px}
+.lamp{display:inline-flex;align-items:center;gap:7px;margin:0;background:#ffd645;color:#1c2340;
+  border-radius:999px;padding:6px 15px;font-size:clamp(16px,4.6vw,20px);font-weight:900;
+  letter-spacing:.5px;box-shadow:0 2px 0 #e9b800,0 6px 16px rgba(255,196,0,.3);white-space:nowrap}
+.lamp::before{content:'';flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#ff9f1a;
+  box-shadow:0 0 0 3px rgba(255,159,26,.3);animation:lampblink 1.6s ease-in-out infinite}
+@keyframes lampblink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* 对比卡（T4 四格 / T5 乘法两格）：每行 6 格 = 基数 运算符 跟1比的数 = 结果 变大/变小 */
+.pairbox{display:grid;grid-template-columns:repeat(6,auto);justify-content:center;align-items:center;
+  column-gap:clamp(8px,3vw,16px);row-gap:8px;padding:10px 8px;border-radius:14px;
+  background:#fffdf3;border:1px dashed #ffe0a3;font-variant-numeric:tabular-nums}
+.pairbox .pb{font-size:clamp(18px,5.2vw,22px);font-weight:900;color:#22306b;text-align:center}
+.pairbox .po{font-size:clamp(15px,4.2vw,18px);font-weight:900;color:#8b97b6;text-align:center}
+.pairbox .pres{font-size:clamp(20px,5.8vw,24px);font-weight:900;color:#0f7b3f;text-align:center}
+.pairbox .pdir{font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pairbox .pdir.big{color:#0a6b36;background:#e2f7ea}
+.pairbox .pdir.small{color:#a8410a;background:#ffefe2}
+.exprgrid[hidden],.pairbox[hidden]{display:none!important}

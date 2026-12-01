@@ -40,7 +40,7 @@
     </details>
 
     <footer class="foot">
-      <span id="ver">v0.9.9</span> · 离线可玩 · 不收集任何数据
+      <span id="ver">v0.13.0</span> · 离线可玩 · 不收集任何数据
       <button class="link" id="btnClear" type="button">清除进度</button>
     </footer>
   </section>
@@ -63,7 +63,7 @@
     </div>
 
     <div class="tcard">
-      <h2 id="tTitle">除数是整数</h2>
+      <div class="lampwrap"><h2 class="lamp" id="tTitle">教什么</h2></div>
       <div class="exprblock tExprBox" id="tExprBox">
         <div class="exprgrid" id="tGrid">
           <span class="origlabel" id="tOrigLabel" hidden>原题</span>
@@ -83,7 +83,9 @@
           <span class="eq">=</span>
           <span class="qm" id="tNowQ">?</span>
         </div>
+        <div class="pairbox" id="tPair" hidden></div>
         <div class="exprtrace" id="tTraces" hidden></div>
+        <div class="exprtrace" id="tTwin" hidden></div>
       </div>
       <div id="tBody"></div>
     </div>
@@ -101,7 +103,6 @@
     <div class="topbar">
       <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
       <span class="pill" id="lvPill">第 1 / 5 关</span>
-      <span class="pill quiet" id="trPill">训练点</span>
       <div class="sp"></div>
       <span class="stars" id="stars">⭐⭐⭐</span>
     </div>
@@ -114,6 +115,8 @@
       <span class="sd" data-s="calc">③ 算</span>
       <span class="sd" data-s="verify">④ 验</span>
     </div>
+
+    <div class="lampwrap"><span class="lamp" id="lvLamp">教什么</span></div>
 
     <div class="exprblock" id="exprBlock">
       <div class="exprgrid" id="exprGrid">
@@ -163,7 +166,7 @@
 
     <!-- ④ 验：商比被除数大还是小 -->
     <div class="panel" id="pVerify" hidden>
-      <p class="q">商比被除数 <b id="aTxt">2.5</b> 大还是小？</p>
+      <p class="q">商比 <b id="aTxt">9.9</b> 大还是小？</p>
       <div class="opts two" id="verOpts">
         <button class="opt" data-v="big" type="button">大</button>
         <button class="opt" data-v="small" type="button">小</button>
