@@ -9,6 +9,13 @@
 > 关键节点 = 交付一个游戏 / 玩法骨架变化 / 关卡数据结构变化 / 与需求不同的设计决定 / 顺序调整。
 > 只改文案或单关数值算 PATCH，只更新 `VERSION.md` 即可。
 
+### 自检命令（改完必须跑）
+
+```bash
+node tools/layout-audit.mjs          # 布局量尺：6 个游戏 × 390/375/320 宽
+node tools/audit-cards.js            # 训练卡：跟做 / 自己来 示例不同、数值自洽、关卡不重复
+```
+
 ---
 
 ## 在线玩（手机点下面这个链接就行）
@@ -52,7 +59,7 @@ data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这
 | **统一入口页（Hub）**：一~六年级切换、游戏卡、进度、继续上次 | `index.html` + `hub.css` + `hub.js` + `data/grades.js` | ✅ v0.5.0 |
 | 项目文档（简介 / 路线图 / 模板 / 知识点地图 / 游戏总览 / 多年级架构） | `docs/`（`00`~`06`） | ✅ |
 | **A1 小数乘法：小数点借还** | `docs/games/A1-decimal-multiply.md` + `levels/A1.json` + `prototypes/A1/` | ✅ 可玩（6 关，**训练 + 答题**） |
-| **A2 小数除法：除号搬家** | `docs/games/A2-decimal-divide.md` + `levels/A2.json` + `prototypes/A2/` | ✅ 可玩（5 关） |
+| **A2 小数除法：除号搬家** | `docs/games/A2-decimal-divide.md` + `levels/A2.json` + `prototypes/A2/` | ✅ 可玩（6 张训练卡 + 5 关，含 ×÷ 跟 1 比大小规律） |
 | **A3 简易方程：移项过桥** | `docs/games/A3-equation-bridge.md` + `levels/A3.json` + `prototypes/A3/` | ✅ 可玩（6 关） |
 | **B1 多边形的面积：方格纸剪拼** | `docs/games/B1-storyboard.md` + `B1-polygon-area.md` + `levels/B1.json` + `prototypes/B1/` | ✅ 可玩（4 关） |
 | **D1 植树问题：种树规划师** | `docs/games/D1-storyboard.md` + `D1-planting-trees.md` + `levels/D1.json` + `prototypes/D1/` | ✅ 已交付 v0.7.0 |
@@ -111,7 +118,7 @@ python -m http.server 8000
 
 **A1 错误路径**：拖借条到已经是整数的因数（提示"已经是整数了"，不扣星）；整数积选错；最终选错三种（没还完 `100` / 还少了 `1` / 还多了 `0.01`）。
 
-**A2 正确路径（答案依次 4.2 / 5 / 24 / 0.6 / 30）**
+**A2 正确路径（答案依次 3.9 / 11 / 9 / 20 / 2）**
 每关四步：**① 看要搬几位 → ② 拖把手一起搬 → ③ 选商 → ④ 验商比被除数大/小**。
 
 | 关 | 算式 | 搬几位 | 变成 | 答案 |
@@ -209,7 +216,7 @@ elementary-math-games/
 │     └─ A3-equation-bridge.md     A3 设计文档（移项过桥）
 ├─ levels/
 │  ├─ A1.json                      A1 的 6 关数据
-│  ├─ A2.json                      A2 的 5 关数据
+│  ├─ A2.json                      A2 的 6 张训练卡 + 5 关数据
 │  └─ A3.json                      A3 的 6 关数据
 ├─ prototypes/
 │  ├─ A1/                          index.html + styles.css + game.js
