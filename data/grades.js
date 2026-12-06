@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    小学数学游戏 · 年级与游戏清单（唯一数据源）
    ---------------------------------------------------------
    用 <script> 加载而不是 fetch JSON：
@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.16.0',
+  appVersion: 'v0.19.0',
   defaultGrade: 5,
   grades: [
     {
@@ -56,8 +56,9 @@ window.GRADES = {
             { code: 'B1', name: '方格纸剪拼', topic: '多边形的面积', star: '★★☆', icon: '📐',
               status: 'ready', play: 'prototypes/B1/index.html', progress: 'b1.done', levels: 4,
               pitch: '自己量底和高，沿高剪一刀拼成长方形；三角形梯形再要一块，÷2 自己说。' },
-            { code: 'C1', name: '双骰押注', topic: '可能性', star: '★★☆', icon: '🎲',
-              status: 'planned', pitch: '押 5—9 还是 10—12，掷 20 次看统计表，组合多的那边果然赢。' },
+            { code: 'C1', name: '幸运街·可能性', topic: '可能性', star: '★★☆', icon: '🎪',
+              status: 'ready', play: 'prototypes/C1/index.html', progress: 'c1.done', levels: 6,
+              pitch: '四个摊位：摸球判一定/可能/不可能、比多少、转盘看格子、一次摸两个算概率（分数键盘）、判公平、看记录反推袋子。' },
             { code: 'D1', name: '种树规划师', topic: '植树问题', star: '★★☆', icon: '🌳',
               status: 'ready', play: 'prototypes/D1/index.html', progress: 'd1.done', levels: 5,
               pitch: '先算间隔数，再拖树苗到刻度点；+1 / 不变 / −1 自己数出来，环路首尾重合。' },

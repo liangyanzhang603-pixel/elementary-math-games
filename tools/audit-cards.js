@@ -309,6 +309,18 @@ const c1PairLabel = (info, key) => key === 'rr' ? '2 个' + C1_NAME[info.c1]
   : key === 'bb' ? '2 个' + C1_NAME[info.c2]
   : '1 ' + C1_NAME[info.c1].replace('球', '') + ' 1 ' + C1_NAME[info.c2].replace('球', '');
 const c1Gcd = (a, b) => b ? c1Gcd(b, a % b) : a;
+const C1_STEPS = ['firstSame', 'secondSame', 'twoSame', 'sameThenOther', 'otherThenSame', 'mixed', 'twoOther'];
+function c1PairExpect(st, type) {
+  const i = c1PairInfo(st), tot = i.n1 + i.n2;
+  if (type === 'firstSame') return { n: i.n1, d: tot };
+  if (type === 'secondSame') return { n: i.n1 - 1, d: tot - 1 };
+  if (type === 'twoSame') return { n: i.n1 * (i.n1 - 1), d: i.total };
+  if (type === 'sameThenOther') return { n: i.n1 * i.n2, d: i.total };
+  if (type === 'otherThenSame') return { n: i.n2 * i.n1, d: i.total };
+  if (type === 'mixed') return { n: 2 * i.n1 * i.n2, d: i.total };
+  if (type === 'twoOther') return { n: i.n2 * (i.n2 - 1), d: i.total };
+  return { n: 0, d: 1 };
+}
 const c1Frac = (n, d) => { const g = c1Gcd(n, d) || 1; return (n / g) + '/' + (d / g); };
 function checkC1Stage(id, st) {
   if (!st) { errs.push(id + ' 缺 stage'); return; }
@@ -358,7 +370,15 @@ function checkC1Stage(id, st) {
   } else errs.push(id + ' stage 类型非法：' + st.kind);
 }
 function checkC1Q(id, q, st) {
-  if (!q || !q.opts || !(q.ok >= 0 && q.ok < q.opts.length)) { errs.push(id + ' 选项/ok 非法'); return; }
+  if (!q) { errs.push(id + ' 缺题目'); return; }
+  if (C1_STEPS.indexOf(q.type) >= 0) {
+    if (!st || st.kind !== 'pair') { errs.push(id + ' ' + q.type + ' 题缺 pair 摊位'); return; }
+    const pe = c1PairExpect(st, q.type);
+    if (!(pe.d > 0)) errs.push(id + ' ' + q.type + ' 期望分数非法');
+    if (q.opts) errs.push(id + ' ' + q.type + ' 应该是填分数，不该带 opts');
+    return;
+  }
+  if (!q.opts || !(q.ok >= 0 && q.ok < q.opts.length)) { errs.push(id + ' 选项/ok 非法'); return; }
   const ok = q.opts[q.ok];
   if (q.type === 'fair') {
     const w = (st.ways || [])[q.way || 0];
@@ -370,21 +390,7 @@ function checkC1Q(id, q, st) {
     if (!w) { errs.push(id + ' who 缺 way'); return; }
     const more = w.a.length > w.b.length ? '甲' : '乙';
     if (ok !== more) errs.push(id + ' 占便宜的人应为 ' + more + '，实为 ' + ok);
-  } else if (q.type === 'likely' || q.type === 'more' || q.type === 'prob') {
-    if (!st || st.kind !== 'pair') { errs.push(id + ' ' + q.type + ' 题缺 pair 摊位'); return; }
-    const info = c1PairInfo(st);
-    if (q.type === 'likely') {
-      const best = (info.rr >= info.bb && info.rr >= info.mix) ? 'rr' : (info.bb >= info.mix ? 'bb' : 'mix');
-      const want = c1PairLabel(info, best);
-      if (ok !== want) errs.push(id + ' 最可能的结果应为 ' + want + '，实为 ' + ok);
-    } else if (q.type === 'more') {
-      const ka = q.pair[0], kb = q.pair[1];
-      const want = info[ka] === info[kb] ? '一样' : c1PairLabel(info, info[ka] > info[kb] ? ka : kb);
-      if (ok !== want) errs.push(id + ' 比较答案应为 ' + want + '，实为 ' + ok);
-    } else {
-      const want = c1Frac(info[q.outcome], info.total);
-      if (String(ok) !== want) errs.push(id + ' 概率答案应为 ' + want + '，实为 ' + ok);
-    }
+  } else if (false) {
   } else if (q.type === 'range2') {
     if (ok !== '一样') errs.push(id + ' 两边一样多时答案应为 一样');
   } else if (q.type === 'reason') {
@@ -443,7 +449,12 @@ function checkC1Levels(levels, cards) {
     if (!L.ask || !L.ask.length) errs.push(L.id + ' 缺 ask');
     (L.ask || []).forEach((q, i) => checkC1Q(L.id + ' 第' + (i + 1) + '问', q, L.stage));
     if (!L.hint || !L.why) errs.push(L.id + ' 缺 hint / why');
-    if (!L.wrongs || !L.wrongs.length) errs.push(L.id + ' 缺 wrongs');
+    if (L.kind === 'pair') {
+      const need = ['firstSame', 'secondSame', 'twoSame', 'sameThenOther', 'otherThenSame', 'mixed', 'twoOther'];
+      const got = (L.ask || []).map(q => q.type);
+      if (got.join(',') !== need.join(',')) errs.push(L.id + ' 摸两个应是 5 步（第一次/第二次/2橙/1橙1蓝/2蓝），实为 ' + got.join(','));
+    }
+    if (!L.wrongs || !(L.wrongs.length || L.kind === 'pair')) errs.push(L.id + ' 缺 wrongs');
     if (L.stage) {
       const key = JSON.stringify(L.stage);
       if (used[key]) errs.push(L.id + ' 的摊位数据与训练卡 ' + used[key] + ' 重复（AX-24）');
