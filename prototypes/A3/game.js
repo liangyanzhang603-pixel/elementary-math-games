@@ -86,8 +86,7 @@
           "note": "同一边换位置：x ＋ 5 → 5 ＋ x，符号不变",
           "steps": [
             { "q": "＋5 跨过 = 变成什么？", "ok": "−5", "tip": "加过桥变减" },
-            { "q": "÷5 跨过 = 变成什么？", "ok": "×5", "tip": "除过桥变乘" },
-            { "q": "x ＋ 5 = 12，把 ＋5 挪到 x 前面，它变成什么？", "ok": "不变号", "tip": "只有跨桥才变号" }
+            { "q": "÷5 跨过 = 变成什么？", "ok": "×5", "tip": "除过桥变乘" }
           ],
           "solo": {
             "rows": [
@@ -1036,7 +1035,7 @@
   window.addEventListener('resize', function () { if (S.train.stage !== 'see') renderTrainBanks(); });
 
   try {
-    fetch('../../levels/A3.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    fetch('../../levels/A3.json?t=' + Date.now()).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
       if (d && d.levels && d.levels.length) {
         var errs = validate(d.levels, d.training);
         if (!errs.length) { LEVELS = d.levels; TRAIN = d.training || TRAIN; renderP0(); }

@@ -299,6 +299,17 @@ const c1Count = (bag, c) => (bag.balls || []).filter(b => b.c === c).reduce((n, 
 const c1Total = bag => (bag.balls || []).reduce((n, b) => n + Number(b.n), 0);
 const c1Bag = (st, name) => (st.bags || []).filter(b => b.name === name)[0] || null;
 const c1Range = (lo, hi) => { let n = 0; for (let s = lo; s <= hi; s++) n += (C1_SUM[s] || 0); return n; };
+const c1PairArr = st => (st.balls || []).reduce((a, b) => a.concat(Array(Number(b.n)).fill(b.c)), []);
+function c1PairInfo(st) {
+  const bs = st.balls || [], c1 = bs[0] ? bs[0].c : 'orange', c2 = bs[1] ? bs[1].c : 'blue';
+  const n1 = bs[0] ? Number(bs[0].n) : 0, n2 = bs[1] ? Number(bs[1].n) : 0;
+  return { c1, c2, n1, n2, total: (n1 + n2) * (n1 + n2 - 1), rr: n1 * (n1 - 1), bb: n2 * (n2 - 1), mix: 2 * n1 * n2 };
+}
+const c1PairLabel = (info, key) => key === 'rr' ? '2 个' + C1_NAME[info.c1]
+  : key === 'bb' ? '2 个' + C1_NAME[info.c2]
+  : '1 ' + C1_NAME[info.c1].replace('球', '') + ' 1 ' + C1_NAME[info.c2].replace('球', '');
+const c1Gcd = (a, b) => b ? c1Gcd(b, a % b) : a;
+const c1Frac = (n, d) => { const g = c1Gcd(n, d) || 1; return (n / g) + '/' + (d / g); };
 function checkC1Stage(id, st) {
   if (!st) { errs.push(id + ' 缺 stage'); return; }
   if (st.kind === 'bags') {
@@ -337,7 +348,14 @@ function checkC1Stage(id, st) {
       });
       if (!good) errs.push(id + ' 记录比例与正确口袋不符');
     }
-  } else if (st.kind !== 'dice') errs.push(id + ' stage 类型非法：' + st.kind);
+  } else if (st.kind === 'pair') {
+    const bs = st.balls || [];
+    if (bs.length !== 2) errs.push(id + ' 摸两个的摊位应有两种球');
+    bs.forEach(b => {
+      if (!C1_NAME[b.c]) errs.push(id + ' 未知颜色 ' + b.c);
+      if (!(Number(b.n) > 0)) errs.push(id + ' 球数应为正');
+    });
+  } else errs.push(id + ' stage 类型非法：' + st.kind);
 }
 function checkC1Q(id, q, st) {
   if (!q || !q.opts || !(q.ok >= 0 && q.ok < q.opts.length)) { errs.push(id + ' 选项/ok 非法'); return; }
@@ -352,6 +370,21 @@ function checkC1Q(id, q, st) {
     if (!w) { errs.push(id + ' who 缺 way'); return; }
     const more = w.a.length > w.b.length ? '甲' : '乙';
     if (ok !== more) errs.push(id + ' 占便宜的人应为 ' + more + '，实为 ' + ok);
+  } else if (q.type === 'likely' || q.type === 'more' || q.type === 'prob') {
+    if (!st || st.kind !== 'pair') { errs.push(id + ' ' + q.type + ' 题缺 pair 摊位'); return; }
+    const info = c1PairInfo(st);
+    if (q.type === 'likely') {
+      const best = (info.rr >= info.bb && info.rr >= info.mix) ? 'rr' : (info.bb >= info.mix ? 'bb' : 'mix');
+      const want = c1PairLabel(info, best);
+      if (ok !== want) errs.push(id + ' 最可能的结果应为 ' + want + '，实为 ' + ok);
+    } else if (q.type === 'more') {
+      const ka = q.pair[0], kb = q.pair[1];
+      const want = info[ka] === info[kb] ? '一样' : c1PairLabel(info, info[ka] > info[kb] ? ka : kb);
+      if (ok !== want) errs.push(id + ' 比较答案应为 ' + want + '，实为 ' + ok);
+    } else {
+      const want = c1Frac(info[q.outcome], info.total);
+      if (String(ok) !== want) errs.push(id + ' 概率答案应为 ' + want + '，实为 ' + ok);
+    }
   } else if (q.type === 'range2') {
     if (ok !== '一样') errs.push(id + ' 两边一样多时答案应为 一样');
   } else if (q.type === 'reason') {
@@ -402,9 +435,8 @@ function checkC1Card(id, c) {
 function checkC1Levels(levels, cards) {
   const used = {};
   cards.forEach(c => {
-    if (c.stage && c.stage.kind === 'dice') return;
     used[JSON.stringify(c.stage)] = c.id + '/跟做';
-    if (c.solo && c.solo.stage && c.solo.stage.kind !== 'dice') used[JSON.stringify(c.solo.stage)] = c.id + '/自己来';
+    if (c.solo && c.solo.stage) used[JSON.stringify(c.solo.stage)] = c.id + '/自己来';
   });
   levels.forEach(L => {
     checkC1Stage(L.id, L.stage);
@@ -412,11 +444,37 @@ function checkC1Levels(levels, cards) {
     (L.ask || []).forEach((q, i) => checkC1Q(L.id + ' 第' + (i + 1) + '问', q, L.stage));
     if (!L.hint || !L.why) errs.push(L.id + ' 缺 hint / why');
     if (!L.wrongs || !L.wrongs.length) errs.push(L.id + ' 缺 wrongs');
-    if (L.stage && L.stage.kind !== 'dice') {
+    if (L.stage) {
       const key = JSON.stringify(L.stage);
       if (used[key]) errs.push(L.id + ' 的摊位数据与训练卡 ' + used[key] + ' 重复（AX-24）');
     }
   });
+}
+/* FALLBACK 与 levels 一致性（AX-16）：双击 file:// 时用的是 game.js 里的兜底题库，
+   两边不同步就会出现「网页上是新题、双击打开还是旧题」的假象（v0.18.3 踩过）。 */
+function readFallback(code) {
+  const gp = path.join(root, 'prototypes', code, 'game.js');
+  let src;
+  try { src = fs.readFileSync(gp, 'utf8'); } catch (e) { return null; }
+  const at = src.indexOf('var FALLBACK');
+  if (at < 0) return null;
+  const s = src.indexOf('{', at);
+  if (s < 0) return null;
+  let depth = 0, i = s, inStr = false, q = '', esc = false;
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (inStr) {
+      if (esc) { esc = false; continue; }
+      if (c === '\\') { esc = true; continue; }
+      if (c === q) inStr = false;
+      continue;
+    }
+    if (c === '"' || c === "'") { inStr = true; q = c; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) { i++; break; } }
+  }
+  const body = src.slice(s, i);
+  try { return JSON.parse(body); } catch (e) { return null; }
 }
 files.forEach(file => {
   const D = JSON.parse(fs.readFileSync(path.join(root, 'levels', file), 'utf8'));
@@ -556,7 +614,12 @@ files.forEach(file => {
     });
   }
 
-  /* A3 专项：关卡算式不得与训练卡（含自己来）重复（AX-24）＋ 关卡数值自洽 */
+  /* FALLBACK 与 levels/*.json 必须一致（AX-16）：双击 file:// 用的是 game.js 里的兜底题库 */
+  var fb = readFallback(g);
+  if (fb) {
+    if (JSON.stringify(fb.training) !== JSON.stringify(D.training)) errs.push(g + ' game.js 里的 FALLBACK.training 与 levels/' + file + ' 不一致（双击 file:// 会玩到旧训练卡）');
+    if (JSON.stringify(fb.levels) !== JSON.stringify(D.levels)) errs.push(g + ' game.js 里的 FALLBACK.levels 与 levels/' + file + ' 不一致（双击 file:// 会玩到旧关卡）');
+  }  /* A3 专项：关卡算式不得与训练卡（含自己来）重复（AX-24）＋ 关卡数值自洽 */
   if (g === 'A3') {
     const used = {};
     cards.forEach(c => {
