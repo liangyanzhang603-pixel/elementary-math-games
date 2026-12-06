@@ -272,3 +272,13 @@ body{background:var(--bg);color:var(--ink);
 .kbtn:active{transform:translateY(1px)}
 .kbtn.fn{background:#f4f6ff;color:#41527d}
 .kbtn.ok{grid-column:1/-1;background:var(--pri);border-color:var(--pri);color:#fff;min-height:50px}
+
+/* ---------- 已摸走：虚线球 ---------- */
+.taken{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:13px;color:#41527d;font-weight:800}
+.taken .tk{white-space:nowrap}
+.taken .ball{flex:0 0 auto;width:20px;height:20px}
+.ball.dashed{background:transparent!important;box-shadow:none!important}
+.ball.dashed.orange{border:2px dashed var(--orange)}
+.ball.dashed.blue{border:2px dashed var(--blue)}
+.ball.dashed.purple{border:2px dashed var(--purple)}
+.ball.dashed.white{border:2px dashed #9aa6c0}

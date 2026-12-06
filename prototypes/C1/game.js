@@ -414,27 +414,33 @@
           "questions": [
             {
               "type": "firstSame",
-              "q": "第一次摸到橙球，是几分之几？"
+              "q": "第一次摸到橙球，是几分之几？",
+              "take": null
             },
             {
               "type": "secondSame",
-              "q": "摸走一个橙球后，第二次还是橙球，是几分之几？"
+              "q": "摸走一个橙球后，第二次还是橙球，是几分之几？",
+              "take": "orange"
             },
             {
               "type": "twoSame",
-              "q": "两次都橙：2/5 × 1/4 = 几分之几？"
+              "q": "两次都橙：2/5 × 1/4 = 几分之几？",
+              "take": "orange"
             },
             {
               "type": "sameThenOther",
-              "q": "先橙后蓝（从头算）：第一次橙 2/5，拿走后第二次蓝 3/4 —— 相乘是几分之几？"
+              "q": "先橙后蓝（从头算）：第一次橙 2/5，拿走后第二次蓝 3/4 —— 相乘是几分之几？",
+              "take": "orange"
             },
             {
               "type": "otherThenSame",
-              "q": "先蓝后橙（重新开始，球放回）：第一次蓝 3/5，拿走后第二次橙 2/4 —— 相乘是几分之几？"
+              "q": "先蓝后橙（重新开始，球放回）：第一次蓝 3/5，拿走后第二次橙 2/4 —— 相乘是几分之几？",
+              "take": "blue"
             },
             {
               "type": "mixed",
-              "q": "两种顺序一样大（3/10 = 3/10）：合起来是几分之几？"
+              "q": "两种顺序一样大（3/10 = 3/10）：合起来是几分之几？",
+              "take": null
             }
           ],
           "why": [
@@ -461,15 +467,18 @@
             "questions": [
               {
                 "type": "twoSame",
-                "q": "两次都橙：3/6 × 2/5 = 几分之几？"
+                "q": "两次都橙：3/6 × 2/5 = 几分之几？",
+                "take": "orange"
               },
               {
                 "type": "mixed",
-                "q": "1 橙 1 蓝：先橙后蓝 3/10，先蓝后橙 3/10 —— 合起来是几分之几？"
+                "q": "1 橙 1 蓝：先橙后蓝 3/10，先蓝后橙 3/10 —— 合起来是几分之几？",
+                "take": null
               },
               {
                 "type": "twoOther",
-                "q": "2 个蓝球：3/6 × 2/5 = 几分之几？"
+                "q": "2 个蓝球：3/6 × 2/5 = 几分之几？",
+                "take": "blue"
               }
             ]
           }
@@ -916,31 +925,38 @@
         "ask": [
           {
             "type": "firstSame",
-            "q": "第一次摸到橙球，是几分之几？"
+            "q": "第一次摸到橙球，是几分之几？",
+            "take": null
           },
           {
             "type": "secondSame",
-            "q": "摸走一个橙球后，第二次还是橙球，是几分之几？"
+            "q": "摸走一个橙球后，第二次还是橙球，是几分之几？",
+            "take": "orange"
           },
           {
             "type": "twoSame",
-            "q": "两次都橙：3/7 × 2/6 = 几分之几？"
+            "q": "两次都橙：3/7 × 2/6 = 几分之几？",
+            "take": "orange"
           },
           {
             "type": "sameThenOther",
-            "q": "先橙后蓝（从头算）：第一次橙 3/7，拿走后第二次蓝 4/6 —— 相乘是几分之几？"
+            "q": "先橙后蓝（从头算）：第一次橙 3/7，拿走后第二次蓝 4/6 —— 相乘是几分之几？",
+            "take": "orange"
           },
           {
             "type": "otherThenSame",
-            "q": "先蓝后橙（重新开始，球放回）：第一次蓝 4/7，拿走后第二次橙 3/6 —— 相乘是几分之几？"
+            "q": "先蓝后橙（重新开始，球放回）：第一次蓝 4/7，拿走后第二次橙 3/6 —— 相乘是几分之几？",
+            "take": "blue"
           },
           {
             "type": "mixed",
-            "q": "两种顺序一样大（2/7 = 2/7）：合起来是几分之几？"
+            "q": "两种顺序一样大（2/7 = 2/7）：合起来是几分之几？",
+            "take": null
           },
           {
             "type": "twoOther",
-            "q": "2 个蓝球：4/7 × 3/6 = 几分之几？"
+            "q": "2 个蓝球：4/7 × 3/6 = 几分之几？",
+            "take": "blue"
           }
         ],
         "why": "每一问都从头算（7 个球）：先橙后蓝 3/7 × 4/6 = 2/7，先蓝后橙 4/7 × 3/6 = 2/7 —— <b>两种顺序一样大</b>，所以合起来 2/7 + 2/7 = 4/7；先后抽哪个，都不影响最后拿到 1 橙 1 蓝的机会。",
@@ -1341,9 +1357,16 @@
           return '<span><i style="background:' + COLORS[c] + '"></i>' + COLORLABEL[c] + ' ' + slots[c] + ' 格</span>';
         }).join('') + '</div><div class="rollmsg" id="rollMsg">' + (opts.msg || '') + '</div></div>';
     } else if (stage.kind === 'pair') {
-      var pballs = pairArr(stage);
-      holder.innerHTML = '<div class="bags" data-n="1" style="--n:1"><div class="bag"><div class="bn">袋子（' + pballs.length + ' 个）</div><div class="balls">' +
-        pballs.map(function (c) { return ballHtml(c, false); }).join('') + '</div></div></div>' +
+      var pballs = pairArr(stage), take = opts.take || null;
+      if (take) {
+        var ti = pballs.indexOf(take);
+        if (ti >= 0) pballs.splice(ti, 1);
+      }
+      var takenHtml = take
+        ? '<div class="taken"><span class="tk">已摸走</span><span class="ball dashed ' + take + '"></span><span class="tk">1 个' + COLORLABEL[take] + '球</span></div>'
+        : '';
+      holder.innerHTML = '<div class="bags" data-n="1" style="--n:1"><div class="bag"><div class="bn">袋里还剩 ' + pballs.length + ' 个</div><div class="balls">' +
+        pballs.map(function (c) { return ballHtml(c, false); }).join('') + '</div></div></div>' + takenHtml +
         '<div class="rollmsg" id="rollMsg">' + (opts.msg || '') + '</div>';
     } else if (stage.kind === 'fair') {
       var ways = stage.ways || [], way = $('way_' + (opts.way || 0)), cur = ways[opts.way || 0] || { a: [], b: [] };
@@ -1392,7 +1415,9 @@
       p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
     el.tTitle.textContent = c.pill || c.title;
-    renderStage(d.stage, el.tStage, { small: true });
+    var qsNow = d.questions || [];
+    var qNow = (st !== 'see') ? qsNow[S.train.qi] : null;
+    renderStage(d.stage, el.tStage, { small: true, take: qNow ? (qNow.take || null) : null });
     el.tBody.innerHTML = '';
     el.tActions.hidden = st !== 'see';
     el.tNext.textContent = '跟我做 →';
@@ -1510,6 +1535,8 @@
     var L = S.L;
     renderStage(L.stage, el.stageView, {
       small: false,
+      time: null,
+      take: S.take || null,
       way: S.way,
       msg: keepMsg || '',
       selBag: S.bag,
@@ -1553,7 +1580,9 @@
     if (S.done) return;
     var q = L.ask[S.qi];
     if (!q) { el.pAsk.hidden = true; if (el.aFrac) el.aFrac.hidden = true; return; }
+    S.take = q.take || null;
     if (q.way !== undefined && q.way !== S.way) { S.way = q.way; renderStageView(true); }
+    renderStageView(true);
     el.askQ.textContent = q.q;
     el.askOpts.innerHTML = '';
     el.askOpts.hidden = isStepQ(q);
@@ -1777,6 +1806,10 @@
         var pe = pairExpect(stage, q.type);
         if (!(pe.d > 0) || !(pe.n >= 0)) errs.push(id + ' ' + q.type + ' 期望值非法');
         if (q.opts) errs.push(id + ' ' + q.type + ' 应该是填分数，不该带 opts');
+        if (q.take) {
+          if (!COLORS[q.take]) errs.push(id + ' take 颜色非法：' + q.take);
+          else if (colorCount({ balls: stage.balls }, q.take) <= 0) errs.push(id + ' take 的球不在袋里');
+        }
         return;
       }
       if (!q.opts || !(q.ok >= 0 && q.ok < q.opts.length)) { errs.push(id + ' 选项/ok 非法'); return; }

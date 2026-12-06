@@ -376,6 +376,10 @@ function checkC1Q(id, q, st) {
     const pe = c1PairExpect(st, q.type);
     if (!(pe.d > 0)) errs.push(id + ' ' + q.type + ' 期望分数非法');
     if (q.opts) errs.push(id + ' ' + q.type + ' 应该是填分数，不该带 opts');
+    if (q.take) {
+      if (!C1_NAME[q.take]) errs.push(id + ' take 颜色非法：' + q.take);
+      else if (c1Count({ balls: st.balls }, q.take) <= 0) errs.push(id + ' take 的球不在袋里');
+    }
     return;
   }
   if (!q.opts || !(q.ok >= 0 && q.ok < q.opts.length)) { errs.push(id + ' 选项/ok 非法'); return; }
