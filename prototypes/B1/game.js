@@ -890,7 +890,12 @@
     });
   }
 
-  function render() {
+  function render() {                    /* 画一层高亮再交回去：错答时图上闪红 */
+    if (!S.L) return;
+    drawScene();
+    if (S.flash) drawFlash();
+  }
+  function drawScene() {
     if (!S.L) return;
     var ctx = el.cv.getContext('2d');
     var L = S.L;
@@ -1084,7 +1089,8 @@
     el.guessOpts.innerHTML = '';
     L.guess.opts.forEach(function (t, i) {
       var b = document.createElement('button');
-      b.className = 'opt small'; b.type = 'button'; b.textContent = t;
+      b.className = 'opt small guessbtn'; b.type = 'button';
+      b.innerHTML = '<span class="gic">' + guessIcon(L.kind, i) + '</span><span class="gtxt">' + t + '</span>';
       b.onclick = function () { guess(i, b); };
       el.guessOpts.appendChild(b);
     });
@@ -1207,23 +1213,23 @@
     var L = S.L, a = S.hr.a, b = S.hr.b;
     if (!near(a[0], b[0], 1e-6)) {
       say('no', '咦？斜边不是高', '高要<b>竖直</b>落到底边上 —— 把两个小圆点拖到同一条竖线上。');
-      S.hasWrong = true; loseStars(2); return;
+      S.hasWrong = true; flash('slant'); loseStars(2); return;
     }
     if (!near(a[1], S.baseY, 1e-6)) {
       say('no', '咦？下边的点要落在底边上', '高是从底边量上去的，别悬空。');
-      S.hasWrong = true; loseStars(2); return;
+      S.hasWrong = true; flash('height'); loseStars(2); return;
     }
-    if (b[1] < a[1]) { say('no', '咦？上下弄反了', '下面那个点要在底边上，上面那个点才往上量。'); S.hasWrong = true; loseStars(2); return; }
+    if (b[1] < a[1]) { say('no', '咦？上下弄反了', '下面那个点要在底边上，上面那个点才往上量。'); S.hasWrong = true; flash('height'); loseStars(2); return; }
     var len = b[1] - a[1];
     if (!near(len, L.measure.height, 1e-6)) {
       say('no', '咦？高不是 ' + (Math.round(len * 10) / 10) + ' 格', '从底边一格一格往上数：这是 ' + L.measure.height + ' 格。');
-      S.hasWrong = true; loseStars(2); return;
+      S.hasWrong = true; flash('height'); loseStars(2); return;
     }
     var ok = true;
     for (var t = 0.15; t <= 0.9; t += 0.15) {
       if (!pointInPoly([a[0], a[1] + t * len], L.figure, null)) { ok = false; break; }
     }
-    if (!ok) { say('no', '咦？高跑到图形外面了', '高要落在图形里面：从底边往上竖直量。'); S.hasWrong = true; loseStars(2); return; }
+    if (!ok) { say('no', '咦？高跑到图形外面了', '高要落在图形里面：从底边往上竖直量。'); S.hasWrong = true; flash('height'); loseStars(2); return; }
     push();
     S.heightDone = true;
     say('ok', '叮！量好了：底 ' + L.measure.base + ' 格，高 ' + L.measure.height + ' 格', '现在做②猜一猜。');
@@ -1262,7 +1268,7 @@
       if (Math.abs(S.pieceOff.x - L.slide[0]) < 0.6 && Math.abs(S.pieceOff.y - L.slide[1]) < 0.6) {
         if (!near(S.cutX, L.cut.x, 1e-6)) {
           say('no', '咦？还拼不成长方形', '要<b>沿高</b>剪：从顶点竖直剪到底边，剪下来的才是直角三角形。');
-          S.hasWrong = true; loseStars(2);
+          S.hasWrong = true; flash('cut'); loseStars(2);
           S.pieceOff = { x: 0, y: 0 };
           render();
           return;
@@ -1297,10 +1303,13 @@
       btn.classList.add('right');
       S.phase = 'done';
       levelDone();
-      var lines = (L.derive || []).map(function (t, i) { return '<div class="dline"><b>' + (i + 1) + '.</b> ' + t + '</div>'; }).join('');
+      var n = Math.min(4, (L.derive || []).length || 4);
+      var fr = '';
+      for (var fi = 0; fi < n; fi++) fr += '<div class="dframe"><canvas></canvas><span></span></div>';
       say('ok', '🎉 ' + L.formula.replace(/<[^>]+>/g, '') + '！' + L.success + (S.isNew ? '　🏅 +1 币' : ''),
-        '', '<div style="margin-top:6px">' + lines + '</div><div class="dres">' + L.formula + '</div>');
+        '', '<div class="dframes" id="dFrames">' + fr + '</div><div class="dres">' + L.formula + '</div>');
       render(); renderPanels();
+      paintDeriveFrames();
     } else {
       var why = '';
       L.ask.wrongs.forEach(function (w) { if (String(w[0]) === String(v)) why = w[1]; });
@@ -1428,12 +1437,271 @@
     el.p2total.textContent = '共 ' + total + ' ⭐' + (DONE.length >= LEVELS.length ? '　🏆 出师' : '');
   }
 
+  /* ================= 图示引擎（AX-27 先图后字） =================
+     训练卡 3 帧连环画 / 完成结算 4 帧推导 / ②猜三张选项图 / 提示卡一张图
+     全部用「格」坐标描述场景，画的时候才映射成像素。 */
+
+  function num2(v) { return String(Math.round(Number(v) * 100) / 100); }
+
+  function cardData() {                  /* AX-20：跟做/自己来 图与数字一起切 */
+    var c = S.train && S.train.card;
+    if (!c) return null;
+    return (S.train.stage === 'solo' && c.solo) ? c.solo : c;
+  }
+
+  function geomOf(d) {
+    var b = Number(d.base || 0), h = Number(d.height || 0), t = Number(d.top || 0);
+    var s = Math.max(1, Math.round(h * 0.7));
+    return { b: b, h: h, t: t, s: s };
+  }
+  function paraPts(b, h, s) { return [[0, 0], [b, 0], [b + s, h], [s, h]]; }
+  function triPts(b, h) { return [[0, 0], [b, 0], [b / 2, h]]; }
+  function trapPts(b, t, h) { var x0 = (b - t) / 2; return [[0, 0], [b, 0], [x0 + t, h], [x0, h]]; }
+  function paraFromTri(b, h) { return [[0, 0], [b, 0], [b + b / 2, h], [b / 2, h]]; }
+  function paraFromTrap(b, t, h) { var x0 = (b - t) / 2; return [[0, 0], [b + t, 0], [b + t + x0, h], [x0, h]]; }
+  function triCopy(b, h) { return [[b / 2, h], [b + b / 2, h], [b, 0]]; }
+  function trapCopy(b, t, h) { var x0 = (b - t) / 2; return [[b + x0 + t, h], [x0 + t, h], [b, 0], [b + t, 0]]; }
+
+  /* 一张小图的画法：shapes / lines / arcs / arrows / labels，坐标单位是「格」 */
+  function paintMini(cv, scene) {
+    if (!cv || !scene) return;
+    var W = cv.clientWidth || (cv.parentNode && cv.parentNode.clientWidth - 6) || 0;
+    if (W < 24) return;
+    var H = cv.parentNode && cv.parentNode.classList && cv.parentNode.classList.contains('hintwrap') ? Math.round(W * 0.44) : W;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var xs = [], ys = [];
+    function addPt(p) { if (p) { xs.push(p[0]); ys.push(p[1]); } }
+    (scene.shapes || []).forEach(function (s) { (s.pts || []).forEach(addPt); });
+    (scene.lines || []).forEach(function (l) { addPt(l.a); addPt(l.b); });
+    if (!xs.length) { xs = [0, 1]; ys = [0, 1]; }
+    var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+    var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+    var pad = 9;
+    var cell = Math.min((W - pad * 2) / Math.max(1, maxX - minX + 0.5), (H - pad * 2) / Math.max(1, maxY - minY + 0.5));
+    var ox = (W - (maxX - minX) * cell) / 2 - minX * cell;
+    var oy = (H + (maxY - minY) * cell) / 2 + minY * cell;
+    var X = function (x) { return ox + x * cell; };
+    var Y = function (y) { return oy - y * cell; };
+
+    /* 淡格线（示意用，不做量尺） */
+    ctx.strokeStyle = '#eef2fb'; ctx.lineWidth = 1;
+    for (var gx = Math.ceil(minX); gx <= Math.floor(maxX); gx++) {
+      ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), H); ctx.stroke();
+    }
+    for (var gy = Math.ceil(minY); gy <= Math.floor(maxY); gy++) {
+      ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(W, Y(gy)); ctx.stroke();
+    }
+
+    (scene.shapes || []).forEach(function (s) {
+      ctx.beginPath();
+      s.pts.forEach(function (p, i) { if (i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+      ctx.closePath();
+      if (s.fill !== false) { ctx.fillStyle = s.fill || 'rgba(207,224,255,.9)'; ctx.fill(); }
+      ctx.setLineDash(s.dash || []);
+      ctx.lineWidth = s.lw || 1.8;
+      ctx.strokeStyle = s.stroke || '#5b73e8';
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+    (scene.lines || []).forEach(function (l) {
+      ctx.save();
+      ctx.setLineDash(l.dash === undefined ? [4, 3] : l.dash);
+      ctx.strokeStyle = l.color || '#e5484d'; ctx.lineWidth = l.lw || 2;
+      ctx.beginPath(); ctx.moveTo(X(l.a[0]), Y(l.a[1])); ctx.lineTo(X(l.b[0]), Y(l.b[1])); ctx.stroke();
+      ctx.restore();
+    });
+    (scene.arrows || []).forEach(function (ar) {
+      var x0 = X(ar.a[0]), y0 = Y(ar.a[1]), x1 = X(ar.b[0]), y1 = Y(ar.b[1]);
+      var ang = Math.atan2(y1 - y0, x1 - x0);
+      ctx.save();
+      ctx.strokeStyle = ar.color || '#d9822b'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(ang) * 5, y1 - Math.sin(ang) * 5); ctx.stroke();
+      ctx.translate(x1, y1); ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, -3.4); ctx.lineTo(-6, 3.4); ctx.closePath();
+      ctx.fillStyle = ar.color || '#d9822b'; ctx.fill();
+      ctx.restore();
+    });
+    (scene.arcs || []).forEach(function (a) {
+      var cx = X(a.c[0]), cy = Y(a.c[1]), r = a.r * cell;
+      ctx.save(); ctx.strokeStyle = a.color || '#d9822b'; ctx.lineWidth = 1.7;
+      ctx.beginPath(); ctx.arc(cx, cy, r, a.a0, a.a1, a.ccw); ctx.stroke();
+      var ex = cx + Math.cos(a.a1) * r, ey = cy + Math.sin(a.a1) * r, ang = a.a1 + (a.ccw ? -Math.PI / 2 : Math.PI / 2);
+      ctx.translate(ex, ey); ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-6, -3.4); ctx.lineTo(-6, 3.4); ctx.closePath();
+      ctx.fillStyle = a.color || '#d9822b'; ctx.fill();
+      ctx.restore();
+    });
+    (scene.labels || []).forEach(function (lb) {
+      ctx.font = '800 ' + (lb.size || 9.5) + 'px system-ui,"PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var tx = X(lb.x) + (lb.dx || 0), ty = Y(lb.y) + (lb.dy || 0);
+      ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText(lb.txt, tx, ty);
+      ctx.fillStyle = lb.color || '#3a55d9'; ctx.fillText(lb.txt, tx, ty);
+    });
+  }
+
+  /* 4 帧场景：①看形状 ②关键一步 ③拼成 ④对应关系 */
+  function cardScenes(d) {
+    if (!d) return [];
+    var g = geomOf(d), b = g.b, h = g.h, t = g.t, s = g.s;
+    var AREA = Number(d.area || 0);
+    if (d.shape === 'para') {
+      return [
+        { shapes: [{ pts: paraPts(b, h, s) }], lines: [{ a: [s, 0], b: [s, h] }], labels: [{ x: s, y: h, txt: '高', dy: -7, color: '#e5484d' }, { x: b / 2, y: 0, txt: '底 ' + num2(b), dy: 9 }] },
+        { shapes: [{ pts: [[s, 0], [b, 0], [b + s, h], [s, h]] }, { pts: [[b, 0], [b + s, 0], [b + s, h]], fill: 'rgba(255,194,143,.95)', stroke: '#d9822b' }], arrows: [{ a: [s / 2, h * 0.5], b: [b + s / 2, h * 0.5] }] },
+        { shapes: [{ pts: [[s, 0], [b + s, 0], [b + s, h], [s, h]], fill: 'rgba(199,240,216,.92)', stroke: '#0f9d58' }], labels: [{ x: b / 2 + s, y: 0, txt: '长=底', dy: 9, color: '#0f7b3f' }, { x: s, y: h / 2, txt: '宽=高', dx: -2, dy: 0, color: '#0f7b3f' }] },
+        { shapes: [{ pts: [[s, 0], [b + s, 0], [b + s, h], [s, h]], fill: 'rgba(199,240,216,.92)', stroke: '#0f9d58' }], labels: [{ x: b / 2 + s, y: h / 2, txt: num2(b) + '×' + num2(h), color: '#0f7b3f' }] }
+      ];
+    }
+    if (d.shape === 'tri') {
+      return [
+        { shapes: [{ pts: triPts(b, h) }], lines: [{ a: [b / 2, 0], b: [b / 2, h] }], labels: [{ x: b / 2, y: h, txt: '高', dy: -7, color: '#e5484d' }, { x: b / 2, y: 0, txt: '底 ' + num2(b), dy: 9 }] },
+        { shapes: [{ pts: triPts(b, h) }, { pts: triCopy(b, h), fill: 'rgba(255,224,199,.75)', stroke: '#e0b07a', dash: [4, 3] }], arcs: [{ c: [b * 0.75, h / 2], r: Math.max(0.5, b * 0.16), a0: -0.9, a1: 1.5, ccw: false }] },
+        { shapes: [{ pts: paraFromTri(b, h), fill: 'rgba(199,240,216,.92)', stroke: '#0f9d58' }], lines: [{ a: [b / 2, h], b: [b, 0] }], labels: [{ x: (b + b / 2) / 2, y: 0, txt: '底 ' + num2(b), dy: 9, color: '#0f7b3f' }] },
+        { shapes: [{ pts: paraFromTri(b, h), fill: 'rgba(199,240,216,.92)', stroke: '#0f9d58' }], lines: [{ a: [b / 2, h], b: [b, 0], dash: [3, 3] }, { a: [b, 0], b: [b + b / 2, h], dash: [3, 3] }], labels: [{ x: b / 2, y: h / 2, txt: '÷2', color: '#0f7b3f', size: 11 }] }
+      ];
+    }
+    if (d.shape === 'trap') {
+      return [
+        { shapes: [{ pts: trapPts(b, t, h) }], lines: [{ a: [(b + t) / 2, 0], b: [(b + t) / 2, h] }], labels: [{ x: (b + t) / 2, y: h, txt: '高', dy: -7, color: '#e5484d' }, { x: b / 2, y: 0, txt: '下底 ' + num2(b), dy: 9 }, { x: (b + t) / 2, y: h, txt: '上底 ' + num2(t), dy: -20 }] },
+        { shapes: [{ pts: trapPts(b, t, h) }, { pts: trapCopy(b, t, h), fill: 'rgba(255,224,199,.75)', stroke: '#e0b07a', dash: [4, 3] }], arcs: [{ c: [b, h / 2], r: Math.max(0.5, t * 0.5), a0: -0.8, a1: 1.4, ccw: false }] },
+        { shapes: [{ pts: paraFromTrap(b, t, h), fill: 'rgba(199,240,216,.92)', stroke: '#0f9d58' }], labels: [{ x: (b + t) / 2, y: 0, txt: '底=上+下', dy: 10, color: '#0f7b3f' }] },
+        { shapes: [{ pts: paraFromTrap(b, t, h), fill: 'rgba(199,240,216,.92)', stroke: '#0f9d58' }], labels: [{ x: (b + t) / 2, y: h / 2, txt: '÷2', color: '#0f7b3f', size: 11 }] }
+      ];
+    }
+    /* htrap：反求高 */
+    var twoA = num2(AREA * 2), low = num2(b + t);
+    return [
+      { shapes: [{ pts: trapPts(b, t, h) }], labels: [{ x: b / 2, y: 0, txt: '面积 ' + num2(AREA), dy: 10 }, { x: (b + t) / 2, y: h, txt: '上底 ' + num2(t), dy: -8 }] },
+      { shapes: [{ pts: paraFromTrap(b, t, h), fill: 'none', stroke: '#0f9d58', dash: [4, 3] }], labels: [{ x: (b + t) / 2, y: h / 2, txt: '面积×2', color: '#0f7b3f', size: 10 }] },
+      { shapes: [{ pts: paraFromTrap(b, t, h), fill: 'rgba(199,240,216,.92)', stroke: '#0f9d58' }], labels: [{ x: (b + t) / 2, y: 0, txt: '底 ' + low, dy: 10, color: '#0f7b3f' }] },
+      { shapes: [{ pts: trapPts(b, t, h) }], lines: [{ a: [(b + t) / 2, 0], b: [(b + t) / 2, h], color: '#e5484d', lw: 2.4 }], labels: [{ x: (b + t) / 2, y: h, txt: '高=' + twoA + '÷' + low, dy: -9, color: '#e5484d', size: 10 }] }
+    ];
+  }
+  function cardCaps(d) {
+    if (!d) return ['', '', '', ''];
+    var g = geomOf(d), AREA = Number(d.area || 0);
+    if (d.shape === 'para') return ['先看这块', '沿高剪平移', '变长方形', '长×宽'];
+    if (d.shape === 'tri') return ['先看这块', '转半圈拼上', '拼成平四', '它是它的一半'];
+    if (d.shape === 'trap') return ['先看这块', '转半圈拼上', '底=上+下', '它是它的一半'];
+    return ['看这块', '面积×2', '变回平四', '求高'];
+  }
+
+  /* 关卡数据（kind/measure）→ 与训练卡同形状的对象，供画图用 */
+  function asCard(L) {
+    if (!L) return null;
+    if (L.shape) return L;
+    var m = L.measure || {};
+    return {
+      shape: L.kind === 'parallelogram' ? 'para' : (L.kind === 'triangle' ? 'tri' : (L.kind === 'trapezoid' ? 'trap' : 'htrap')),
+      base: m.base, top: m.top || 0, height: m.height, area: L.area, cut: L.cut, slide: L.slide
+    };
+  }
+
+  function paintTrainDiagram() {
+    var d = cardData();
+    if (!d || !el.tF0) return;
+    var scenes = cardScenes(d), caps = cardCaps(d);
+    [el.tF0, el.tF1, el.tF2].forEach(function (cv, i) { paintMini(cv, scenes[i]); });
+    [el.tL0, el.tL1, el.tL2].forEach(function (sp, i) { if (sp) sp.textContent = caps[i] || ''; });
+    replayFrames();
+  }
+  function replayFrames() {
+    var box = $('tFrames');
+    if (!box) return;
+    box.classList.remove('play');
+    void box.offsetWidth;
+    box.classList.add('play');
+  }
+
+  /* 完成结算：4 帧推导图 */
+  function paintDeriveFrames() {
+    var L = S.L;
+    var box = $('dFrames');
+    if (!L || !box) return;
+    var d = asCard(L);
+    var scenes = cardScenes(d), caps = cardCaps(d);
+    [].forEach.call(box.querySelectorAll('canvas'), function (cv, i) {
+      paintMini(cv, scenes[i]);
+      var sp = cv.parentNode.querySelector('span');
+      if (sp) sp.textContent = caps[i] || '';
+    });
+  }
+
+  /* ②猜：三张选项图（按关卡题型给不同示意） */
+  function guessIcon(kind, i) {
+    var W = 72, H = 34, ar = '<polygon points="58,17 50,12 50,22" fill="#d9822b"/>';
+    if (kind === 'parallelogram') {
+      /* 面积：变大 / 变小 / 不变 */
+      var w = i === 0 ? 30 : (i === 1 ? 18 : 24), x = 22 - w / 2, y = 20 - w / 2;
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '">' +
+        '<rect x="4" y="6" width="24" height="24" fill="#cfe0ff" stroke="#5b73e8" stroke-width="1.6"/>' + ar +
+        '<rect x="34" y="' + (H - 6 - w) + '" width="' + w + '" height="' + w + '" fill="' + (i === 2 ? '#cfe0ff' : '#c7f0d8') + '" stroke="' + (i === 2 ? '#5b73e8' : '#0f9d58') + '" stroke-width="1.8" stroke-dasharray="3 2"/></svg>';
+    }
+    if (kind === 'triangle') {
+      /* 关系：一样大 / 2 倍 / 一半 */
+      var two = '<polygon points="2,28 22,28 12,6" fill="#cfe0ff" stroke="#5b73e8" stroke-width="1.6"/>' +
+        '<polygon points="22,28 42,28 32,6" fill="#ffe0c7" stroke="#d9822b" stroke-width="1.6"/>';
+      if (i === 0) return '<svg viewBox="0 0 ' + W + ' ' + H + '">' + two + '<text x="52" y="22" font-size="13" font-weight="800" fill="#41527d">=</text></svg>';
+      if (i === 1) return '<svg viewBox="0 0 ' + W + ' ' + H + '">' + two + '<text x="50" y="22" font-size="12" font-weight="800" fill="#0f7b3f">×2</text></svg>';
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '"><polygon points="10,28 46,28 28,6" fill="none" stroke="#0f9d58" stroke-width="1.6" stroke-dasharray="3 2"/><polygon points="16,26 40,26 28,10" fill="#cfe0ff" stroke="#5b73e8" stroke-width="1.6"/><text x="52" y="22" font-size="12" font-weight="800" fill="#3a55d9">÷2</text></svg>';
+    }
+    /* 梯形：底 = 上底 / 下底 / 上+下 */
+    var bar = i === 0 ? [8, 14] : (i === 1 ? [8, 34] : [8, 20]);
+    var bar2 = i === 2 ? '<rect x="28" y="22" width="14" height="6" fill="#ffe0c7" stroke="#d9822b" stroke-width="1.4"/>' : '';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '">' +
+      '<rect x="' + bar[0] + '" y="22" width="' + bar[1] + '" height="6" fill="#cfe0ff" stroke="#5b73e8" stroke-width="1.4"/>' + bar2 + '</svg>';
+  }
+
+  /* 提示卡：一张关键图 */
+  function paintHintFig() {
+    var L = S.L;
+    if (!L || !el.hintCv) return;
+    var scenes = cardScenes(asCard(L));
+    paintMini(el.hintCv, L.kind === 'reverse' ? scenes[3] : scenes[1]);
+  }
+
+  /* 错答：图上高亮 + 抖一下 */
+  function flash(kind) {
+    S.flash = kind; render();
+    if (el.stage) { el.stage.classList.remove('shake'); void el.stage.offsetWidth; el.stage.classList.add('shake'); }
+    setTimeout(function () { if (S.flash === kind) { S.flash = null; render(); } }, 760);
+  }
+  function drawFlash() {
+    if (!S.flash || !S.L) return;
+    var ctx = el.cv.getContext('2d'), L = S.L, f = S.flash;
+    if (!ctx || !S.view) return;
+    ctx.save();
+    ctx.setLineDash(f === 'cut' ? [7, 6] : []);
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(229,72,77,.95)';
+    if (f === 'slant') {
+      for (var i = 0; i < L.figure.length; i++) {
+        if (i === L.baseEdge) continue;
+        var a = L.figure[i], b = L.figure[(i + 1) % L.figure.length];
+        ctx.beginPath(); ctx.moveTo(px(a[0]), py(a[1])); ctx.lineTo(px(b[0]), py(b[1])); ctx.stroke();
+      }
+    } else if (f === 'cut') {
+      ctx.beginPath(); ctx.moveTo(px(S.cutX), py(S.baseY)); ctx.lineTo(px(S.cutX), py(S.baseY + L.measure.height)); ctx.stroke();
+    } else if (f === 'height' && S.hr) {
+      ctx.beginPath(); ctx.moveTo(px(S.hr.a[0]), py(S.hr.a[1])); ctx.lineTo(px(S.hr.b[0]), py(S.hr.b[1])); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   /* ---------- 浮层 ---------- */
   function showHint() {
     var paid = !!(window.MM && MM.hintByCoin());   /* 花 3 币换提示，不降星 */
-    el.hintText.innerHTML = S.L.hint + '<br><br>原理：' + (S.L.formula || '') +
-      '<br><br><span style="font-size:12px;color:#8b97b6">' + (paid ? '花了 3 币，本关星保住' : '用过提示，本关最多 1 星') + '</span>';
+    el.hintText.innerHTML = S.L.hint +
+      '<div class="tiny" style="margin-top:6px;font-size:12px;color:#8b97b6">' +
+      (paid ? '花了 3 币，本关星保住' : '用过提示，本关最多 1 星') + '</div>';
     el.hintLayer.hidden = false;
+    paintHintFig();
     if (!paid && !S.hintUsed) { S.hintUsed = true; S.stars = Math.min(S.stars, 1); renderStars(); }
   }
   function showHow() {
@@ -1618,6 +1886,7 @@
       p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
     el.tTitle.textContent = c.pill || c.title;
+    paintTrainDiagram();
     renderTrainExpr();
     el.tBody.innerHTML = '';
     if (st === 'see') {
@@ -1774,6 +2043,8 @@
       tPill: $('tPill'), tStagePill: $('tStagePill'), tSteps: $('tSteps'),
       tTitle: $('tTitle'), tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
       tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
+      tF0: $('tF0'), tF1: $('tF1'), tF2: $('tF2'), tL0: $('tL0'), tL1: $('tL1'), tL2: $('tL2'), tFrames: $('tFrames'),
+      hintCv: $('hintCv'),
       npcLine: $('npcLine'), btnStart: $('btnStart'),
       lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
       btnBack: $('btnBack'), lvPill: $('lvPill'), lvLamp: $('lvLamp'), trainPill: $('trainPill'), stars: $('stars'),
@@ -1844,9 +2115,13 @@
     el.howLayer.onclick = function (e) { if (e.target === el.howLayer) el.howLayer.hidden = true; };
 
     window.addEventListener('resize', function () {
+      if (S.train && el.pTrain.classList.contains('on')) paintTrainDiagram();
+      if (el.hintLayer && !el.hintLayer.hidden) paintHintFig();
       if (!S.L || !el.p1.classList.contains('on')) return;
       layout(); render();
+      if ($('dFrames')) paintDeriveFrames();
     });
+    if (el.tFrames) el.tFrames.addEventListener('click', replayFrames);
 
     validate(LEVELS, TRAIN);
     renderP0();
@@ -1869,6 +2144,8 @@
     get training() { return TRAIN; },
     get state() { return S; },
     validate: function () { return validate(LEVELS, TRAIN); },
+    /* 图示自检用：某一份卡片数据的 4 帧场景与标注 */
+    scenesOf: function (d) { var c = asCard(d); return { scenes: cardScenes(c), caps: cardCaps(c), data: c }; },
     renderP0: renderP0,
     show: show,
     openTrain: openTrain,

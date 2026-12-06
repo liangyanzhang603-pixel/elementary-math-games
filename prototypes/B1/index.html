@@ -35,9 +35,37 @@
 
     <details class="rules">
       <summary>ⓘ 规则（点一下看）</summary>
-      <p><b>平行四边形</b>：沿高剪一刀，平移到对面，变长方形。<br>
-         <b>三角形、梯形</b>：再要一块一样的，转半圈，拼成平行四边形。<br>
-         底固定是下面那条横边；高要竖直，<b>斜边不是高</b>。</p>
+      <div class="ruledio">
+        <div class="rd">
+          <svg viewBox="0 0 96 58" aria-hidden="true">
+            <polygon points="4,46 40,46 54,14 18,14" fill="#cfe0ff" stroke="#5b73e8" stroke-width="2" />
+            <line x1="18" y1="14" x2="18" y2="46" stroke="#e5484d" stroke-width="2" stroke-dasharray="4 3" />
+            <line x1="42" y1="30" x2="56" y2="30" stroke="#d9822b" stroke-width="2" />
+            <polygon points="58,30 52,27 52,33" fill="#d9822b" />
+            <rect x="60" y="14" width="32" height="32" fill="none" stroke="#0f9d58" stroke-width="2" stroke-dasharray="3 3" />
+          </svg>
+          <b>沿高剪，平移</b>
+        </div>
+        <div class="rd">
+          <svg viewBox="0 0 96 58" aria-hidden="true">
+            <polygon points="10,46 38,46 24,14" fill="#cfe0ff" stroke="#5b73e8" stroke-width="2" />
+            <polygon points="38,46 66,46 52,14" fill="#ffe0c7" stroke="#d9822b" stroke-width="2" stroke-dasharray="4 3" />
+            <path d="M52 12 a10 10 0 0 1 8 8" fill="none" stroke="#d9822b" stroke-width="2" />
+            <text x="82" y="34" font-size="15" font-weight="800" fill="#0f7b3f">÷2</text>
+          </svg>
+          <b>两块拼一个</b>
+        </div>
+        <div class="rd">
+          <svg viewBox="0 0 96 58" aria-hidden="true">
+            <polygon points="8,46 34,46 30,20 12,20" fill="#cfe0ff" stroke="#5b73e8" stroke-width="2" />
+            <polygon points="34,46 60,46 56,20 38,20" fill="#ffe0c7" stroke="#d9822b" stroke-width="2" stroke-dasharray="4 3" />
+            <line x1="8" y1="52" x2="60" y2="52" stroke="#3a55d9" stroke-width="2" />
+            <text x="66" y="34" font-size="15" font-weight="800" fill="#0f7b3f">÷2</text>
+          </svg>
+          <b>上底+下底当底</b>
+        </div>
+      </div>
+      <p class="ruleline">底固定是下面那条横边；高要竖直，<b>斜边不是高</b>。</p>
     </details>
 
     <footer class="foot">
@@ -65,6 +93,13 @@
 
     <div class="tcard">
       <div class="lampwrap"><h2 class="lamp" id="tTitle">沿高剪，补成长方形</h2></div>
+      <div class="tdiagram" id="tDiagram">
+        <div class="tframes" id="tFrames">
+          <div class="tframe"><canvas id="tF0"></canvas><span class="tcap" id="tL0"></span></div>
+          <div class="tframe"><canvas id="tF1"></canvas><span class="tcap" id="tL1"></span></div>
+          <div class="tframe"><canvas id="tF2"></canvas><span class="tcap" id="tL2"></span></div>
+        </div>
+      </div>
       <div class="tExprBox">
         <div class="exprline orig" id="tExprOrig">原题：底 6 格，高 4 格</div>
         <div class="exprline cur" id="tExprCur"></div>
@@ -161,6 +196,7 @@
   <div class="layer" id="hintLayer" hidden>
     <div class="card">
       <h3>🦀 钳钳说</h3>
+      <canvas id="hintCv" class="hintcv"></canvas>
       <p id="hintText"></p>
       <p class="tiny">用完提示，这一关最多 1 星。</p>
       <button class="btn primary" id="btnHintOk" type="button">知道了</button>
