@@ -467,7 +467,8 @@
     if (flip) {
       /* T5 对照卡：问「变号成什么」，用符号键盘自己按出来（不再给选项；对照表只在 ①看 出现） */
       var step = S.train.steps[S.train.step];
-      if (step) showTrainInput('sym', (S.train.step + 1) + '. ' + step.q, '变成');
+      var NOS = ['①', '②', '③', '④', '⑤'];   /* 用圈号，避免 1. 被当成数字 1 */
+      if (step) showTrainInput('sym', (NOS[S.train.step] || (S.train.step + 1)) + ' ' + step.q, '变成');
       else hideTrainInput();
       return;
     }
