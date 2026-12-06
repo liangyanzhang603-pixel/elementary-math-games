@@ -7,11 +7,11 @@
   'use strict';
 
   var FALLBACK = {
-  "version": 1,
+  "version": 2,
   "game": "D3",
   "title": "爱心超市",
   "subtitle": "收银员与记账员",
-  "rule": "先算每样多少钱，再算一共多少；价签没写数字，就用字母记。",
+  "rule": "照着顾客要的拿，自己算一共多少钱；价签没写数字，就用字母记。",
   "shelf": {
     "蔬菜": [
       {
@@ -31,6 +31,12 @@
         "emoji": "🍅",
         "price": 4.8,
         "unit": "斤"
+      },
+      {
+        "name": "青菜",
+        "emoji": "🌿",
+        "price": 2.5,
+        "unit": "把"
       }
     ],
     "水果": [
@@ -50,6 +56,12 @@
         "name": "橘子",
         "emoji": "🍊",
         "price": 5.5,
+        "unit": "斤"
+      },
+      {
+        "name": "葡萄",
+        "emoji": "🍇",
+        "price": 8,
         "unit": "斤"
       }
     ],
@@ -73,6 +85,26 @@
         "unit": "斤"
       }
     ],
+    "蛋奶": [
+      {
+        "name": "鸡蛋",
+        "emoji": "🥚",
+        "price": 1.5,
+        "unit": "个"
+      },
+      {
+        "name": "牛奶",
+        "emoji": "🥛",
+        "price": 4.5,
+        "unit": "盒"
+      },
+      {
+        "name": "酸奶",
+        "emoji": "🍶",
+        "price": 3.5,
+        "unit": "杯"
+      }
+    ],
     "甜点": [
       {
         "name": "蛋糕",
@@ -88,7 +120,7 @@
       },
       {
         "name": "蛋挞",
-        "emoji": "🥚",
+        "emoji": "🥧",
         "price": 3.5,
         "unit": "个"
       }
@@ -112,6 +144,26 @@
         "price": 2.5,
         "unit": "个"
       }
+    ],
+    "文具": [
+      {
+        "name": "铅笔",
+        "emoji": "✏️",
+        "price": 1.5,
+        "unit": "支"
+      },
+      {
+        "name": "本子",
+        "emoji": "📒",
+        "price": 3.5,
+        "unit": "本"
+      },
+      {
+        "name": "橡皮",
+        "emoji": "🧽",
+        "price": 1,
+        "unit": "块"
+      }
     ]
   },
   "training": {
@@ -126,7 +178,7 @@
         "items": [
           {
             "name": "蛋挞",
-            "emoji": "🥚",
+            "emoji": "🥧",
             "price": 3.5,
             "qty": 2,
             "unit": "个"
@@ -161,7 +213,7 @@
         "items": [
           {
             "name": "蛋挞",
-            "emoji": "🥚",
+            "emoji": "🥧",
             "price": 3.5,
             "qty": 2,
             "unit": "个"
@@ -210,7 +262,7 @@
         "items": [
           {
             "name": "蛋挞",
-            "emoji": "🥚",
+            "emoji": "🥧",
             "price": 3.5,
             "qty": 2,
             "unit": "个"
@@ -391,86 +443,122 @@
       "id": "D3-1",
       "mode": "cash",
       "customer": "李阿姨",
-      "item": "早点",
-      "order": "3 个蛋挞，再来 1 个面包。",
+      "avatar": "👩",
+      "item": "家常菜",
+      "order": "帮我买 2 斤土豆、3 个鸡蛋。",
       "items": [
         {
-          "name": "蛋挞",
-          "emoji": "🥚",
-          "price": 3.5,
-          "qty": 3,
-          "unit": "个"
+          "name": "土豆",
+          "emoji": "🥔",
+          "price": 3.2,
+          "qty": 2,
+          "unit": "斤"
         },
         {
-          "name": "面包",
-          "emoji": "🍞",
-          "price": 5.5,
-          "qty": 1,
+          "name": "鸡蛋",
+          "emoji": "🥚",
+          "price": 1.5,
+          "qty": 3,
           "unit": "个"
         }
       ],
       "pay": 20,
       "subs": [
-        10.5,
-        5.5
+        6.4,
+        4.5
       ],
-      "total": 16,
-      "change": 4,
+      "total": 10.9,
+      "change": 9.1,
       "pill": "单价 × 数量",
-      "hint": "先算 3.5 × 3，再算 5.5 × 1",
-      "why": "10.5 + 5.5 = 16；20 − 16 = 4",
-      "tag": "收银",
-      "avatar": "👩"
+      "hint": "每样先乘，再相加",
+      "why": "6.4 + 4.5 = 10.9；20 − 10.9 = 9.1",
+      "tag": "买菜"
     },
     {
       "id": "D3-2",
       "mode": "cash",
-      "customer": "王奶奶",
-      "item": "晚饭和零食",
-      "order": "番茄 2 斤、土豆 1 斤、薯片 2 袋。",
+      "customer": "王叔叔",
+      "avatar": "👨",
+      "item": "水果",
+      "order": "1 斤番茄、2 斤苹果，谢谢。",
       "items": [
         {
           "name": "番茄",
           "emoji": "🍅",
           "price": 4.8,
-          "qty": 2,
-          "unit": "斤"
-        },
-        {
-          "name": "土豆",
-          "emoji": "🥔",
-          "price": 3.2,
           "qty": 1,
           "unit": "斤"
         },
         {
-          "name": "薯片",
-          "emoji": "🍟",
+          "name": "苹果",
+          "emoji": "🍎",
           "price": 6.5,
           "qty": 2,
-          "unit": "袋"
+          "unit": "斤"
         }
       ],
-      "pay": 50,
+      "pay": 20,
       "subs": [
-        9.6,
-        3.2,
+        4.8,
         13
       ],
-      "total": 25.8,
-      "change": 24.2,
-      "pill": "小计加起来",
-      "hint": "三样小计都要加进去",
-      "why": "9.6 + 3.2 + 13 = 25.8；50 − 25.8 = 24.2",
-      "tag": "收银",
-      "avatar": "👵"
+      "total": 17.8,
+      "change": 2.2,
+      "pill": "单价 × 数量",
+      "hint": "苹果是 6.5 × 2",
+      "why": "4.8 + 13 = 17.8；20 − 17.8 = 2.2",
+      "tag": "买果"
     },
     {
       "id": "D3-3",
       "mode": "cash",
-      "customer": "菜摊",
+      "customer": "张奶奶",
+      "avatar": "👵",
+      "item": "早饭和青菜",
+      "order": "3 个面包、1 盒牛奶、1 把青菜。",
+      "items": [
+        {
+          "name": "面包",
+          "emoji": "🍞",
+          "price": 5.5,
+          "qty": 3,
+          "unit": "个"
+        },
+        {
+          "name": "牛奶",
+          "emoji": "🥛",
+          "price": 4.5,
+          "qty": 1,
+          "unit": "盒"
+        },
+        {
+          "name": "青菜",
+          "emoji": "🌿",
+          "price": 2.5,
+          "qty": 1,
+          "unit": "把"
+        }
+      ],
+      "pay": 50,
+      "subs": [
+        16.5,
+        4.5,
+        2.5
+      ],
+      "total": 23.5,
+      "change": 26.5,
+      "pill": "小计加起来",
+      "hint": "三样都要加进去",
+      "why": "16.5 + 4.5 + 2.5 = 23.5；50 − 23.5 = 26.5",
+      "tag": "三样"
+    },
+    {
+      "id": "D3-4",
+      "mode": "cash",
+      "customer": "菜摊大叔",
+      "avatar": "👨‍🍳",
       "item": "补货",
-      "order": "猪肉半斤、土豆 1 斤半、饼干 1 袋。",
+      "order": "猪肉半斤、香蕉 2 斤。",
       "items": [
         {
           "name": "猪肉",
@@ -480,88 +568,75 @@
           "unit": "斤"
         },
         {
-          "name": "土豆",
-          "emoji": "🥔",
-          "price": 3.2,
-          "qty": 1.5,
+          "name": "香蕉",
+          "emoji": "🍌",
+          "price": 4.5,
+          "qty": 2,
           "unit": "斤"
-        },
-        {
-          "name": "饼干",
-          "emoji": "🍪",
-          "price": 8.8,
-          "qty": 1,
-          "unit": "袋"
         }
       ],
       "pay": 50,
       "subs": [
         9,
-        4.8,
-        8.8
+        9
       ],
-      "total": 22.6,
-      "change": 27.4,
+      "total": 18,
+      "change": 32,
       "pill": "半斤也要乘",
-      "hint": "半斤就是 0.5 斤，照样乘",
-      "why": "9 + 4.8 + 8.8 = 22.6；50 − 22.6 = 27.4",
-      "tag": "收银",
-      "avatar": "👨‍🍳"
-    },
-    {
-      "id": "D3-4",
-      "mode": "ledger",
-      "customer": "阿福爷爷",
-      "item": "新货没价签",
-      "order": "每样 a 元，卖出 4 个。",
-      "opts": [
-        "4a",
-        "a + 4",
-        "4 + a",
-        "4 − a"
-      ],
-      "ok": "4a",
-      "wrongs": {
-        "a + 4": "4 个 a 是 4 × a，不是加 4",
-        "4 + a": "顺序反了：4 乘 a 写成 4a",
-        "4 − a": "是乘不是减：4a"
-      },
-      "pill": "几个就乘几",
-      "hint": "4 个 a 就是 4 × a",
-      "why": "4 × a 写成 4a",
-      "tag": "记账",
-      "avatar": "👴"
+      "hint": "半斤就是 0.5 斤",
+      "why": "9 + 9 = 18；50 − 18 = 32",
+      "tag": "半斤"
     },
     {
       "id": "D3-5",
-      "mode": "ledger",
-      "customer": "批发商",
-      "item": "送货单",
-      "order": "每袋 p 元，买了 5 袋，另加 8 元袋子钱。",
-      "opts": [
-        "5p + 8",
-        "5p − 8",
-        "p + 5 + 8",
-        "5(p + 8)"
+      "mode": "cash",
+      "customer": "小同学",
+      "avatar": "🧑",
+      "item": "文具",
+      "order": "2 支铅笔、1 本本子、1 块橡皮。",
+      "items": [
+        {
+          "name": "铅笔",
+          "emoji": "✏️",
+          "price": 1.5,
+          "qty": 2,
+          "unit": "支"
+        },
+        {
+          "name": "本子",
+          "emoji": "📒",
+          "price": 3.5,
+          "qty": 1,
+          "unit": "本"
+        },
+        {
+          "name": "橡皮",
+          "emoji": "🧽",
+          "price": 1,
+          "qty": 1,
+          "unit": "块"
+        }
       ],
-      "ok": "5p + 8",
-      "wrongs": {
-        "5p − 8": "袋子钱要加：5p + 8",
-        "p + 5 + 8": "5 袋是 5 个 p，先乘：5p",
-        "5(p + 8)": "袋子钱只加一次：5p + 8"
-      },
-      "pill": "先乘再加",
-      "hint": "先算 5 袋的价钱",
-      "why": "5p 再加 8 元",
-      "tag": "记账",
-      "avatar": "🧑‍💼"
+      "pay": 20,
+      "subs": [
+        3,
+        3.5,
+        1
+      ],
+      "total": 7.5,
+      "change": 12.5,
+      "pill": "小计加起来",
+      "hint": "3 + 3.5 + 1",
+      "why": "3 + 3.5 + 1 = 7.5；20 − 7.5 = 12.5",
+      "tag": "文具"
     },
     {
       "id": "D3-6",
       "mode": "ledger",
-      "customer": "社区",
-      "item": "爱心角团购",
-      "order": "6 样东西每样 t 元，先付了 100 元。",
+      "customer": "阿福爷爷",
+      "avatar": "👴",
+      "item": "爱心角新货",
+      "order": "新到的爱心物资还没写价签：每样 t 元，卖出 6 个，先付了 100 元。",
       "opts": [
         "100 − 6t",
         "6t − 100",
@@ -577,8 +652,7 @@
       "pill": "先乘再减",
       "hint": "找回 = 付的 − 花的",
       "why": "找回 = 100 − 6t",
-      "tag": "记账",
-      "avatar": "🧑‍💼"
+      "tag": "记账"
     }
   ]
 };
@@ -783,7 +857,7 @@
     $('tTitle').textContent = c.pill || c.title;
 
     /* 算式区 */
-    var d = trainData(c, T.stage !== 'see');
+    var d = trainData(c, T.stage === 'solo');   /* AX-20：只有「自己来」才用 solo 数据 */
     var orig = $('tExprOrig'), cur = $('tExprCur'), pair = $('tPair');
     orig.hidden = false; cur.hidden = false; pair.hidden = true;
     if (c.mode === 'pair') {
@@ -930,7 +1004,7 @@
     S.mode = S.L.mode;
     S.phase = S.mode === 'cash' ? 'pick' : 'read';
     S.tab = 0;
-    S.cart = []; S.stage = 'sub'; S.cur = 0; S.filled = {};
+    S.cart = []; S.stage = 'total'; S.cur = 0; S.filled = {};
     S.input = ''; S.stars = 3; S.hintUsed = false; S.errors = 0; S.hist = []; S.done = false;
     clearTimeout(S.timer); clearTimeout(S.timer2);
     clearSay('feedback');
@@ -961,7 +1035,7 @@
 
     /* 步骤条 */
     var sd = $('stepbar').querySelectorAll('.sd');
-    var labels = S.mode === 'cash' ? ['① 挑货', '② 算账', '③ 交小票'] : ['① 读单子', '② 写式子', '③ 记上'];
+    var labels = S.mode === 'cash' ? ['① 逛超市', '② 算钱', '③ 交小票'] : ['① 读单子', '② 写式子', '③ 记上'];
     [].forEach.call(sd, function (d, k) { d.textContent = labels[k]; d.hidden = false; });
     var cur = S.mode === 'cash'
       ? (S.phase === 'pick' ? 'pick' : (S.phase === 'calc' ? 'calc' : 'submit'))
@@ -976,7 +1050,7 @@
       $('pPick').hidden = S.phase !== 'pick';
       $('pCalc').hidden = S.phase !== 'calc';
       $('pLedger').hidden = true;
-      if (S.phase === 'pick') renderCashPick();
+      if (S.phase === 'pick') renderMarket();
       if (S.phase === 'calc') renderCashCalc();
     } else {
       $('pPick').hidden = true;
@@ -984,6 +1058,7 @@
       $('pLedger').hidden = S.phase === 'done';
       if (S.phase === 'read' || S.phase === 'choose') renderLedger();
     }
+    if ($('cartbar')) $('cartbar').hidden = !(S.mode === 'cash' && S.phase === 'pick');
 
     $('btnSubmit').hidden = S.phase !== 'submit';
     $('btnSubmit').textContent = S.mode === 'cash' ? '🧾 交小票' : '✔ 记上';
@@ -991,32 +1066,31 @@
     $('btnNext').textContent = (S.i + 1 < LEVELS.length) ? '下一单 →' : '看小票 →';
   }
 
-  /* ---------- 收银台 ① 挑货 ---------- */
-  var CAT_EMO = { '蔬菜': '🥬', '水果': '🍎', '肉类': '🥩', '甜点': '🍰', '零食': '🍪' };
-  function renderCashPick() {
-    var L = S.L;
-    var cats = Object.keys(SHELF);
-    S.tab = Math.max(0, Math.min(S.tab, cats.length - 1));
-    var tabs = $('tabs');
-    tabs.innerHTML = '';
-    cats.forEach(function (c, k) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'tab' + (k === S.tab ? ' on' : '');
-      b.innerHTML = '<span>' + (CAT_EMO[c] || '🛒') + '</span> ' + c;
-      b.onclick = function () { S.tab = k; renderCashPick(); };
-      tabs.appendChild(b);
-    });
-    var shelf = $('shelf');
-    shelf.innerHTML = '';
-    (SHELF[cats[S.tab]] || []).forEach(function (g) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'goods';
-      b.innerHTML = '<span class="emo">' + g.emoji + '</span><span class="nm">' + g.name + '</span>' +
-        '<span class="tag">' + fmt(g.price) + '<span class="u">元/' + g.unit + '</span></span>';
-      b.onclick = function () { askQty(g); };
-      shelf.appendChild(b);
+  /* ---------- 收银台 ① 逛超市挑货 ---------- */
+  var CAT_EMO = { '蔬菜': '🥬', '水果': '🍎', '肉类': '🥩', '蛋奶': '🥛', '甜点': '🍰', '零食': '🍪', '文具': '✏️' };
+  function renderMarket() {
+    var box = $('aisles');
+    if (!box) return;
+    box.innerHTML = '';
+    Object.keys(SHELF).forEach(function (cat) {
+      var sec = document.createElement('section');
+      sec.className = 'aisle';
+      sec.innerHTML = '<div class="aisleSign">' + (CAT_EMO[cat] || '🛒') + ' ' + cat + '</div>';
+      var rack = document.createElement('div');
+      rack.className = 'rack';
+      (SHELF[cat] || []).forEach(function (g) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'goods';
+        var got = S.cart.filter(function (c) { return c.name === g.name; })[0];
+        b.innerHTML = '<span class="emo">' + g.emoji + '</span><span class="nm">' + g.name + '</span>' +
+          '<span class="tag">' + fmt(g.price) + '<span class="u">元/' + g.unit + '</span></span>' +
+          (got ? '<span class="incart">×' + fmt(got.qty) + '</span>' : '');
+        b.onclick = function () { askQty(g); };
+        rack.appendChild(b);
+      });
+      sec.appendChild(rack);
+      box.appendChild(sec);
     });
     renderCart();
     $('btnToCalc').disabled = S.cart.length === 0;
@@ -1044,12 +1118,12 @@
     else S.cart.push({ name: goods.name, emoji: goods.emoji, price: Number(goods.price), qty: Number(qty), unit: goods.unit });
     S.hist.push({ cart: JSON.parse(JSON.stringify(S.cart)) });
     clearSay('feedback');
-    renderCashPick();
+    renderMarket();
   }
   function removeFromCart(name) {
     S.cart = S.cart.filter(function (c) { return c.name !== name; });
     S.hist.push({ cart: JSON.parse(JSON.stringify(S.cart)) });
-    renderCashPick();
+    renderMarket();
   }
   function renderCart() {
     var cart = $('cart');
@@ -1077,37 +1151,25 @@
     return { subs: subs, total: total, change: change };
   }
 
-  /* ---------- 收银台 ② 算账 ---------- */
+  /* ---------- 收银台 ② 算钱（收银机） ---------- */
   function renderCashCalc() {
     var L = S.L, t = cartTotals();
-    var subs = t.subs;
-    if (S.stage === 'sub' && S.cur >= subs.length) S.stage = 'total';
-    var block = $('exprBlock');
-    var h = '<div class="el orig">顾客要：' +
-      S.cart.map(function (c) { return c.emoji + ' ' + c.name + ' ' + fmt(c.price) + ' 元/' + c.unit + ' × ' + fmt(c.qty) + ' ' + c.unit; }).join('；') + '</div>';
-    S.cart.forEach(function (c, k) {
-      var filled = !!S.filled['s' + k];
-      var active = S.stage === 'sub' && S.cur === k;
-      h += '<div class="el"><span class="emo">' + c.emoji + '</span>' +
-        '<span class="num">' + fmt(c.price) + '</span><span class="op">×</span>' +
-        '<span class="num">' + fmt(c.qty) + '</span><span class="eq">=</span>' +
-        '<span class="blank' + (filled ? ' fill' : '') + (active ? ' act' : '') + '">' +
-        (filled ? fmt(subs[k]) : (active ? (S.input || '') : '')) + '</span></div>';
+    var h = '<div class="rhead">🧾 收银机</div>';
+    S.cart.forEach(function (c) {
+      h += '<div class="rline"><span class="emo">' + c.emoji + '</span>' +
+        '<span class="rn">' + c.name + '</span>' +
+        '<span class="rq">' + fmt(c.price) + ' × ' + fmt(c.qty) + ' ' + c.unit + '</span></div>';
     });
-    var subsDone = S.stage !== 'sub';
-    if (subsDone) {
-      h += '<div class="el">' + subs.map(function (s) { return '<span class="num">' + fmt(s) + '</span>'; }).join('<span class="op">+</span>') +
-        '<span class="eq">=</span>' +
-        '<span class="blank' + (S.filled.total ? ' fill' : '') + (S.stage === 'total' ? ' act' : '') + '">' +
-        (S.filled.total ? fmt(t.total) : (S.stage === 'total' ? (S.input || '') : '')) + '</span></div>';
-    }
+    h += '<div class="el"><span class="num">一共</span><span class="eq">=</span>' +
+      '<span class="blank' + (S.filled.total ? ' fill' : ' act') + '">' +
+      (S.filled.total ? fmt(t.total) : (S.stage === 'total' ? (S.input || '') : '')) + '</span></div>';
     if (S.filled.total) {
       h += '<div class="el"><span class="num">付 ' + fmt(L.pay) + '</span><span class="op">−</span>' +
         '<span class="num">' + fmt(t.total) + '</span><span class="eq">=</span>' +
-        '<span class="blank' + (S.filled.change ? ' fill' : '') + (S.stage === 'change' ? ' act' : '') + '">' +
+        '<span class="blank' + (S.filled.change ? ' fill' : ' act') + '">' +
         (S.filled.change ? fmt(t.change) : (S.stage === 'change' ? (S.input || '') : '')) + '</span></div>';
     }
-    block.innerHTML = h;
+    $('exprBlock').innerHTML = h;
     $('ibVal').textContent = S.input;
     buildKeypad($('keypad'), function (k) { levelKey(k); });
   }
@@ -1121,27 +1183,22 @@
     S.timer = setTimeout(gradeCash, 900);
   }
   function gradeCash() {
-    var L = S.L, t = cartTotals(), target, kind;
-    if (S.stage === 'sub') { target = t.subs[S.cur]; kind = 'sub'; }
-    else if (S.stage === 'total') { target = t.total; kind = 'total'; }
-    else { target = t.change; kind = 'change'; }
+    var L = S.L, t = cartTotals();
+    var kind = S.stage === 'total' ? 'total' : 'change';
+    var target = kind === 'total' ? t.total : t.change;
     var v = evalInput(S.input);
     if (!isNaN(v) && same(v, target)) {
       clearTimeout(S.timer); clearTimeout(S.timer2);
       S.input = '';
-      if (kind === 'sub') {
-        S.filled['s' + S.cur] = true;
-        var next = S.cur + 1;
-        while (next < t.subs.length && S.filled['s' + next]) next++;
-        if (next >= t.subs.length) { S.stage = 'total'; S.cur = 0; say('feedback', 'ok', '小计全对', '把几样加起来试试'); }
-        else { S.cur = next; say('feedback', 'ok', '啪！', ''); }
-      } else if (kind === 'total') {
-        S.filled.total = true; S.stage = 'change';
-        say('feedback', 'ok', '合计 ' + fmt(target) + ' 元', '付 ' + fmt(L.pay) + ' − ' + fmt(target) + ' = ?');
+      if (kind === 'total') {
+        S.filled.total = true;
+        if (L.pay == null) { S.phase = 'submit'; }
+        else { S.stage = 'change'; }
+        say('feedback', 'ok', '一共 ' + fmt(target) + ' 元', L.pay == null ? '点「交小票」' : ('付 ' + fmt(L.pay) + ' − ' + fmt(target) + ' = ?'));
       } else {
         S.filled.change = true;
-        say('feedback', 'ok', '找零 ' + fmt(target) + ' 元', '点「交小票」就好');
         S.phase = 'submit';
+        say('feedback', 'ok', '找零 ' + fmt(target) + ' 元', '点「交小票」就好');
       }
       render();
       return;
@@ -1158,16 +1215,13 @@
     S.stars = Math.max(1, Math.min(S.stars, 2));
     $('stars').innerHTML = starsHtml(S.stars);
     var L = S.L, t = cartTotals(), msg;
-    if (kind === 'sub') {
-      var c = S.cart[S.cur];
-      var target = t.subs[S.cur];
-      if (same(v, Number(c.price) + Number(c.qty))) msg = ['咦？× 是乘，不是加', fmt(c.price) + ' × ' + fmt(c.qty) + ' = ' + fmt(target)];
-      else if (same(v, target * 10) || same(v, target / 10)) msg = ['咦？小数点点错位了', fmt(c.price) + ' × ' + fmt(c.qty) + ' = ' + fmt(target)];
-      else msg = ['咦？' + fmt(c.price) + ' × ' + fmt(c.qty) + ' 是 ' + fmt(target), '小数点点对了吗？'];
-    } else if (kind === 'total') {
-      if (t.subs.some(function (s) { return same(v, s); })) msg = ['咦？还有别的小计没加', '几样都要加起来'];
-      else if (!isNaN(v) && v > t.total) msg = ['咦？有几样算多了', '再对一遍小计'];
-      else msg = ['咦？小计都要加进去', '合计是 ' + fmt(t.total) + ' 元'];
+    var detail = S.cart.map(function (c) {
+      return c.name + ' ' + fmt(c.price) + '×' + fmt(c.qty) + '=' + fmt(Math.round(Number(c.price) * Number(c.qty) * 100) / 100);
+    }).join('；');
+    if (kind === 'total') {
+      if (t.subs.some(function (s) { return same(v, s); })) msg = ['咦？这只是一样的钱', '几样都要加起来'];
+      else if (!isNaN(v) && v > t.total) msg = ['咦？算多了', '再对一遍每样的小计'];
+      else msg = ['咦？一共是 ' + fmt(t.total) + ' 元', detail];
     } else {
       if (same(v, Number(L.pay) + t.total)) msg = ['咦？找零 = 付的钱 − 总价', '不能加，要减'];
       else if (same(v, t.total - Number(L.pay))) msg = ['咦？反了', '付的钱 − 总价'];
@@ -1266,7 +1320,7 @@
     if (S.phase === 'pick') {
       if (!S.cart.length) { say('feedback', 'tip', '没有可撤销的', '还没拿东西'); return; }
       S.cart.pop();
-      renderCashPick();
+      renderMarket();
       say('feedback', 'tip', '已撤销一步', '');
       return;
     }
@@ -1446,7 +1500,7 @@
     $('tNext').onclick = trainNext;
     $('btnBack').onclick = function () { renderP0(); show('p0'); clearSay('feedback'); };
     $('btnToCalc').onclick = function () {
-      S.phase = 'calc'; S.stage = 'sub'; S.cur = 0; S.filled = {}; S.input = '';
+      S.phase = 'calc'; S.stage = 'total'; S.cur = 0; S.filled = {}; S.input = '';
       clearSay('feedback'); render();
     };
     $('btnLdRead').onclick = function () { S.phase = 'read'; render(); };

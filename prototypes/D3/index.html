@@ -19,7 +19,7 @@
       <span class="badge">D3 · 五年级 · 小数乘法 + 用字母表示数</span>
       <h1>🏪 爱心超市</h1>
       <p class="sub">收银员与记账员</p>
-      <div class="p0shelf" aria-hidden="true"><span>🥬</span><span>🍎</span><span>🥩</span><span>🍰</span><span>🍪</span></div>
+      <div class="p0shelf" aria-hidden="true"><span>🥬</span><span>🍎</span><span>🥩</span><span>🥛</span><span>🍰</span><span>🍪</span><span>✏️</span></div>
     </div>
 
     <div class="lampwrap"><span class="lamp">算钱，也用字母</span></div>
@@ -112,19 +112,22 @@
       <span class="sd" data-s="submit">③ 交小票</span>
     </div>
 
-    <!-- 收银台：① 挑货 -->
+    <!-- 收银台：① 逛超市挑货 -->
     <div class="panel" id="pPick">
-      <div class="tabs" id="tabs"></div>
-      <div class="shelf" id="shelf"></div>
-      <div class="cart" id="cart">🛒 还没拿东西</div>
-      <div class="actrow">
-        <button class="btn primary" id="btnToCalc" type="button" disabled>去算账 →</button>
+      <div class="market" id="market">
+        <div class="awning"><span>🏪 爱心超市</span><em>点商品拿货</em></div>
+        <div class="aisles" id="aisles"></div>
       </div>
     </div>
 
-    <!-- 收银台：② 算账 -->
+    <div class="cartbar" id="cartbar">
+      <div class="cart" id="cart">🛒 还没拿东西</div>
+      <button class="btn primary" id="btnToCalc" type="button" disabled>去算钱 →</button>
+    </div>
+
+    <!-- 收银台：② 算钱（收银机） -->
     <div class="panel" id="pCalc" hidden>
-      <div class="exprblock" id="exprBlock"></div>
+      <div class="register" id="exprBlock"></div>
       <div class="inputbox" id="inputBox"><span class="ibval" id="ibVal"></span><span class="caret"></span></div>
       <div class="keypad" id="keypad"></div>
     </div>

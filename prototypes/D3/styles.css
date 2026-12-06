@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    D3 爱心超市 · 收银员与记账员
    家族样式：圆角卡片 / 蓝=算式与钱 / 绿=对 / 黄=提示 / 红=错
    手机优先：390 / 375 / 320 三宽度无横向滚动（AX-14 / AX-25）
@@ -212,8 +212,8 @@ h1{font-size:clamp(26px,7.6vw,34px);margin:8px 0 2px;letter-spacing:.5px}
 }
 
 /* ================= 超市视觉（v0.15.1 界面重做：大图 + 价签 + 顾客气泡） ================= */
-.p0shelf{display:flex;justify-content:center;gap:12px;margin:10px 0 2px;font-size:26px;
-  filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
+.p0shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:10px 0 2px;
+  max-width:100%;font-size:26px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}
 .p0shelf span{transform:rotate(-4deg)}
 .p0shelf span:nth-child(even){transform:rotate(5deg)}
 
@@ -263,3 +263,47 @@ h1{font-size:clamp(26px,7.6vw,34px);margin:8px 0 2px;letter-spacing:.5px}
   .shelf{padding:8px 6px}
   .ava{width:42px;height:42px;font-size:29px}
 }
+
+/* ================= 超市场景（v0.16.3：整张超市 + 货架 + 价签） ================= */
+.market{position:relative;border-radius:16px;overflow:hidden;background:#fff8ec;
+  box-shadow:inset 0 0 0 1.5px #eddcbf;padding-bottom:6px}
+.awning{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:10px 12px;
+  background:repeating-linear-gradient(45deg,#ffd9c9 0 14px,#ffece3 14px 28px);border-bottom:3px solid #f3c3ae}
+.awning span{font:900 15px system-ui;color:#8a4a2a}
+.awning em{font:800 11.5px system-ui;color:#a06a4a;font-style:normal}
+.aisles{padding:8px 8px 0}
+.aisle{margin:0 0 10px;background:linear-gradient(180deg,#fdf7ea,#f6ead2);border-radius:12px;
+  padding:8px 8px 4px;box-shadow:inset 0 0 0 1.5px #eddcbf}
+.aisleSign{display:inline-flex;align-items:center;gap:4px;font:900 12.5px system-ui;color:#7a5a20;
+  background:#fff6c9;border-radius:999px;padding:3px 9px;margin:0 0 6px 2px;box-shadow:inset 0 0 0 1.5px #f0d781}
+.rack{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rack::after{content:'';grid-column:1/-1;height:6px;border-radius:3px;
+  background:linear-gradient(180deg,#e8cfa8,#d9bb8d);margin-top:2px}
+.goods{min-height:86px;padding:7px 3px 5px}
+.goods .emo{font-size:30px}
+.goods .tag{font-size:10.5px;padding:1px 4px}
+.cartbar{position:sticky;bottom:0;z-index:20;margin-top:6px;padding:8px 0;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#ffffff 34%);display:flex;gap:8px;align-items:center}
+.cartbar[hidden]{display:none!important}
+.cartbar .cart{flex:1;margin:0;max-height:84px;overflow:auto}
+.cartbar .btn{white-space:nowrap;padding:0 14px}
+.register{background:#fffdf6;border-radius:16px;padding:12px 12px 10px;box-shadow:inset 0 0 0 1.5px #f0e6cf}
+.register .rhead{font:900 13px system-ui;color:#8a5a12;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.register .rline{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px dashed #eadfc6;
+  font:800 12.5px system-ui;color:#4a3a1c}
+.register .rline:last-of-type{border-bottom:0}
+.register .rline .emo{font-size:19px}
+.register .rline .rn{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.register .rline .rq{color:#8a6a2a;font-variant-numeric:tabular-nums}
+.register .el{margin-top:6px}
+@media (max-width:360px){
+  .p0shelf{font-size:22px;gap:6px 8px}
+  .rack{grid-template-columns:repeat(3,1fr)}
+  .goods .emo{font-size:28px}
+  .goods{min-height:80px}
+}
+
+/* 已拿过的数量角标 */
+.goods{position:relative}
+.goods .incart{position:absolute;top:3px;right:4px;background:#0f7b3f;color:#fff;border-radius:999px;
+  font:900 10.5px/1 system-ui;padding:2px 5px;box-shadow:0 2px 5px rgba(15,123,63,.3)}
