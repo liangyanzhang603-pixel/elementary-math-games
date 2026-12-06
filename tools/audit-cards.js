@@ -247,13 +247,56 @@ function checkA3Card(id, c) {
   }
 }
 
+/* D3 式（爱心超市）：cash 算钱 / ledger 写式子 / pair 对照卡 */
+const d3n = v => Math.round(Number(v) * 100) / 100;
+function d3Cash(id, d) {
+  if (!d.items || !d.items.length) { errs.push(id + ' 缺 items'); return null; }
+  const subs = d.items.map(it => d3n(Number(it.price) * Number(it.qty)));
+  const total = d3n(subs.reduce((a, b) => a + b, 0));
+  d.items.forEach(it => {
+    if (!(Number(it.price) > 0)) errs.push(id + ' 单价非正：' + it.name);
+    if (!(Number(it.qty) > 0)) errs.push(id + ' 数量非正：' + it.name);
+    if (Math.abs(Math.round(Number(it.price) * 100) - Number(it.price) * 100) > 1e-6) errs.push(id + ' 单价超过两位小数：' + it.price);
+  });
+  if (d.pay != null) {
+    const ch = d3n(Number(d.pay) - total);
+    if (ch < 0) errs.push(id + ' 付款不够（合计 ' + total + '）');
+    if (ch >= Number(d.pay)) errs.push(id + ' 找零 ≥ 付款');
+  }
+  if (d.subs) {
+    if (JSON.stringify(d.subs.map(d3n)) !== JSON.stringify(subs)) errs.push(id + ' subs 与 items 不符');
+    if (d3n(d.total) !== total) errs.push(id + ' total ' + d.total + ' ≠ ' + total);
+    if (d.pay != null && d3n(d.change) !== d3n(Number(d.pay) - total)) errs.push(id + ' change 不符');
+  }
+  return { subs, total };
+}
+function d3Ledger(id, d) {
+  if (!d.opts || d.opts.length !== 4) errs.push(id + ' opts 应为 4 个');
+  else if (d.opts.indexOf(d.ok) < 0) errs.push(id + ' ok 不在 opts 里');
+  else if (new Set(d.opts).size !== 4) errs.push(id + ' opts 有重复');
+  if (!d.order) errs.push(id + ' 缺 order');
+}
+function checkD3Card(id, c) {
+  if (c.mode === 'cash') {
+    const a = d3Cash(id + '/跟做', c), b = d3Cash(id + '/自己来', c.solo);
+    if (a && b && a.total === b.total) errs.push(id + ' 两轮合计相同（' + a.total + '）');
+  } else if (c.mode === 'ledger') {
+    d3Ledger(id + '/跟做', c); d3Ledger(id + '/自己来', c.solo);
+    if (c.ok === c.solo.ok) errs.push(id + ' 两轮答案相同（' + c.ok + '）');
+  } else if (c.mode === 'pair') {
+    if (!c.rows || !c.rows.length) errs.push(id + ' 对照卡缺 rows');
+    if (!c.ask || !c.solo || !c.solo.ask) errs.push(id + ' 对照卡缺 ask');
+    else if (c.ask.ok === c.solo.ask.ok) errs.push(id + ' 对照卡两轮答案相同');
+  } else errs.push(id + ' mode 非法：' + c.mode);
+}
+
 files.forEach(file => {
   const D = JSON.parse(fs.readFileSync(path.join(root, 'levels', file), 'utf8'));
   const cards = (D.training && D.training.cards) || [];
   const g = D.game || file.replace('.json', '');
   if (!cards.length) { return; }   // 还没接训练的游戏跳过
   /* AX-23：已接黄灯的游戏，训练卡与每关都必须有 pill（A3 在 checkA3Card 里另查） */
-  const NEED_PILL = ['A1', 'A2', 'A3', 'B1', 'D2'];
+  const NEED_PILL = ['A1', 'A2', 'A3', 'B1', 'D2', 'D3'];
   cards.forEach(c => {
     const id = g + '/' + c.id;
     if (NEED_PILL.indexOf(g) >= 0 && !c.pill) errs.push(id + ' 缺黄灯文字 pill（AX-23）');
@@ -352,6 +395,12 @@ files.forEach(file => {
       checkFind(id + '/自己来', c.solo);
       return;
     }
+    /* D3 式（爱心超市）：cash / ledger / pair */
+    if (c.mode === 'cash' || c.mode === 'ledger' || c.mode === 'pair') {
+      checkD3Card(id, c);
+      return;
+    }
+
     /* 例子是否相同（a、b 全一样 = 同一个例子） */
     const sameAB = String(c.a) === String(c.solo.a) && String(c.b) === String(c.solo.b);
     if (sameAB) errs.push(id + ' 「跟做」与「自己来」是同一个例子：' + c.a + ' ×/÷ ' + c.b);
@@ -428,6 +477,40 @@ files.forEach(file => {
       const k = Number(L.length) + '÷' + Number(L.gap);
       if (used[k]) errs.push(g + '/' + L.id + ' 的 ' + L.length + ' 米每 ' + L.gap + ' 米 与训练卡 ' + used[k] + ' 重复（正式关要用新题）');
     });
+  }
+  /* D3 专项（v0.15.0）：正式关不得与训练卡（含「自己来」）重复（AX-24）＋ 关卡数值自洽 */
+  if (g === 'D3') {
+    if (cards.length !== 7) errs.push('D3 训练卡应为 7 张，实际 ' + cards.length);
+    if ((D.levels || []).length !== 6) errs.push('D3 正式关应为 6 关，实际 ' + (D.levels || []).length);
+    const usedPair = {}, usedExpr = {};
+    const notePair = (d, tag) => (d.items || []).forEach(it => { usedPair[Number(it.price) + '×' + Number(it.qty)] = tag; });
+    cards.forEach(c => {
+      if (c.mode === 'cash') { notePair(c, c.id + '/跟做'); notePair(c.solo, c.id + '/自己来'); }
+      if (c.mode === 'ledger') { usedExpr[c.ok] = c.id + '/跟做'; usedExpr[c.solo.ok] = c.id + '/自己来'; }
+      if (c.mode === 'pair' && c.ask && c.solo.ask) { usedExpr[c.ask.ok] = c.id + '/跟做'; usedExpr[c.solo.ask.ok] = c.id + '/自己来'; }
+    });
+    (D.levels || []).forEach(L => {
+      if (L.mode === 'cash') {
+        d3Cash(g + '/' + L.id, L);
+        (L.items || []).forEach(it => {
+          const k = Number(it.price) + '×' + Number(it.qty);
+          if (usedPair[k]) errs.push(g + '/' + L.id + ' 的 ' + k + ' 与训练卡 ' + usedPair[k] + ' 重复（正式关要用新题）');
+        });
+      } else if (L.mode === 'ledger') {
+        d3Ledger(g + '/' + L.id, L);
+        if (usedExpr[L.ok]) errs.push(g + '/' + L.id + ' 的式 ' + L.ok + ' 与训练卡 ' + usedExpr[L.ok] + ' 重复（正式关要用新题）');
+      } else errs.push(g + '/' + L.id + ' mode 非法：' + L.mode);
+      if (!L.hint || !L.why) errs.push(g + '/' + L.id + ' 缺 hint/why');
+      if (!L.tag || String(L.tag).length > 5) errs.push(g + '/' + L.id + ' tag 应 ≤5 字');
+    });
+    /* 货架单价与关卡/训练卡一致 */
+    const shelfPrice = {};
+    Object.keys(D.shelf || {}).forEach(k => (D.shelf[k] || []).forEach(gd => { shelfPrice[gd.name] = Number(gd.price); }));
+    cards.concat(D.levels || []).forEach(d => (d.items || []).forEach(it => {
+      if (shelfPrice[it.name] !== undefined && shelfPrice[it.name] !== Number(it.price)) {
+        errs.push(g + ' 单价与货架不符：' + it.name + ' ' + it.price + ' ≠ ' + shelfPrice[it.name]);
+      }
+    }));
   }
 });
 

@@ -21,6 +21,7 @@
         {
           "id": "T1",
           "kind": "read",
+          "pill": "哪边轻在哪边",
           "title": "读天平",
           "given": "左盘 3 枚，右盘 3 枚",
           "chain": "左边轻",
@@ -58,6 +59,7 @@
         {
           "id": "T2",
           "kind": "count",
+          "pill": "分三份，别对半",
           "title": "5 枚怎么分",
           "given": "5 枚硬币，1 枚偏轻",
           "chain": "5 → 2 → 1",
@@ -121,6 +123,7 @@
         {
           "id": "T3",
           "kind": "count",
+          "pill": "三份一样多",
           "title": "9 枚怎么分",
           "given": "9 枚硬币，1 枚偏轻",
           "chain": "9 → 3 → 1",
@@ -175,6 +178,7 @@
         {
           "id": "T4",
           "kind": "count",
+          "pill": "平了在台面",
           "title": "为什么分 3 份",
           "given": "分 4 / 4 / 1，秤上平了",
           "chain": "4 枚 → 还要 2 次",
@@ -234,6 +238,7 @@
         {
           "id": "T5",
           "kind": "split",
+          "pill": "三份三份地分",
           "title": "第一次怎么分",
           "given": "27 枚硬币，1 枚偏轻",
           "chain": "27 → 9 / 9 / 9",
@@ -279,6 +284,7 @@
         {
           "id": "T6",
           "kind": "power",
+          "pill": "几次乘几个 3",
           "title": "称几次能测多少",
           "given": "称 1 次最多能测几枚？",
           "chain": "3¹ = 3 枚",
@@ -323,6 +329,7 @@
       {
         "id": "D2-1",
         "kind": "find",
+        "pill": "先分三份",
         "customer": "玩具车间 · 阿镁",
         "item": "5 枚玩具币",
         "order": "5 枚玩具币里有 1 枚偏轻，帮我挑出来。",
@@ -350,6 +357,7 @@
       {
         "id": "D2-2",
         "kind": "find",
+        "pill": "三份一样多",
         "customer": "厂长 · 重点订单",
         "item": "9 枚订单币",
         "order": "9 枚！这次是重点订单，分法你自己定。",
@@ -377,6 +385,7 @@
       {
         "id": "D2-3",
         "kind": "find",
+        "pill": "三份尽量接近",
         "customer": "会计 · 零钱盒",
         "item": "8 枚零钱",
         "order": "8 枚 —— 不是整 3 份呀，你说怎么分最省事？",
@@ -404,6 +413,7 @@
       {
         "id": "D2-4",
         "kind": "find",
+        "pill": "一次缩到三份",
         "customer": "厂长 · 整箱",
         "item": "27 枚整箱",
         "order": "一整箱 27 枚！厂长问你能不能在 3 次之内搞定。",
@@ -431,6 +441,7 @@
       {
         "id": "D2-5",
         "kind": "reverse",
+        "pill": "几次乘几个 3",
         "customer": "厂长 · 考考你",
         "item": "反推上限",
         "order": "只许你称 4 次 —— 最多能从多少枚里找出那枚偏轻的？",
@@ -519,7 +530,7 @@
       tSteps: $('tSteps'), tTitle: $('tTitle'),
       tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
       tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
-      btnBack: $('btnBack'), lvPill: $('lvPill'), tagPill: $('tagPill'), stars: $('stars'),
+      btnBack: $('btnBack'), lvPill: $('lvPill'), lvLamp: $('lvLamp'), tagPill: $('tagPill'), stars: $('stars'),
       order: $('order'), stepbar: $('stepbar'), stage: $('stage'),
       balance: $('balance'), beam: $('beam'), panL: $('panL'), panR: $('panR'),
       numL: $('numL'), numR: $('numR'), verdict: $('verdict'), stageTip: $('stageTip'),
@@ -690,7 +701,7 @@
       p.classList.toggle('on', k === st);
       p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
-    el.tTitle.textContent = c.title;
+    el.tTitle.textContent = c.pill || c.title;
     renderTrainExpr();
     el.tBody.innerHTML = '';
     if (st === 'see') {
@@ -811,6 +822,7 @@
     if (!L) return;
     el.lvPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
     el.tagPill.textContent = L.tag || '';
+    if (el.lvLamp) el.lvLamp.textContent = L.pill || L.tag || '';
     renderStars();
     el.order.innerHTML =
       '<div><span class="who">' + L.customer + '</span> · <span class="item">' + L.item + '</span></div>' +
@@ -1187,6 +1199,8 @@
       if (training.cards.length !== 6) errs.push('训练卡应为 6 张，实际 ' + training.cards.length);
       training.cards.forEach(function (C) {
         if (!C.solo) { errs.push(C.id + ' 缺 solo（自己来要换新题）'); return; }
+        if (!C.pill) errs.push(C.id + ' 缺黄灯文字 pill');
+        else if (String(C.pill).replace(/\s+/g, '').length > 10) errs.push(C.id + ' 黄灯文字超过 10 字：' + C.pill);
         chkCard(C.id + '/跟做', C);
         chkCard(C.id + '/自己来', C.solo);
         var key = function (d) { return (d.questions || []).map(function (q) { return q.q + '|' + q.opts[q.ok]; }).join('//'); };
@@ -1194,6 +1208,8 @@
       });
     }
     levels.forEach(function (L) {
+      if (!L.pill) errs.push(L.id + ' 缺黄灯文字 pill');
+      else if (String(L.pill).replace(/\s+/g, '').length > 10) errs.push(L.id + ' 黄灯文字超过 10 字：' + L.pill);
       if (L.kind !== 'find' && L.kind !== 'reverse') errs.push(L.id + ' kind 非法：' + L.kind);
       if (L.kind === 'find') {
         if (!(Number(L.coins) >= 3)) errs.push(L.id + ' coins 应 ≥3');

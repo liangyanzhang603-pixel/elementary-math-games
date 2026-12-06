@@ -8,213 +8,654 @@
 
   /* ---------- 兜底数据（与 levels/B1.json 逐字一致） ---------- */
   var FALLBACK = {
-    version: 2, game: 'B1', title: '方格纸剪拼', subtitle: '海边纸艺小铺',
-    rule: '不会算的，剪一剪、拼一拼，就变成会算的：平行四边形沿高剪下、平移，补成长方形；三角形和梯形再来一块完全一样的、转半圈，拼成平行四边形，再取一半。本游戏固定以下面那条横边为底；高一定要竖直落到底边上，斜边不是高。',
-    training: {
-    intro: "学一学：4 张卡",
-    cards: [
-      {
-        id: "T1",
-        shape: "para",
-        title: "平行四边形：底 × 高",
-        given: "底 6 格，高 4 格",
-        base: 6,
-        height: 4,
-        area: 24,
-        why: [
-          "沿高剪下一块",
-          "平移到另一边",
-          "长 = 底，宽 = 高"
-        ],
-        solo: {
-          shape: "para",
-          given: "底 7 格，高 4 格",
-          base: 7,
-          height: 4,
-          area: 28
+    "version": 3,
+    "game": "B1",
+    "title": "方格纸剪拼",
+    "subtitle": "海边纸艺小铺",
+    "rule": "不会算的，剪一剪、拼一拼，就变成会算的。平行四边形：沿高剪一刀，平移到对面，变长方形。三角形、梯形：再要一块一样的，转半圈，拼成平行四边形，我们的那块是它的一半。底固定是下面那条横边；高要竖直，斜边不是高。",
+    "training": {
+      "intro": "学一学：4 张卡",
+      "cards": [
+        {
+          "id": "T1",
+          "shape": "para",
+          "pill": "沿高剪，补成长方形",
+          "title": "平行四边形：底 × 高",
+          "given": "底 6 格，高 4 格",
+          "base": 6,
+          "height": 4,
+          "area": 24,
+          "why": [
+            "沿着高剪一刀",
+            "平移到对面",
+            "长是底，宽是高"
+          ],
+          "solo": {
+            "shape": "para",
+            "given": "底 7 格，高 4 格",
+            "base": 7,
+            "height": 4,
+            "area": 28
+          }
+        },
+        {
+          "id": "T2",
+          "shape": "tri",
+          "pill": "再要一块，转半圈",
+          "title": "三角形：底 × 高 ÷ 2",
+          "given": "底 8 格，高 5 格",
+          "base": 8,
+          "height": 5,
+          "area": 20,
+          "why": [
+            "再要一块一样大的",
+            "转半圈，斜边贴斜边",
+            "你这一块是一半"
+          ],
+          "solo": {
+            "shape": "tri",
+            "given": "底 6 格，高 6 格",
+            "base": 6,
+            "height": 6,
+            "area": 18
+          }
+        },
+        {
+          "id": "T3",
+          "shape": "trap",
+          "pill": "上底＋下底当底",
+          "title": "梯形：(上底＋下底) × 高 ÷ 2",
+          "given": "上底 3 格，下底 5 格，高 4 格",
+          "top": 3,
+          "base": 5,
+          "height": 4,
+          "area": 16,
+          "why": [
+            "再要一块，转半圈",
+            "腰贴着腰",
+            "底 = 上底 + 下底"
+          ],
+          "solo": {
+            "shape": "trap",
+            "given": "上底 2 格，下底 6 格，高 3 格",
+            "top": 2,
+            "base": 6,
+            "height": 3,
+            "area": 12
+          }
+        },
+        {
+          "id": "T4",
+          "shape": "htrap",
+          "pill": "反过来求高",
+          "title": "反着求高",
+          "given": "面积 18 格，上底 4 格，下底 5 格",
+          "top": 4,
+          "base": 5,
+          "area": 18,
+          "height": 4,
+          "why": [
+            "先把它想成平行四边形",
+            "面积 × 2 才是它的",
+            "高 = 面积 × 2 ÷ 底"
+          ],
+          "solo": {
+            "shape": "htrap",
+            "given": "面积 24 格，上底 3 格，下底 5 格",
+            "top": 3,
+            "base": 5,
+            "area": 24,
+            "height": 6
+          }
         }
+      ]
+    },
+    "levels": [
+      {
+        "id": "B1-1",
+        "kind": "parallelogram",
+        "pill": "剪一刀，面积不变",
+        "customer": "海龟爷爷",
+        "item": "长方形书签",
+        "order": "我要一张长方形书签。可你这张彩纸……怎么是斜的？",
+        "figure": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "baseEdge": 0,
+        "measure": {
+          "base": 6,
+          "height": 4
+        },
+        "cut": {
+          "x": 3
+        },
+        "piece": [
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "slide": [
+          6,
+          0
+        ],
+        "stay": [
+          [
+            3,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        "result": {
+          "kind": "rect",
+          "pts": [
+            [
+              3,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              9,
+              4
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "marks": [
+          {
+            "a": [
+              3,
+              0
+            ],
+            "b": [
+              9,
+              0
+            ],
+            "txt": "长 = 底 = 6",
+            "off": [
+              0,
+              26
+            ]
+          },
+          {
+            "a": [
+              9,
+              0
+            ],
+            "b": [
+              9,
+              4
+            ],
+            "txt": "宽 = 高 = 4",
+            "off": [
+              36,
+              0
+            ]
+          }
+        ],
+        "guess": {
+          "q": "剪下一块搬到右边，面积会怎么样？",
+          "opts": [
+            "变大了",
+            "变小了",
+            "一点没变"
+          ],
+          "ok": 2,
+          "why": "只是搬了个家：一块没多，一块没少。"
+        },
+        "ask": {
+          "q": "拼成长方形，它的面积是？",
+          "unit": "格",
+          "answer": 24,
+          "wrongs": [
+            [
+              30,
+              "斜边不是高：6 × 5 = 30"
+            ],
+            [
+              21,
+              "数格子？斜边上那些半格会漏"
+            ],
+            [
+              12,
+              "平行四边形不用 ÷2"
+            ]
+          ]
+        },
+        "area": 24,
+        "training": "平行四边形 → 长方形：沿高剪，平移补成",
+        "hint": "沿竖直的高，剪下左边那块。平移到对面，就直了。",
+        "derive": [
+          "沿高剪一刀",
+          "平移到对面，补上缺口",
+          "长是底，宽是高",
+          "长 × 宽 = 面积"
+        ],
+        "formula": "平行四边形的面积 = <b>底 × 高</b> = 6 × 4 = 24 格 ✓",
+        "success": "叮！24 格。斜纸一刀下去就直了 —— 长是底，宽是高。"
       },
       {
-        id: "T2",
-        shape: "tri",
-        title: "三角形：底 × 高 ÷ 2",
-        given: "底 8 格，高 5 格",
-        base: 8,
-        height: 5,
-        area: 20,
-        why: [
-          "再要一块一样的",
-          "转半圈拼成平行四边形",
-          "三角形是它的一半"
+        "id": "B1-2",
+        "kind": "triangle",
+        "pill": "两个拼成一个",
+        "customer": "小章鱼",
+        "item": "三角旗",
+        "order": "帆船要一面三角旗。底 6 格、高 4 格，就一面。",
+        "figure": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            3,
+            4
+          ]
         ],
-        solo: {
-          shape: "tri",
-          given: "底 6 格，高 6 格",
-          base: 6,
-          height: 6,
-          area: 18
-        }
-      },
-      {
-        id: "T3",
-        shape: "trap",
-        title: "梯形：(上底＋下底) × 高 ÷ 2",
-        given: "上底 3 格，下底 5 格，高 4 格",
-        top: 3,
-        base: 5,
-        height: 4,
-        area: 16,
-        why: [
-          "再要一块转半圈",
+        "baseEdge": 0,
+        "measure": {
+          "base": 6,
+          "height": 4
+        },
+        "second": {
+          "pts": [
+            [
+              3,
+              4
+            ],
+            [
+              -3,
+              4
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "spawn": [
+            0,
+            -4
+          ],
+          "tip": "把这块<b>转半圈</b>，让两条斜边贴在一起。"
+        },
+        "result": {
+          "kind": "para",
+          "pts": [
+            [
+              -3,
+              4
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              3,
+              4
+            ]
+          ]
+        },
+        "marks": [
+          {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              6,
+              0
+            ],
+            "txt": "底 = 6",
+            "off": [
+              0,
+              26
+            ]
+          },
+          {
+            "a": [
+              3,
+              0
+            ],
+            "b": [
+              3,
+              4
+            ],
+            "txt": "高 = 4",
+            "off": [
+              -30,
+              0
+            ]
+          }
+        ],
+        "guess": {
+          "q": "两块拼起来，是几倍大？",
+          "opts": [
+            "一样大",
+            "2 倍",
+            "一半"
+          ],
+          "ok": 1,
+          "why": "两块一样大，拼成一个。它当然是 2 倍。"
+        },
+        "ask": {
+          "q": "一面旗的面积是？",
+          "unit": "格",
+          "answer": 12,
+          "wrongs": [
+            [
+              24,
+              "忘 ÷2 了：24 是拼成的那块"
+            ],
+            [
+              20,
+              "斜边当底了：5 × 4"
+            ],
+            [
+              10,
+              "底和高不能相加"
+            ]
+          ]
+        },
+        "area": 12,
+        "training": "三角形 → 平行四边形：再要一块一样的，转半圈",
+        "hint": "师傅再给你一块。转半圈，斜边贴斜边。",
+        "derive": [
+          "再要一块一样大的",
+          "转半圈，斜边贴斜边",
           "拼成平行四边形",
-          "底 = 上底 + 下底"
+          "一面旗是它的一半"
         ],
-        solo: {
-          shape: "trap",
-          given: "上底 2 格，下底 6 格，高 3 格",
-          top: 2,
-          base: 6,
-          height: 3,
-          area: 12
-        }
+        "formula": "三角形的面积 = <b>底 × 高 ÷ 2</b> = 6 × 4 ÷ 2 = 12 格 ✓",
+        "success": "一面就是半个平行四边形。÷2 是你自己看出来的。"
       },
       {
-        id: "T4",
-        shape: "htrap",
-        title: "反着求高",
-        given: "面积 18 格，上底 4 格，下底 5 格",
-        top: 4,
-        base: 5,
-        area: 18,
-        height: 4,
-        why: [
-          "面积 × 2 就是平行四边形",
-          "它的底 = 上底 + 下底",
-          "高 = 面积 × 2 ÷ 底"
+        "id": "B1-3",
+        "kind": "trapezoid",
+        "pill": "上底＋下底当底",
+        "customer": "鲸鱼大叔",
+        "item": "梯形招牌",
+        "order": "招牌上边短、下边长：上底 3、下底 6、高 4。",
+        "figure": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            2,
+            4
+          ]
         ],
-        solo: {
-          shape: "htrap",
-          given: "面积 24 格，上底 3 格，下底 5 格",
-          top: 3,
-          base: 5,
-          area: 24,
-          height: 6
-        }
-      }
-    ]
-  },
-    levels: [
-      {
-        id: 'B1-1', kind: 'parallelogram',
-        customer: '海龟爷爷', item: '长方形书签',
-        order: '小朋友，我要一张长方形的书签，宽窄随意 —— 可你手里的彩纸怎么是斜的呀？',
-        figure: [[0, 0], [6, 0], [9, 4], [3, 4]],
-        baseEdge: 0,
-        measure: { base: 6, height: 4 },
-        cut: { x: 3 },
-        piece: [[0, 0], [3, 0], [3, 4]],
-        slide: [6, 0],
-        stay: [[3, 0], [6, 0], [9, 4], [3, 4]],
-        result: { kind: 'rect', pts: [[3, 0], [9, 0], [9, 4], [3, 4]] },
-        marks: [
-          { a: [3, 0], b: [9, 0], txt: '长 = 底 = 6', off: [0, 26] },
-          { a: [9, 0], b: [9, 4], txt: '宽 = 高 = 4', off: [36, 0] }
+        "baseEdge": 0,
+        "measure": {
+          "base": 6,
+          "top": 3,
+          "height": 4
+        },
+        "second": {
+          "pts": [
+            [
+              11,
+              4
+            ],
+            [
+              5,
+              4
+            ],
+            [
+              6,
+              0
+            ],
+            [
+              9,
+              0
+            ]
+          ],
+          "spawn": [
+            0,
+            -4
+          ],
+          "tip": "把这块<b>转半圈</b>，让一条腰贴着另一条腰。"
+        },
+        "result": {
+          "kind": "para",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
+        },
+        "marks": [
+          {
+            "a": [
+              0,
+              0
+            ],
+            "b": [
+              9,
+              0
+            ],
+            "txt": "底 = 上底 3 + 下底 6 = 9",
+            "off": [
+              0,
+              26
+            ]
+          },
+          {
+            "a": [
+              5,
+              0
+            ],
+            "b": [
+              5,
+              4
+            ],
+            "txt": "高 = 4",
+            "off": [
+              -30,
+              0
+            ]
+          }
         ],
-        guess: {
-          q: '剪下一块搬到右边，面积会怎么样？',
-          opts: ['变大了', '变小了', '一点没变'], ok: 2,
-          why: '只是把一块纸<b>搬了个家</b>：没多一块、也没少一块 —— 面积一点没变。这叫“等积变形”。'
+        "guess": {
+          "q": "拼起来，底有多长？",
+          "opts": [
+            "只等于上底",
+            "只等于下底",
+            "上底 + 下底"
+          ],
+          "ok": 2,
+          "why": "两块接上，底下就是 3 + 6。"
         },
-        ask: {
-          q: '拼成长方形，它的面积是？', unit: '格', answer: 24,
-          wrongs: [[30, '把斜边（5 格）当高了：6 × 5'], [21, '一格一格数，斜着的那些半格漏掉了'], [12, '习惯性除以 2 了 —— 平行四边形不用 ÷2']]
+        "ask": {
+          "q": "一块招牌的面积是？",
+          "unit": "格",
+          "answer": 18,
+          "wrongs": [
+            [
+              36,
+              "忘 ÷2 了：36 是拼成的那块"
+            ],
+            [
+              24,
+              "只用了下底：6 × 4"
+            ],
+            [
+              13,
+              "3 + 6 + 4 是周长"
+            ]
+          ]
         },
-        area: 24,
-        training: '平行四边形 → 长方形：沿高剪，平移补成',
-        hint: '底 6 格、高 4 格；沿竖直的高剪下左边那一块，向右平移 6 格（正好是底那么长），就补成一个长方形。',
-        derive: ['沿竖直的<b>高</b>剪下左边的直角三角形', '<b>平移</b>到右边，正好补上那个缺口', '拼成的长方形：<b>长 = 底 6</b>，<b>宽 = 高 4</b>', '长方形面积 = 长 × 宽'],
-        formula: '平行四边形的面积 = <b>底 × 高</b> = 6 × 4 = 24 格 ✓',
-        success: '叮！24 格。你看，斜的纸一刀下去就直了 —— 长是底，宽是高。'
+        "area": 18,
+        "training": "梯形 → 平行四边形：再要一块一样的，转半圈（底 = 上底+下底）",
+        "hint": "再要一块，转半圈，腰贴腰。拼出来：底 9，高 4。",
+        "derive": [
+          "再要一块，转半圈",
+          "腰贴着腰",
+          "拼成平行四边形：底 9",
+          "一块招牌是它的一半"
+        ],
+        "formula": "梯形的面积 = <b>(上底 + 下底) × 高 ÷ 2</b> = (3 + 6) × 4 ÷ 2 = 18 格 ✓",
+        "success": "上底加下底当底，36 的一半是 18。鲸鱼大叔看着呢。"
       },
       {
-        id: 'B1-2', kind: 'triangle',
-        customer: '小章鱼', item: '三角旗',
-        order: '我的小帆船要一面三角旗！底 6 格、高 4 格，就做一面，别做多了。',
-        figure: [[0, 0], [6, 0], [3, 4]],
-        baseEdge: 0,
-        measure: { base: 6, height: 4 },
-        second: { pts: [[3, 4], [-3, 4], [0, 0]], spawn: [0, -4], tip: '把这块<b>转半圈</b>，让两条斜边贴在一起。' },
-        result: { kind: 'para', pts: [[-3, 4], [0, 0], [6, 0], [3, 4]] },
-        marks: [
-          { a: [0, 0], b: [6, 0], txt: '底 = 6', off: [0, 26] },
-          { a: [3, 0], b: [3, 4], txt: '高 = 4', off: [-30, 0] }
+        "id": "B1-4",
+        "kind": "reverse",
+        "pill": "反过来求高",
+        "customer": "花螺姑娘",
+        "item": "验收：反着求高",
+        "order": "同一块布：面积 18、上底 3、下底 6。高几格？",
+        "figure": [
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            0
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            2,
+            4
+          ]
         ],
-        guess: {
-          q: '两个完全一样的三角形拼成平行四边形，它的面积是一个三角形的几倍？',
-          opts: ['一样大', '2 倍', '一半'], ok: 1,
-          why: '平行四边形由<b>两个一样大</b>的三角形拼成，所以它的面积是一个三角形的 <b>2 倍</b>。'
+        "baseEdge": 0,
+        "measure": {
+          "base": 6,
+          "top": 3,
+          "height": 4
         },
-        ask: {
-          q: '一面旗的面积是？', unit: '格', answer: 12,
-          wrongs: [[24, '忘了 ÷2：24 是你拼成的那个平行四边形的面积'], [20, '用斜边 5 当底、乘高 4 了'], [10, '把底 6 和高 4 加起来了']]
+        "result": {
+          "kind": "para",
+          "pts": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              11,
+              4
+            ],
+            [
+              2,
+              4
+            ]
+          ]
         },
-        area: 12,
-        training: '三角形 → 平行四边形：再要一块一样的，转半圈',
-        hint: '点「再要一块」，把转好半圈的第二块拖到斜边对齐，拼成平行四边形（底 6、高 4）；旗子只是它的一半。',
-        derive: ['两个<b>完全一样</b>的三角形，能拼成一个平行四边形', '平行四边形的<b>底 = 三角形的底</b>，<b>高 = 三角形的高</b>', '平行四边形面积 = 底 × 高 = 6 × 4 = 24', '一面旗是它的一半'],
-        formula: '三角形的面积 = <b>底 × 高 ÷ 2</b> = 6 × 4 ÷ 2 = 12 格 ✓',
-        success: '一面就是半个平行四边形。÷2 这两个字，是你自己看着它一半大，说出来的。'
-      },
-      {
-        id: 'B1-3', kind: 'trapezoid',
-        customer: '鲸鱼大叔', item: '梯形招牌',
-        order: '我要挂块招牌，上边短、下边长 —— 上底 3 格、下底 6 格、高 4 格。你说要多少纸？',
-        figure: [[0, 0], [6, 0], [5, 4], [2, 4]],
-        baseEdge: 0,
-        measure: { base: 6, top: 3, height: 4 },
-        second: { pts: [[11, 4], [5, 4], [6, 0], [9, 0]], spawn: [0, -4], tip: '把这块<b>转半圈</b>，让一条腰贴着另一条腰。' },
-        result: { kind: 'para', pts: [[0, 0], [9, 0], [11, 4], [2, 4]] },
-        marks: [
-          { a: [0, 0], b: [9, 0], txt: '底 = 上底 3 + 下底 6 = 9', off: [0, 26] },
-          { a: [5, 0], b: [5, 4], txt: '高 = 4', off: [-30, 0] }
+        "given": {
+          "area": 18,
+          "top": 3,
+          "base": 6
+        },
+        "showHow": {
+          "title": "👀 第 3 关是怎么拼的",
+          "line": "平行四边形 9 × 4 = 36，正好是梯形 18 的 2 倍"
+        },
+        "guess": null,
+        "ask": {
+          "q": "它的高是几格？",
+          "unit": "格",
+          "answer": 4,
+          "wrongs": [
+            [
+              2,
+              "忘 ×2 了：18 ÷ 9 = 2"
+            ],
+            [
+              8,
+              "多乘了一次 2"
+            ],
+            [
+              9,
+              "9 是底，不是高"
+            ]
+          ]
+        },
+        "area": 18,
+        "training": "反向用公式：面积 × 2 ÷ (上底 + 下底) = 高",
+        "hint": "先想成平行四边形：面积 × 2 = 36。底是 9。",
+        "derive": [
+          "梯形是平行四边形的一半",
+          "面积 × 2 = 36，底 9",
+          "高 = 36 ÷ 9"
         ],
-        guess: {
-          q: '两块拼成的平行四边形，它的底等于梯形的什么？',
-          opts: ['只等于上底', '只等于下底', '上底 + 下底'], ok: 2,
-          why: '上面那块转半圈拼过去以后，底下多出来正好是<b>上底</b>那么长，所以平行四边形的底 = <b>上底 + 下底</b>。'
-        },
-        ask: {
-          q: '一块招牌的面积是？', unit: '格', answer: 18,
-          wrongs: [[36, '忘了 ÷2：36 是你拼成的那个平行四边形的面积'], [24, '只用了下底：6 × 4'], [13, '把 3、6、4 全加起来了 —— 那是周长不是面积']]
-        },
-        area: 18,
-        training: '梯形 → 平行四边形：再要一块一样的，转半圈（底 = 上底+下底）',
-        hint: '点「再要一块」，转半圈贴到另一条腰上，拼成平行四边形：底 = 3 + 6 = 9，高 4；招牌只是它的一半。',
-        derive: ['两块<b>完全一样</b>的梯形，转半圈拼成一个平行四边形', '平行四边形的<b>底 = 上底 + 下底 = 9</b>，<b>高 = 4</b>', '平行四边形面积 = 9 × 4 = 36', '一块招牌是它的一半'],
-        formula: '梯形的面积 = <b>(上底 + 下底) × 高 ÷ 2</b> = (3 + 6) × 4 ÷ 2 = 18 格 ✓',
-        success: '上底和下底一起当底，36 的一半是 18。招牌别做小了，鲸鱼大叔会不高兴。'
-      },
-      {
-        id: 'B1-4', kind: 'reverse',
-        customer: '花螺姑娘', item: '验收：反着求高',
-        order: '钳钳说你出师了。同一块招牌布：面积 18 格、上底 3 格、下底 6 格 —— 它的高是几格？我要照着裁。',
-        figure: [[0, 0], [6, 0], [5, 4], [2, 4]],
-        baseEdge: 0,
-        measure: { base: 6, top: 3, height: 4 },
-        result: { kind: 'para', pts: [[0, 0], [9, 0], [11, 4], [2, 4]] },
-        given: { area: 18, top: 3, base: 6 },
-        showHow: { title: '👀 第 3 关是怎么拼的', line: '平行四边形 9 × 4 = 36，正好是梯形 18 的 2 倍' },
-        guess: null,
-        ask: {
-          q: '它的高是几格？', unit: '格', answer: 4,
-          wrongs: [[2, '忘了先 ×2：18 ÷ 9 = 2'], [8, '多乘了一次 2：18 × 2 × 2 ÷ 9 = 8'], [9, '9 是上底 + 下底，是平行四边形的底，不是高 —— 要拿它去除']]
-        },
-        area: 18,
-        training: '反向用公式：面积 × 2 ÷ (上底 + 下底) = 高',
-        hint: '先把梯形看成“平行四边形的一半”：平行四边形面积 = 18 × 2 = 36，底 = 3 + 6 = 9，所以高 = 36 ÷ 9。',
-        derive: ['梯形面积 = (上底 + 下底) × 高 ÷ 2', '倒过来：面积 × 2 = (上底 + 下底) × 高', '高 = 面积 × 2 ÷ (上底 + 下底) = 18 × 2 ÷ 9', '18 × 2 = 36，36 ÷ 9 = 4'],
-        formula: '高 = <b>面积 × 2 ÷ (上底 + 下底)</b> = 18 × 2 ÷ 9 = 4 格 ✓',
-        success: '反着用也会了，你出师啦！记住：面积 × 2 ÷ (上底 + 下底)。'
+        "formula": "高 = <b>面积 × 2 ÷ (上底 + 下底)</b> = 18 × 2 ÷ 9 = 4 格 ✓",
+        "success": "反过来也会了，你出师了。"
       }
     ]
   };
@@ -554,6 +995,8 @@
     el.lvPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
     /* AX-11：顶栏药丸只放短标签（训练点是整句） */
     el.trainPill.textContent = PILL[L.id] || L.training;
+    /* AX-23：黄灯大字只写这一关教什么（数据里的 pill） */
+    if (el.lvLamp) el.lvLamp.textContent = L.pill || L.training || PILL[L.id] || '';
     el.order.innerHTML =
       '<div><span class="who">' + L.customer + '</span> · <span class="item">' + L.item + '</span></div>' +
       '<div class="ask">' + L.order + '</div>';
@@ -589,7 +1032,7 @@
       } else if (!S.heightDone) {
         el.measureQ.innerHTML = '量<b>高</b>：把两个小圆点拖到同一条竖线上';
         el.measureNote.textContent = '高要从底边竖直量到上面，斜边不是高。';
-        el.stageTip.textContent = '拖动两个端点：下面一个放底边，上面一个放上去，上下对齐';
+        el.stageTip.textContent = '拖两个端点：下面放底边，上面往上量';
       } else {
         el.stageTip.textContent = '底 ' + L.measure.base + ' 格，高 ' + L.measure.height + ' 格';
       }
@@ -599,13 +1042,13 @@
     }
     if (S.phase === 'act') {
       if (L.cut) {
-        el.actQ.textContent = '沿高剪一刀，再把剪下的那块拖到对面拼好';
+        el.actQ.textContent = '沿高剪一刀，再把那块拖到对面';
         el.actNote.textContent = '剪线只能竖着拖；要过顶点竖直剪下去。';
-        el.stageTip.textContent = '把红色剪线拖到合适的位置，再点「沿高剪」';
+        el.stageTip.textContent = '把红剪线拖到合适的位置';
       } else {
-        el.actQ.textContent = '向师傅要一块一模一样的，转半圈拼上';
+        el.actQ.textContent = '跟师傅要一块，转半圈拼上';
         el.actNote.textContent = L.second ? L.second.tip : '';
-        el.stageTip.textContent = S.secondOn ? '把橙色那块拖到红色虚线框里' : '先点「🧾 再要一块」';
+        el.stageTip.textContent = S.secondOn ? '把橙色那块拖到红色虚线框里' : '先跟师傅要一块';
       }
     }
     if (isRev) {
@@ -711,13 +1154,13 @@
     push();
     if (i === L.guess.ok) {
       S.phase = 'act';
-      say('ok', '✅ 猜对了', L.guess.why);
+      say('ok', '叮！猜对了', L.guess.why);
       render(); renderPanels();
     } else {
       S.hasWrong = true; loseStars(2);
       btn.classList.add('wrong');
       setTimeout(function () { btn.classList.remove('wrong'); }, 420);
-      say('no', '❌ 再想想', L.guess.why);
+      say('no', '咦？再想想', L.guess.why);
     }
   }
 
@@ -735,7 +1178,7 @@
         S.mBase = true; S.baseN = L.measure.base;
         var x0 = Math.round((e[0][0] + e[1][0]) / 2);
         S.hr = { a: [x0, e[0][1]], b: [x0 + 1, e[0][1] + L.measure.height] };
-        say('ok', '✅ 底量好了：' + L.measure.base + ' 格', '再量高：把两个小圆点拖到同一条<b>竖线</b>上。');
+        say('ok', '叮！底量好了：' + L.measure.base + ' 格', '再量高：把两个小圆点拖到同一条<b>竖线</b>上。');
         render(); renderPanels();
       } else {
         var edges = [];
@@ -763,27 +1206,27 @@
   function checkHeight() {
     var L = S.L, a = S.hr.a, b = S.hr.b;
     if (!near(a[0], b[0], 1e-6)) {
-      say('no', '❌ 斜边不是高', '高要<b>竖直</b>落到底边上 —— 把两个小圆点拖到同一条竖线上。');
+      say('no', '咦？斜边不是高', '高要<b>竖直</b>落到底边上 —— 把两个小圆点拖到同一条竖线上。');
       S.hasWrong = true; loseStars(2); return;
     }
     if (!near(a[1], S.baseY, 1e-6)) {
-      say('no', '❌ 下面那个点要放在底边上', '高是从底边量上去的，别悬空。');
+      say('no', '咦？下边的点要落在底边上', '高是从底边量上去的，别悬空。');
       S.hasWrong = true; loseStars(2); return;
     }
-    if (b[1] < a[1]) { say('no', '❌ 方向反了', '下面那个点要在底边上，上面那个点才往上量。'); S.hasWrong = true; loseStars(2); return; }
+    if (b[1] < a[1]) { say('no', '咦？上下弄反了', '下面那个点要在底边上，上面那个点才往上量。'); S.hasWrong = true; loseStars(2); return; }
     var len = b[1] - a[1];
     if (!near(len, L.measure.height, 1e-6)) {
-      say('no', '❌ 高不是 ' + (Math.round(len * 10) / 10) + ' 格', '从底边一格一格往上数：这是 ' + L.measure.height + ' 格。');
+      say('no', '咦？高不是 ' + (Math.round(len * 10) / 10) + ' 格', '从底边一格一格往上数：这是 ' + L.measure.height + ' 格。');
       S.hasWrong = true; loseStars(2); return;
     }
     var ok = true;
     for (var t = 0.15; t <= 0.9; t += 0.15) {
       if (!pointInPoly([a[0], a[1] + t * len], L.figure, null)) { ok = false; break; }
     }
-    if (!ok) { say('no', '❌ 这条高在图形外面', '高要落在图形里面：从底边往上竖直量。'); S.hasWrong = true; loseStars(2); return; }
+    if (!ok) { say('no', '咦？高跑到图形外面了', '高要落在图形里面：从底边往上竖直量。'); S.hasWrong = true; loseStars(2); return; }
     push();
     S.heightDone = true;
-    say('ok', '✅ 量好了：底 ' + L.measure.base + ' 格，高 ' + L.measure.height + ' 格', '现在做②猜一猜。');
+    say('ok', '叮！量好了：底 ' + L.measure.base + ' 格，高 ' + L.measure.height + ' 格', '现在做②猜一猜。');
     S.phase = 'guess';
     buildGuess();
     render(); renderPanels();
@@ -818,7 +1261,7 @@
     if (L.cut) {
       if (Math.abs(S.pieceOff.x - L.slide[0]) < 0.6 && Math.abs(S.pieceOff.y - L.slide[1]) < 0.6) {
         if (!near(S.cutX, L.cut.x, 1e-6)) {
-          say('no', '❌ 这两块拼不成规矩的长方形', '要<b>沿高</b>剪：从顶点竖直剪到底边，剪下来的才是直角三角形。');
+          say('no', '咦？还拼不成长方形', '要<b>沿高</b>剪：从顶点竖直剪到底边，剪下来的才是直角三角形。');
           S.hasWrong = true; loseStars(2);
           S.pieceOff = { x: 0, y: 0 };
           render();
@@ -841,7 +1284,7 @@
     var L = S.L;
     S.assembled = true; S.phase = 'ask';
     el.askOpts.innerHTML = '';
-    say('ok', '✅ 拼好了！这就是公式的来路', '现在算一算它的面积。');
+    say('ok', '叮！拼好了 —— 公式就是这么来的', '现在算一算它的面积。');
     render(); renderPanels();
   }
 
@@ -864,7 +1307,7 @@
       S.hasWrong = true; loseStars(2);
       btn.classList.add('wrong');
       setTimeout(function () { btn.classList.remove('wrong'); }, 420);
-      say('no', '❌ 再想想', why || '把这个数和拼出来的图形对一对。');
+      say('no', '咦？再想想', why || '把这个数和拼出来的图形对一对。');
     }
   }
 
@@ -1174,7 +1617,7 @@
       p.classList.toggle('on', k === st);
       p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
-    el.tTitle.textContent = c.title;
+    el.tTitle.textContent = c.pill || c.title;
     renderTrainExpr();
     el.tBody.innerHTML = '';
     if (st === 'see') {
@@ -1213,7 +1656,7 @@
       btn.classList.add('right');
       var last = S.train.step >= S.train.steps.length - 1;
       if (!last) {
-        tSay('ok', '对了！');
+        tSay('ok', '叮！对了');
         S.train.step++;
         setTimeout(renderTrain, 480);
         return;
@@ -1281,6 +1724,8 @@
       if (training.cards.length !== 4) errs.push('训练卡应为 4 张，实际 ' + training.cards.length);
       training.cards.forEach(function (C) {
         chkCard(C.id + '/跟做', C);
+        if (!C.pill) errs.push(C.id + ' 缺黄灯文字 pill');                 /* AX-23 */
+        else if (String(C.pill).length > 10) errs.push(C.id + ' 黄灯 >10 字：' + C.pill);
         if (!C.solo) { errs.push(C.id + ' 缺 solo（自己来要换新题）'); return; }
         chkCard(C.id + '/自己来', C.solo);
         if (C.solo.given === C.given) errs.push(C.id + ' 「跟做」与「自己来」是同一道题');
@@ -1290,6 +1735,8 @@
       });
     }
     levels.forEach(function (L) {
+      if (!L.pill) errs.push(L.id + ' 缺黄灯文字 pill');                    /* AX-23 */
+      else if (String(L.pill).length > 10) errs.push(L.id + ' 黄灯 >10 字：' + L.pill);
       var A = area(L.figure);
       if (!near(A, L.area)) errs.push(L.id + ' figure 面积 ' + A + ' ≠ ' + L.area);
       var e = L.figure[L.baseEdge], e2 = L.figure[(L.baseEdge + 1) % L.figure.length];
@@ -1329,7 +1776,7 @@
       tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
       npcLine: $('npcLine'), btnStart: $('btnStart'),
       lvgrid: $('lvgrid'), btnClear: $('btnClear'), ver: $('ver'),
-      btnBack: $('btnBack'), lvPill: $('lvPill'), trainPill: $('trainPill'), stars: $('stars'),
+      btnBack: $('btnBack'), lvPill: $('lvPill'), lvLamp: $('lvLamp'), trainPill: $('trainPill'), stars: $('stars'),
       order: $('order'), stepbar: $('stepbar'), stage: $('stage'), cv: $('cv'), stageTip: $('stageTip'),
       pMeasure: $('pMeasure'), measureQ: $('measureQ'), measureNote: $('measureNote'),
       pGuess: $('pGuess'), guessQ: $('guessQ'), guessOpts: $('guessOpts'),

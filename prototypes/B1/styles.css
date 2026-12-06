@@ -203,6 +203,16 @@ body{
 /* 顶栏药丸兜底（AX-14） */
 .topbar .pill{max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* ================= 黄灯：这张卡 / 这关教什么（AX-23） ================= */
+.lampwrap{display:flex;justify-content:center;margin:2px 0 10px}
+.lamp{display:inline-flex;align-items:center;gap:7px;margin:0;background:#ffd645;color:#1c2340;
+  border-radius:999px;padding:6px 15px;font-size:clamp(16px,4.6vw,20px);font-weight:900;
+  letter-spacing:.5px;box-shadow:0 2px 0 #e9b800,0 6px 16px rgba(255,196,0,.3);white-space:nowrap}
+.lamp::before{content:'';flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#ff9f1a;
+  box-shadow:0 0 0 3px rgba(255,159,26,.3);animation:lampblink 1.6s ease-in-out infinite}
+@keyframes lampblink{0%,100%{opacity:1}50%{opacity:.35}}
+.tcard h2.lamp{font-size:clamp(16px,4.6vw,20px);margin:0;color:#1c2340}
+
 
 /* ================= 算式四件套（AX-04 · v0.7.2）：原题 / 当前算式 / 徽章 / 痕迹 ================= */
 .tExprBox{position:relative;background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;

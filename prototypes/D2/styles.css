@@ -82,6 +82,15 @@ body{
 .pline{flex:1;height:2px;background:#e8eefb;border-radius:2px}
 .tcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh)}
 .tcard h2{font-size:15px;margin:0 0 8px;color:#2c3a6b}
+/* ================= 黄灯：这张卡 / 这关教什么（AX-23） ================= */
+.lampwrap{display:flex;justify-content:center;margin:2px 0 10px}
+.lamp{display:inline-flex;align-items:center;gap:7px;margin:0;background:#ffd645;color:#1c2340;
+  border-radius:999px;padding:6px 15px;font-size:clamp(16px,4.6vw,20px);font-weight:900;
+  letter-spacing:.5px;box-shadow:0 2px 0 #e9b800,0 6px 16px rgba(255,196,0,.3);white-space:nowrap}
+.lamp::before{content:'';flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#ff9f1a;
+  box-shadow:0 0 0 3px rgba(255,159,26,.3);animation:lampblink 1.6s ease-in-out infinite}
+@keyframes lampblink{0%,100%{opacity:1}50%{opacity:.35}}
+.tcard h2.lamp{font-size:clamp(16px,4.6vw,20px);margin:0;color:#1c2340}
 .twhy{margin:0;padding-left:22px;font-size:13px;line-height:1.95;color:#41527d}
 .twhy b{color:var(--pri-d)}
 .tq{font-size:14.5px;font-weight:800;color:#33406b;margin:12px 0 8px;text-align:center;line-height:1.6}

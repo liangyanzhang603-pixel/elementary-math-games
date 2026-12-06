@@ -35,9 +35,9 @@
 
     <details class="rules">
       <summary>ⓘ 规则（点一下看）</summary>
-      <p><b>平行四边形</b>：沿竖直的高剪下一块，移到另一边，就变成长方形（长 = 底，宽 = 高）。<br>
-         <b>三角形 / 梯形</b>：跟师傅再要一块一模一样的，转半圈拼成平行四边形，我们的那块是它的一半。<br>
-         本游戏固定<b>以下面那条横边为底</b>；高一定要竖直落到底边上，<b>斜边不是高</b>。</p>
+      <p><b>平行四边形</b>：沿高剪一刀，平移到对面，变长方形。<br>
+         <b>三角形、梯形</b>：再要一块一样的，转半圈，拼成平行四边形。<br>
+         底固定是下面那条横边；高要竖直，<b>斜边不是高</b>。</p>
     </details>
 
     <footer class="foot">
@@ -64,7 +64,7 @@
     </div>
 
     <div class="tcard">
-      <h2 id="tTitle">平行四边形：底 × 高</h2>
+      <div class="lampwrap"><h2 class="lamp" id="tTitle">沿高剪，补成长方形</h2></div>
       <div class="tExprBox">
         <div class="exprline orig" id="tExprOrig">原题：底 6 格，高 4 格</div>
         <div class="exprline cur" id="tExprCur"></div>
@@ -86,10 +86,12 @@
     <div class="topbar">
       <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
       <span class="pill" id="lvPill">第 1 / 4 关</span>
-      <span class="pill quiet" id="trainPill">训练点</span>
+      <span class="pill quiet" id="trainPill">剪拼</span>
       <div class="sp"></div>
       <span class="stars" id="stars">⭐⭐⭐</span>
     </div>
+
+    <div class="lampwrap"><span class="lamp" id="lvLamp">剪一刀，面积不变</span></div>
 
     <div class="order" id="order"></div>
 
