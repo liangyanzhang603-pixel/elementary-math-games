@@ -740,6 +740,7 @@
 
   /* ================= 按键输入 ================= */
   var KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'];
+  /* 键盘：数字 + 退格 + 「确认」大按钮（家长 2026-12-06 定：按确认才判，不自动判） */
   function buildKeypad(box, onKey) {
     box.innerHTML = '';
     KEYS.forEach(function (k) {
@@ -747,18 +748,22 @@
       b.type = 'button';
       b.className = 'kbtn' + (k === '⌫' ? ' fn' : '');
       b.textContent = k === '⌫' ? '⌫' : k;
+      b.setAttribute('aria-label', k === '⌫' ? '退格' : k);
       b.onclick = function () { onKey(k); };
       box.appendChild(b);
     });
+    var ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'kbtn ok';
+    ok.textContent = '✓ 确认';
+    ok.setAttribute('aria-label', '确认答案');
+    ok.onclick = function () { onKey('✓'); };
+    box.appendChild(ok);
   }
   function evalInput(text) {
     if (text === '' || text === '.' || text === '-') return NaN;
     var v = Number(text);
     return isFinite(v) ? v : NaN;
-  }
-  function isPrefix(text, target) {
-    var t = fmt(target);
-    return t.length > text.length && t.indexOf(text) === 0;
   }
 
   /* ================= P0 ================= */
@@ -926,21 +931,17 @@
     if (v) v.textContent = T.input;
   }
   function trainKey(k) {
-    clearTimeout(T.timer); clearTimeout(T.timer2);
+    if (k === '✓') { gradeTrain(); return; }
     if (k === '⌫') T.input = T.input.slice(0, -1);
     else if (k === '.' && T.input.indexOf('.') >= 0) { /* 忽略 */ }
     else if (T.input.length < 9) T.input += k;
     updateTrainInput();
-    if (T.input === '') return;
+  }
+  function gradeTrain() {
     var step = trainQuestion(T.card, T.stage === 'solo');
-    T.timer = setTimeout(function () {
-      if (same(evalInput(T.input), step.target)) { ansTrainNum(step); return; }
-      if (isPrefix(T.input, step.target)) {
-        T.timer2 = setTimeout(function () { ansTrainWrong(step); }, 1600);
-        return;
-      }
-      ansTrainWrong(step);
-    }, 900);
+    if (T.input === '') { say('tFeedback', 'tip', '先输入答案', '写完再点确认'); return; }
+    if (same(evalInput(T.input), step.target)) { ansTrainNum(step); return; }
+    ansTrainWrong(step);
   }
   function ansTrainNum(step) {
     clearTimeout(T.timer); clearTimeout(T.timer2);
@@ -1174,21 +1175,19 @@
     buildKeypad($('keypad'), function (k) { levelKey(k); });
   }
   function levelKey(k) {
-    clearTimeout(S.timer); clearTimeout(S.timer2);
+    if (k === '✓') { gradeCash(); return; }
     if (k === '⌫') S.input = S.input.slice(0, -1);
     else if (k === '.' && S.input.indexOf('.') >= 0) { /* 忽略 */ }
     else if (S.input.length < 9) S.input += k;
     renderCashCalc();
-    if (S.input === '') return;
-    S.timer = setTimeout(gradeCash, 900);
   }
   function gradeCash() {
     var L = S.L, t = cartTotals();
     var kind = S.stage === 'total' ? 'total' : 'change';
     var target = kind === 'total' ? t.total : t.change;
+    if (S.input === '') { say('feedback', 'tip', '先输入答案', '写完再点确认'); return; }
     var v = evalInput(S.input);
     if (!isNaN(v) && same(v, target)) {
-      clearTimeout(S.timer); clearTimeout(S.timer2);
       S.input = '';
       if (kind === 'total') {
         S.filled.total = true;
@@ -1203,14 +1202,9 @@
       render();
       return;
     }
-    if (!isNaN(v) && isPrefix(S.input, target)) {
-      S.timer2 = setTimeout(function () { cashWrong(kind, v); }, 1600);
-      return;
-    }
     cashWrong(kind, v);
   }
   function cashWrong(kind, v) {
-    clearTimeout(S.timer); clearTimeout(S.timer2);
     S.errors++;
     S.stars = Math.max(1, Math.min(S.stars, 2));
     $('stars').innerHTML = starsHtml(S.stars);
