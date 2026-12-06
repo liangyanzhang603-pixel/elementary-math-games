@@ -460,6 +460,8 @@ body{
 <body>
 <div class="wrap">
 
+  <a class="hubback" id="hubback" href="../index.html" hidden>← 游戏列表</a>
+
   <div class="top">
     <h1 id="ttl">🧭 五年级综合练习</h1>
     <div class="sp"></div>
@@ -3591,6 +3593,17 @@ function eqEnter(){
    ========================================================= */
 $('#back').style.visibility = 'hidden';
 go('home');
+
+/* AX-18：从入口页（index.html）点进来时，显示「← 游戏列表」 */
+(function () {
+  if (location.search.indexOf('from=hub') < 0) return;
+  var a = document.getElementById('hubback');
+  if (!a) return;
+  a.hidden = false;
+  a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;min-height:38px;' +
+    'padding:0 14px;border-radius:12px;background:#f2f5fd;color:#41527d;font:800 13px/1 system-ui;' +
+    'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
+})();
 </script>
 </body>
 </html>
