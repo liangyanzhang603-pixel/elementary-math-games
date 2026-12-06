@@ -83,6 +83,7 @@
             { "from": "÷5", "to": "×5", "calc": "2 × 5", "res": "10" }
           ],
           "why": ["过桥就变号", "加↔减、乘↔除", "同一边换位置不变号"],
+          "note": "同一边换位置：x ＋ 5 → 5 ＋ x，符号不变",
           "steps": [
             { "q": "＋5 跨过 = 变成什么？", "ok": "−5", "tip": "加过桥变减" },
             { "q": "÷5 跨过 = 变成什么？", "ok": "×5", "tip": "除过桥变乘" },
@@ -449,7 +450,16 @@
       var ul = document.createElement('ul');
       ul.className = 'twhy';
       (c.why || []).forEach(function (t) { var li = document.createElement('li'); li.innerHTML = t; ul.appendChild(li); });
-      if (flip) { el.tBody.appendChild(pairBox(c.rows || [])); }
+      if (flip) {
+        el.tBody.appendChild(pairBox(c.rows || []));
+        if (c.note) {
+          var nt = document.createElement('p');
+          nt.className = 'trace';
+          nt.style.cssText = 'margin:6px 0 2px;font-size:12px;color:#8b97b6;text-align:center';
+          nt.textContent = c.note;
+          el.tBody.appendChild(nt);
+        }
+      }
       el.tBody.appendChild(ul);
       hideTrainInput();
       return;
