@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    小学数学游戏 · 年级与游戏清单（唯一数据源）
    ---------------------------------------------------------
    用 <script> 加载而不是 fetch JSON：
@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.19.15',
+  appVersion: 'v0.20.0',
   defaultGrade: 5,
   grades: [
     {
@@ -39,7 +39,7 @@ window.GRADES = {
     },
     {
       id: 5, name: '五年级', short: '五', status: 'active',
-      note: '现在可以玩：小数点借还、除号搬家、移项过桥、方格纸剪拼、种树规划师、爱心超市（上）+ 天平找次品（下）+ 综合练习。',
+      note: '现在可以玩：小数点借还、除号搬家、移项过桥、方格纸剪拼、种树规划师、爱心超市（上）+ 天平找次品（下）+ 转一转 / 找对称轴 / 数学王者赛 / 数学家模拟器。',
       terms: [
         {
           term: '上', name: '五年级上册',
@@ -62,9 +62,18 @@ window.GRADES = {
             { code: 'D1', name: '种树规划师', topic: '植树问题', star: '★★☆', icon: '🌳',
               status: 'ready', play: 'prototypes/D1/index.html', progress: 'd1.done', levels: 5,
               pitch: '先算间隔数，再拖树苗到刻度点；+1 / 不变 / −1 自己数出来，环路首尾重合。' },
-            { code: 'SUITE', name: '综合练习（8 合 1）', topic: '空间 + 计算合集', star: '★★☆', icon: '🧩',
-              status: 'ready', play: 'suite/space-thinking.html',
-              pitch: '已有的 8 个游戏合集：展开图、剪拼、装盒子、旋转、对称轴、速算、拼算式、方程。' }
+            { code: 'S1', name: '转一转还是照镜子', topic: '图形的旋转', star: '★★☆', icon: '🔄',
+              status: 'ready', play: 'suite/space-thinking.html?game=g3',
+              pitch: '抓住图形真的转（不许翻面），转到和下面那张一模一样；转 4 次回到原样。' },
+            { code: 'S2', name: '找对称轴', topic: '轴对称', star: '★★☆', icon: '📐',
+              status: 'ready', play: 'suite/space-thinking.html?game=g4',
+              pitch: '在图形上划一条线折过去，两边正好重合才是对称轴；等腰三角形、长方形、圆各几条。' },
+            { code: 'S3', name: '数学王者赛', topic: '速算', star: '★★☆', icon: '⚡',
+              status: 'ready', play: 'suite/space-thinking.html?game=g8',
+              pitch: '和电脑抢答：看算式直接答，错了按错因归因（数位 / 少乘一个 0 / 小数点位置）。' },
+            { code: 'S4', name: '数学家模拟器', topic: '逆向拼算式', star: '★★★', icon: '🧩',
+              status: 'ready', play: 'suite/space-thinking.html?game=g9',
+              pitch: '用给的一组数字和运算符，自己拼出一个等于目标数的算式，每个数字用一次。' }
           ]
         },
         {

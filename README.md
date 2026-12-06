@@ -48,8 +48,8 @@ data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这
 > **超级管理者**：点 🔄 → 选「🛡️ 超级管理者」（**要密码**，第一次进入时设置）→ 管理台里可改名/换年级/清空某人进度/导出导入存档。
 > 小朋友之间切换不需要密码；管理员刷新后自动回到普通身份。
 >
-> 也可以直接打开某个游戏：`prototypes/A1/index.html`、`prototypes/A2/index.html`、`prototypes/A3/index.html`、
-> `suite/space-thinking.html`（五年级综合练习，8 合 1）。
+> 也可以直接打开某个游戏：`prototypes/A1/index.html`、`prototypes/A2/index.html`、`prototypes/A3/index.html`；
+> 综合练习里剩下的 4 个小游戏直接开：`suite/space-thinking.html?game=g3`（转一转）/ `?game=g4`（找对称轴）/ `?game=g8`（数学王者赛）/ `?game=g9`（数学家模拟器）。
 
 ---
 
@@ -67,10 +67,10 @@ data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这
 | **D2 找次品：天平找次品** | `docs/games/D2-storyboard.md` + `D2-find-the-defective.md` + `levels/D2.json` + `prototypes/D2/` | ✅ 已交付 v0.8.0 |
 | **D3 爱心超市：收银员与记账员**（小数乘法 + 用字母表示数，原 A8 并入） | `docs/games/D3-storyboard.md` + `D3-heart-supermarket.md` + `levels/D3.json` + `prototypes/D3/` | ✅ **已交付 v0.15.0**（训练 7 卡 + 6 关：3 收银 + 3 记账） |
 | 其余知识点（A4~A7、B2/B3、C1/C2） | `docs/04-game-index.md` | 已归纳成游戏形式，逐个开工 |
-| 孩子日常练习用的**整合版**（单文件 8 个游戏） | `suite/space-thinking.html` | ✅ 已有（Hub 里的「综合练习」卡） |
+| 综合练习里剩下的**4 个小游戏**（旋转 / 对称轴 / 速算 / 拼算式） | `suite/space-thinking.html` | ✅ 在 Hub 里各是一张卡（S1~S4），不再打包成一张「综合练习」 |
 
 > `prototypes/` 与 `suite/space-thinking.html` 是两套并行的东西：
-> 前者按知识点独立打磨、单独发出去就能玩；后者是"点开一个文件就有一堆游戏"的合集。互不依赖。
+> 前者按知识点独立打磨；后者原本是"点开一个文件就有一堆游戏"的合集，现在只在 Hub 里以小游戏卡的形式单独出现（`?game=` 直达）。互不依赖。
 
 ---
 
@@ -98,7 +98,7 @@ python -m http.server 8000
 ### 2) 单个游戏 / 整合版
 
 - `prototypes/A1/index.html`、`prototypes/A3/index.html`：直接进游戏（不显示「← 游戏列表」）
-- `suite/space-thinking.html`：五年级综合练习，8 个游戏（展开图、剪拼、装盒子、旋转、对称轴、数学王者赛、数学家模拟器、方程式游戏）
+- `suite/space-thinking.html?game=g3|g4|g8|g9`：综合练习里剩下的 4 个小游戏（转一转 / 找对称轴 / 数学王者赛 / 数学家模拟器）；打开不带参数就只显示这 4 个的目录页
 
 ---
 
@@ -250,7 +250,7 @@ elementary-math-games/
 │  ├─ A2/                          三屏原型（开始页 / 四步主屏 / 结算）
 │  └─ A3/                          index.html + styles.css + game.js
 ├─ suite/
-│  └─ space-thinking.html          五年级综合练习（8 个游戏合集，Hub 里的「综合练习」卡）
+│  └─ space-thinking.html          综合练习页（只留 4 个小游戏；Hub 里各是一张卡，用 ?game= 直达）
 ├─ .github/ISSUE_TEMPLATE/         🐞 数学错误 / 📚 教材差异 / 💡 游戏建议
 ├─ LICENSE                         代码许可（MIT）
 ├─ LICENSE-CONTENT                 文档与关卡许可（CC BY-NC-SA 4.0）

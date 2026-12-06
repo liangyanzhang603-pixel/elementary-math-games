@@ -64,9 +64,9 @@ body
 │  │ ⏳ 计划中      │ │ ⏳ 计划中     │   │
 │  └──────────┘ └──────────┘            │
 │  ┌──────────┐ ┌──────────┐            │
-│  │ 🔤 生活翻译配对│ │ 🧩 综合练习（8 合 1）│
-│  │ ★★☆ 用字母表示数│ │ ★★☆ 五年级合集│
-│  │ ⏳ 计划中      │ │ ✅ 可玩       │   │
+│  │ 🔄 转一转还是照镜子│ │ 📐 找对称轴  │
+│  │ ★★☆ 图形的旋转  │ │ ★★☆ 轴对称   │
+│  │ ✅ 可玩       │ │ ✅ 可玩       │   │
 │  └──────────┘ └──────────┘            │
 ├───────────────────────────────────────┤
 │  五年级 · 五下                          │
@@ -131,8 +131,14 @@ body
               "status": "planned", "pitch": "押 5—9 还是 10—12，掷 20 次看统计" },
             { "code": "D1", "name": "种树规划师", "topic": "植树问题", "star": "★★★",
               "status": "planned", "pitch": "20 米每隔 5 米种，切换两端种/只种一端" },
-            { "code": "SUITE", "name": "五年级综合练习（8 合 1）", "topic": "空间 + 计算合集",
-              "star": "★★☆", "status": "ready", "play": "suite/space-thinking.html" }
+            { "code": "S1", "name": "转一转还是照镜子", "topic": "图形的旋转", "star": "★★☆",
+              "status": "ready", "play": "suite/space-thinking.html?game=g3" },
+            { "code": "S2", "name": "找对称轴", "topic": "轴对称", "star": "★★☆",
+              "status": "ready", "play": "suite/space-thinking.html?game=g4" },
+            { "code": "S3", "name": "数学王者赛", "topic": "速算", "star": "★★☆",
+              "status": "ready", "play": "suite/space-thinking.html?game=g8" },
+            { "code": "S4", "name": "数学家模拟器", "topic": "逆向拼算式", "star": "★★★",
+              "status": "ready", "play": "suite/space-thinking.html?game=g9" }
           ]
         },
         {
@@ -173,7 +179,7 @@ elementary-math-games/
 ├─ levels/{编号}.json         ← 关卡数据（不动）
 ├─ prototypes/{编号}/          ← 游戏（不动，A1 / A3 已在原位）
 ├─ docs/                       ← 设计文档（不动）
-├─ suite/space-thinking.html          ← 五年级综合练习（Hub 里作为一张卡）
+├─ suite/space-thinking.html          ← 综合练习页：只剩 4 个小游戏，Hub 里是 S1~S4 四张卡（?game= 直达）
 ├─ VERSION.md  README.md  LICENSE…
 ```
 
@@ -184,7 +190,7 @@ elementary-math-games/
 | （无） | `index.html` + `hub.css` + `hub.js` + `data/grades.js` | 新增 |
 | `prototypes/A1/`、`prototypes/A3/` | 不变 | 不移动 ✅ |
 | `levels/A1.json`、`levels/A3.json` | 不变 | 不移动 ✅ |
-| `suite/space-thinking.html` | 不变（Hub 里登记为 SUITE） | 不移动 ✅ |
+| `suite/space-thinking.html` | 不变（Hub 里拆成 S1~S4 四张卡，用 `?game=` 直达） | 不移动 ✅ |
 | `README.md` 标题 | 改成「小学数学游戏」 | 改文字 |
 | `VERSION.md` / 架构文档 §11 | 补"项目改名"节点记录 | 改文字 |
 
@@ -224,11 +230,11 @@ elementary-math-games/
 
 1. 项目名：**小学数学游戏**，英文 slug `elementary-math-games`，可以吗？
 2. 结构：**新增 Hub 页 + `data/grades.js`，已有文件一个都不搬**，可以吗？
-3. 五年级分组：**五上 7 个 / 五下 7 个**（含综合练习卡），顺序按您孩子现在学的走，可以吗？
+3. 五年级分组：**五上 7 个 / 五下 7 个**（综合练习原来算 1 张卡，v0.20.0 起拆成 4 张），顺序按您孩子现在学的走，可以吗？
 4. 一~四年级先放"规划中"占位（可点、看得到计划），还是先**隐藏**这些年级？
 
 > **已确认（2026-11-27）**：4 项均按建议执行 —— 项目名「小学数学游戏」/ slug `elementary-math-games`；
-> 新增 Hub、不搬旧文件；五年级五上 7 + 五下 7 + 综合练习卡；一~四年级显示"规划中"占位（可点）。
+> 新增 Hub、不搬旧文件；五年级五上 7 + 五下 7（综合练习 v0.20.0 起由 1 张卡拆成 4 张）；一~四年级显示"规划中"占位（可点）。
 
 ---
 

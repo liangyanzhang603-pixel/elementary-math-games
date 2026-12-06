@@ -144,7 +144,8 @@
 
   function renderProgress() {
     var g = gradeById(S.grade);
-    var games = allGames(g).filter(function (gm) { return gm.code !== 'SUITE'; });
+    /* 只统计「有关卡的正式游戏」：综合练习里那 4 个小游戏没有关卡进度，不计入分母 */
+    var games = allGames(g).filter(function (gm) { return gm.levels > 0; });
     var done = games.filter(isComplete).length;
     el.progressText.innerHTML = g.name + '已通关 <b>' + done + '</b> / ' + games.length;
     var next = firstUnfinished(g);
