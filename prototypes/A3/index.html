@@ -14,9 +14,9 @@
   <section class="screen on" id="p0">
     <header class="bhead">
       <h1>🌉 过桥</h1>
-      <span class="ver" id="ver">v0.13.0</span>
+      <span class="ver" id="ver">v0.14.0</span>
     </header>
-    <p class="npc" id="p0line">把挡住 x 的东西拖过 <b>= 桥</b>，跨过去就变号。</p>
+    <p class="npc" id="p0line">先在训练里把项拖过 <b>= 桥</b>，学会变号；正式关直接算答案。</p>
     <div class="actions">
       <button class="btn primary big" id="btnStart" type="button">▶ 开始过桥</button>
     </div>
@@ -46,24 +46,26 @@
 
     <div class="tcard">
       <div class="lampwrap"><h2 class="lamp" id="tTitle">教什么</h2></div>
-      <div class="exprbox">
-        <div class="exprline dim" id="tOrig">x + 5 = 12</div>
-        <div class="exprline big" id="tNow">x + 5 = 12</div>
-        <div class="pairbox" id="tPair" hidden></div>
-        <div class="trace" id="tTraces" hidden></div>
+      <div class="exprline big" id="tExpr">x ＋ 5 = 12</div>
+      <div class="bridge" id="tBridge" hidden>
+        <div class="bank" id="tBankL" data-side="left"></div>
+        <div class="pier"><b>=</b><span class="pierHint">桥</span></div>
+        <div class="bank" id="tBankR" data-side="right"></div>
       </div>
+      <p class="coach" id="tCoach"></p>
+      <div class="trace" id="tTraces" hidden></div>
       <div id="tBody"></div>
     </div>
 
     <div class="feedback" id="tFeedback"></div>
 
-    <div class="actions">
-      <button class="btn primary" id="tNext" type="button">跟我做</button>
+    <div class="actions" id="tActions">
+      <button class="btn primary" id="tNext" type="button">跟我做 →</button>
       <button class="btn ghost small" id="tSkip" type="button">退出</button>
     </div>
   </section>
 
-  <!-- ============ P1 主屏 ============ -->
+  <!-- ============ P1 正式关：直接算答案 ============ -->
   <section class="screen" id="p1">
     <div class="topbar">
       <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
@@ -72,51 +74,35 @@
       <span class="stars" id="stars">⭐⭐⭐</span>
     </div>
 
+    <div class="lampwrap"><span class="lamp" id="lvLamp">加变减</span></div>
+
     <div class="receipt" id="receipt"></div>
 
-    <div class="stepbar" id="stepbar">
-      <span class="sdot" data-s="check">① 看</span>
-      <i class="sline"></i>
-      <span class="sdot" data-s="move">② 搬</span>
-      <i class="sline"></i>
-      <span class="sdot" data-s="calc">③ 算</span>
-      <i class="sline"></i>
-      <span class="sdot" data-s="verify">④ 验</span>
+    <div class="qexpr" id="qExpr">x ＋ 7 = 15</div>
+
+    <div class="ansrow">
+      <span class="anslab">x =</span>
+      <span class="ansbox" id="qAns">?</span>
     </div>
 
-    <div class="lampwrap"><span class="lamp" id="lvLamp">教什么</span></div>
-
-    <div class="bridge">
-      <div class="bank" id="bankL" data-side="left"></div>
-      <div class="pier"><b>=</b><span class="pierHint">桥</span></div>
-      <div class="bank" id="bankR" data-side="right"></div>
-    </div>
-    <p class="dropHint" id="dropHint">把项拖到桥的另一边</p>
-
-    <div class="trace" id="traces" hidden></div>
-
-    <div class="panel" id="pCheck">
-      <p class="q" id="checkQ">谁挡住 x？</p>
-      <div class="opts" id="checkOpts"></div>
-    </div>
-
-    <div class="panel" id="pCalc" hidden>
-      <p class="q" id="calcQ">x = ?</p>
-      <div class="opts" id="calcOpts"></div>
-    </div>
-
-    <div class="panel" id="pVerify" hidden>
-      <p class="q" id="verifyQ">代回去对吗？</p>
-      <div class="opts two" id="verOpts">
-        <button class="opt" data-v="yes" type="button">对</button>
-        <button class="opt" data-v="no" type="button">不对</button>
-      </div>
+    <div class="keypad" id="keypad">
+      <button class="kbtn" data-k="1" type="button">1</button>
+      <button class="kbtn" data-k="2" type="button">2</button>
+      <button class="kbtn" data-k="3" type="button">3</button>
+      <button class="kbtn" data-k="4" type="button">4</button>
+      <button class="kbtn" data-k="5" type="button">5</button>
+      <button class="kbtn" data-k="6" type="button">6</button>
+      <button class="kbtn" data-k="7" type="button">7</button>
+      <button class="kbtn" data-k="8" type="button">8</button>
+      <button class="kbtn" data-k="9" type="button">9</button>
+      <button class="kbtn del" data-k="del" type="button">⌫</button>
+      <button class="kbtn" data-k="0" type="button">0</button>
+      <button class="kbtn ok" data-k="ok" type="button">确定</button>
     </div>
 
     <div class="feedback" id="feedback"></div>
 
     <div class="actions">
-      <button class="btn ghost small" id="btnUndo" type="button">↶ 撤销</button>
       <button class="btn ghost small" id="btnReset" type="button">↺ 重来</button>
       <button class="btn ghost small" id="btnHint" type="button">💡 提示</button>
       <button class="btn primary" id="btnNext" type="button" hidden>下一关 →</button>

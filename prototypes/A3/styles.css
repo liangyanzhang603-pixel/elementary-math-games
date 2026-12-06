@@ -151,6 +151,34 @@ body{
 .pairbox .calc{font-size:clamp(14px,4vw,17px);font-weight:800;color:var(--grey);text-align:center}
 .pairbox .res{font-size:clamp(17px,5vw,20px);font-weight:900;color:var(--green);text-align:center}
 
+/* ---------- 训练：原题 / 小教练 ---------- */
+#tBridge[hidden],#tExpr[hidden]{display:none!important}
+#tExpr{margin:2px 0 10px}
+#tExpr.dim{font-size:clamp(15px,4.4vw,18px);color:#93a0bd;font-weight:800}
+.coach{margin:2px 0 6px;text-align:center;font-size:14px;font-weight:900;color:var(--blue);line-height:1.5}
+.coach:empty{display:none}
+
+/* ---------- 正式关：算式 / 答案框 / 键盘 ---------- */
+.qexpr{text-align:center;font-size:clamp(26px,8vw,34px);font-weight:900;color:var(--ink);
+  margin:2px 0 12px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.ansrow{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px}
+.anslab{font-size:clamp(22px,6vw,28px);font-weight:900;color:var(--ink2)}
+.ansbox{min-width:96px;min-height:54px;display:inline-flex;align-items:center;justify-content:center;
+  background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 16px;
+  font-size:clamp(24px,7vw,30px);font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;
+  box-shadow:0 3px 0 #eef2fb}
+.ansbox.filled{border-color:#9dbbf2;background:#f7faff}
+.ansbox.shake{animation:shake .3s}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
+.kbtn{font-family:inherit;font-weight:900;font-size:22px;min-height:52px;border-radius:14px;cursor:pointer;
+  background:#fff;border:1.5px solid var(--line);color:var(--ink);box-shadow:0 3px 0 #eef2fb;padding:0}
+.kbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #eef2fb}
+.kbtn.del{background:#f4f7ff;color:var(--ink2);font-size:19px}
+.kbtn.ok{background:linear-gradient(180deg,#4f86ea,#2f6bd8);color:#fff;font-size:17px;box-shadow:0 3px 0 #24548f}
+.keypad.locked{opacity:.55;pointer-events:none}
+.demo{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px;
+  font-size:13px;font-weight:800;color:var(--grey)}
+
 /* ---------- 窄屏微调 ---------- */
 @media (max-width:360px){
   .sdot{font-size:10.5px;padding:3px 7px}

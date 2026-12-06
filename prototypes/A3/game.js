@@ -1,970 +1,210 @@
 /* =========================================================
-   A3 过桥 · 逻辑（v2.0，2026-11-29 重写）
-   机制：= 是中心；项跨过 = 就变号（加↔减、乘↔除）；同侧换位不变号
-   四步：① 看（谁挡住 x）② 搬（拖项过桥）③ 算（x = ?）④ 验（代回去）
-   设计文档：docs/games/A3-equation-bridge.md
+   A3 过桥（等式的移位）v3 · 原型
+   分工：训练 = 在原题上真拖（项跨过 = 变号）；正式关 = 直接算答案（答题形态）
+   通用项：docs/07-game-architecture.md —— P0 / 训练 7 卡 / 门槛 / 黄灯 / 三星 / 币 / FALLBACK / validate()
    ========================================================= */
 (function () {
   'use strict';
 
-  /* ================= 兜底题库（必须与 levels/A3.json 一致） ================= */
-  var FALLBACK =     {
-      "version": 2,
-      "game": "A3",
-      "title": "过桥",
-      "rule": "= 两边一样。项跨过 = 就变号：加↔减、乘↔除；同一边换位置不变号。一边搬空了：加减写 0，乘除写 1。",
-      "levels": [
+  var FALLBACK = {
+    "version": 3,
+    "game": "A3",
+    "title": "过桥",
+    "rule": "项跨过 = 就变号：加↔减、乘↔除；同一边换位置不变号。",
+    "training": {
+      "intro": "学一学：7 张卡",
+      "cards": [
         {
-          "id": "A3-1",
-          "pill": "加变减",
-          "nm": "加变减",
-          "story": {
-            "item": "苹果",
-            "deal": "又放进 7 个，现在 15 个",
-            "ask": "原来有几个？"
-          },
-          "expr": "x + 7 = 15",
-          "answer": 8,
-          "left": [
-            {
-              "id": "x",
-              "t": "var",
-              "coef": 1
-            },
-            {
-              "id": "c",
-              "t": "add",
-              "n": 7
-            }
-          ],
-          "right": [
-            {
-              "id": "r",
-              "t": "const",
-              "n": 15
-            }
-          ],
-          "moves": [
-            {
-              "id": "c",
-              "from": "add",
-              "to": "sub",
-              "n": 7,
-              "why": "两边同时减 7"
-            }
-          ],
-          "hint": "跨过 = 就变成 −7",
-          "wrongs": [
-            [
-              "忘变号"
-            ],
-            [
-              "符号方向反了"
-            ],
-            [
-              "算错"
-            ]
-          ]
+          "id": "T1", "kind": "drag", "pill": "加变减", "title": "加变减", "expr": "x ＋ 5 = 12",
+          "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "c", "t": "add", "n": 5 }],
+          "right": [{ "id": "r", "t": "const", "n": 12 }],
+          "moves": ["c"], "x": 7, "coach": "把挡住 x 的 ＋5 拖过 =",
+          "calc": { "q": "x = 12 − 5 = ?", "opts": ["7", "17", "12", "5"], "ok": "7" },
+          "why": ["＋5 挡住 x", "跨过 = 就变成 −5", "其实两边同时减了 5"],
+          "solo": {
+            "expr": "x ＋ 6 = 14",
+            "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "c", "t": "add", "n": 6 }],
+            "right": [{ "id": "r", "t": "const", "n": 14 }],
+            "moves": ["c"], "x": 8, "coach": "换你了",
+            "calc": { "q": "x = 14 − 6 = ?", "opts": ["8", "20", "14", "6"], "ok": "8" }
+          }
         },
         {
-          "id": "A3-2",
-          "pill": "减变加",
-          "nm": "减变加",
-          "story": {
-            "item": "糖果",
-            "deal": "吃掉 7 颗，还剩 15 颗",
-            "ask": "原来有几颗？"
-          },
-          "expr": "x − 7 = 15",
-          "answer": 22,
-          "left": [
-            {
-              "id": "x",
-              "t": "var",
-              "coef": 1
-            },
-            {
-              "id": "c",
-              "t": "sub",
-              "n": 7
-            }
-          ],
-          "right": [
-            {
-              "id": "r",
-              "t": "const",
-              "n": 15
-            }
-          ],
-          "moves": [
-            {
-              "id": "c",
-              "from": "sub",
-              "to": "add",
-              "n": 7,
-              "why": "两边同时加 7"
-            }
-          ],
-          "hint": "跨过 = 就变成 ＋7",
-          "wrongs": [
-            [
-              "忘变号"
-            ],
-            [
-              "符号方向反了"
-            ],
-            [
-              "算错"
-            ]
-          ]
+          "id": "T2", "kind": "drag", "pill": "减变加", "title": "减变加", "expr": "x − 4 = 7",
+          "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "c", "t": "sub", "n": 4 }],
+          "right": [{ "id": "r", "t": "const", "n": 7 }],
+          "moves": ["c"], "x": 11, "coach": "把挡住 x 的 −4 拖过 =",
+          "calc": { "q": "x = 7 ＋ 4 = ?", "opts": ["11", "3", "28", "7"], "ok": "11" },
+          "why": ["−4 挡住 x", "跨过 = 就变成 ＋4", "其实两边同时加了 4"],
+          "solo": {
+            "expr": "x − 5 = 9",
+            "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "c", "t": "sub", "n": 5 }],
+            "right": [{ "id": "r", "t": "const", "n": 9 }],
+            "moves": ["c"], "x": 14, "coach": "换你了",
+            "calc": { "q": "x = 9 ＋ 5 = ?", "opts": ["14", "4", "45", "9"], "ok": "14" }
+          }
         },
         {
-          "id": "A3-3",
-          "pill": "乘变除",
-          "nm": "乘变除",
-          "story": {
-            "item": "铅笔",
-            "deal": "5 盒一样多，一共 45 支",
-            "ask": "每盒几支？"
-          },
-          "expr": "5x = 45",
-          "answer": 9,
-          "left": [
-            {
-              "id": "x",
-              "t": "var",
-              "coef": 1
-            },
-            {
-              "id": "m",
-              "t": "mul",
-              "n": 5
-            }
-          ],
-          "right": [
-            {
-              "id": "r",
-              "t": "const",
-              "n": 45
-            }
-          ],
-          "moves": [
-            {
-              "id": "m",
-              "from": "mul",
-              "to": "div",
-              "n": 5,
-              "why": "两边同时除以 5"
-            }
-          ],
-          "hint": "跨过 = 就变成 ÷5",
-          "wrongs": [
-            [
-              "忘变号"
-            ],
-            [
-              "符号方向反了"
-            ],
-            [
-              "算错"
-            ]
-          ]
+          "id": "T3", "kind": "drag", "pill": "乘变除", "title": "乘变除", "expr": "3x = 12",
+          "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "m", "t": "mul", "n": 3 }],
+          "right": [{ "id": "r", "t": "const", "n": 12 }],
+          "moves": ["m"], "x": 4, "coach": "把挡住 x 的 ×3 拖过 =",
+          "calc": { "q": "x = 12 ÷ 3 = ?", "opts": ["4", "15", "36", "9"], "ok": "4" },
+          "why": ["×3 挡住 x", "跨过 = 就变成 ÷3", "其实两边同时除以 3"],
+          "solo": {
+            "expr": "4x = 28",
+            "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "m", "t": "mul", "n": 4 }],
+            "right": [{ "id": "r", "t": "const", "n": 28 }],
+            "moves": ["m"], "x": 7, "coach": "换你了",
+            "calc": { "q": "x = 28 ÷ 4 = ?", "opts": ["7", "32", "112", "24"], "ok": "7" }
+          }
         },
         {
-          "id": "A3-4",
-          "pill": "除变乘",
-          "nm": "除变乘",
-          "story": {
-            "item": "贴纸",
-            "deal": "平均分给 5 人，每人 9 张",
-            "ask": "一共有几张？"
-          },
-          "expr": "x ÷ 5 = 9",
-          "answer": 45,
-          "left": [
-            {
-              "id": "x",
-              "t": "var",
-              "coef": 1
-            },
-            {
-              "id": "d",
-              "t": "div",
-              "n": 5
-            }
-          ],
-          "right": [
-            {
-              "id": "r",
-              "t": "const",
-              "n": 9
-            }
-          ],
-          "moves": [
-            {
-              "id": "d",
-              "from": "div",
-              "to": "mul",
-              "n": 5,
-              "why": "两边同时乘 5"
-            }
-          ],
-          "hint": "跨过 = 就变成 ×5",
-          "wrongs": [
-            [
-              "忘变号"
-            ],
-            [
-              "符号方向反了"
-            ],
-            [
-              "算错"
-            ]
-          ]
+          "id": "T4", "kind": "drag", "pill": "除变乘", "title": "除变乘", "expr": "x ÷ 5 = 2",
+          "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "d", "t": "div", "n": 5 }],
+          "right": [{ "id": "r", "t": "const", "n": 2 }],
+          "moves": ["d"], "x": 10, "coach": "把挡住 x 的 ÷5 拖过 =",
+          "calc": { "q": "x = 2 × 5 = ?", "opts": ["10", "7", "3", "40"], "ok": "10" },
+          "why": ["÷5 挡住 x", "跨过 = 就变成 ×5", "其实两边同时乘了 5"],
+          "solo": {
+            "expr": "x ÷ 4 = 6",
+            "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "d", "t": "div", "n": 4 }],
+            "right": [{ "id": "r", "t": "const", "n": 6 }],
+            "moves": ["d"], "x": 24, "coach": "换你了",
+            "calc": { "q": "x = 6 × 4 = ?", "opts": ["24", "10", "2", "20"], "ok": "24" }
+          }
         },
         {
-          "id": "A3-5",
-          "pill": "先搬加减",
-          "nm": "先搬加减",
-          "story": {
-            "item": "玻璃球",
-            "deal": "3 袋再放 4 个，一共 19 个",
-            "ask": "每袋几个？"
-          },
-          "expr": "3x + 4 = 19",
-          "answer": 5,
-          "left": [
-            {
-              "id": "x",
-              "t": "var",
-              "coef": 1
-            },
-            {
-              "id": "m",
-              "t": "mul",
-              "n": 3
-            },
-            {
-              "id": "c",
-              "t": "add",
-              "n": 4
-            }
+          "id": "T5", "kind": "flip", "pill": "过桥就变号", "title": "过桥就变号",
+          "rows": [
+            { "from": "＋5", "to": "−5", "calc": "12 − 5", "res": "7" },
+            { "from": "−4", "to": "＋4", "calc": "7 + 4", "res": "11" },
+            { "from": "×3", "to": "÷3", "calc": "12 ÷ 3", "res": "4" },
+            { "from": "÷5", "to": "×5", "calc": "2 × 5", "res": "10" }
           ],
-          "right": [
-            {
-              "id": "r",
-              "t": "const",
-              "n": 19
-            }
+          "why": ["过桥就变号", "加↔减、乘↔除", "同一边换位置不变号"],
+          "steps": [
+            { "q": "＋5 跨过 = 变成什么？", "opts": ["−5", "＋5", "×5"], "ok": "−5", "tip": "加过桥变减" },
+            { "q": "÷5 跨过 = 变成什么？", "opts": ["×5", "÷5", "−5"], "ok": "×5", "tip": "除过桥变乘" },
+            { "q": "同一边把 −5 挪到后面，变不变号？", "opts": ["不变号", "变 ＋5"], "ok": "不变号", "tip": "只有跨桥才变号" }
           ],
-          "moves": [
-            {
-              "id": "c",
-              "from": "add",
-              "to": "sub",
-              "n": 4,
-              "why": "先两边同时减 4"
-            },
-            {
-              "id": "m",
-              "from": "mul",
-              "to": "div",
-              "n": 3,
-              "why": "再两边同时除以 3"
-            }
-          ],
-          "hint": "跨过去变 −4 → 3x = 15",
-          "wrongs": [
-            [
-              "忘变号"
-            ],
-            [
-              "符号方向反了"
-            ],
-            [
-              "算错"
-            ]
-          ]
-        },
-        {
-          "id": "A3-6",
-          "pill": "先搬加减",
-          "nm": "先搬加减",
-          "story": {
-            "item": "纽扣",
-            "deal": "3 包拿走 4 个，一共 11 个",
-            "ask": "每包几个？"
-          },
-          "expr": "3x − 4 = 11",
-          "answer": 5,
-          "left": [
-            {
-              "id": "x",
-              "t": "var",
-              "coef": 1
-            },
-            {
-              "id": "m",
-              "t": "mul",
-              "n": 3
-            },
-            {
-              "id": "c",
-              "t": "sub",
-              "n": 4
-            }
-          ],
-          "right": [
-            {
-              "id": "r",
-              "t": "const",
-              "n": 11
-            }
-          ],
-          "moves": [
-            {
-              "id": "c",
-              "from": "sub",
-              "to": "add",
-              "n": 4,
-              "why": "先两边同时加 4"
-            },
-            {
-              "id": "m",
-              "from": "mul",
-              "to": "div",
-              "n": 3,
-              "why": "再两边同时除以 3"
-            }
-          ],
-          "hint": "跨过去变 ＋4 → 3x = 15",
-          "wrongs": [
-            [
-              "忘变号"
-            ],
-            [
-              "符号方向反了"
-            ],
-            [
-              "算错"
-            ]
-          ]
-        }
-      ],
-      "training": {
-        "intro": "学一学：7 张卡",
-        "cards": [
-          {
-            "id": "T1",
-            "kind": "calc",
-            "pill": "加变减",
-            "title": "加变减",
-            "expr": "x + 5 = 12",
-            "x": 7,
-            "left": [
-              {
-                "id": "x",
-                "t": "var",
-                "coef": 1
-              },
-              {
-                "id": "c",
-                "t": "add",
-                "n": 5
-              }
-            ],
-            "right": [
-              {
-                "id": "r",
-                "t": "const",
-                "n": 12
-              }
-            ],
-            "moves": [
-              {
-                "id": "c",
-                "from": "add",
-                "to": "sub",
-                "n": 5,
-                "why": "两边同时减 5"
-              }
-            ],
-            "why": [
-              "＋5 挡住 x",
-              "跨过 = 就变成 −5",
-              "其实两边同时减了 5"
-            ],
-            "solo": {
-              "expr": "x + 6 = 14",
-              "x": 8,
-              "left": [
-                {
-                  "id": "x",
-                  "t": "var",
-                  "coef": 1
-                },
-                {
-                  "id": "c",
-                  "t": "add",
-                  "n": 6
-                }
-              ],
-              "right": [
-                {
-                  "id": "r",
-                  "t": "const",
-                  "n": 14
-                }
-              ],
-              "moves": [
-                {
-                  "id": "c",
-                  "from": "add",
-                  "to": "sub",
-                  "n": 6,
-                  "why": "两边同时减 6"
-                }
-              ]
-            }
-          },
-          {
-            "id": "T2",
-            "kind": "calc",
-            "pill": "减变加",
-            "title": "减变加",
-            "expr": "x − 4 = 7",
-            "x": 11,
-            "left": [
-              {
-                "id": "x",
-                "t": "var",
-                "coef": 1
-              },
-              {
-                "id": "c",
-                "t": "sub",
-                "n": 4
-              }
-            ],
-            "right": [
-              {
-                "id": "r",
-                "t": "const",
-                "n": 7
-              }
-            ],
-            "moves": [
-              {
-                "id": "c",
-                "from": "sub",
-                "to": "add",
-                "n": 4,
-                "why": "两边同时加 4"
-              }
-            ],
-            "why": [
-              "−4 挡住 x",
-              "跨过 = 就变成 ＋4",
-              "其实两边同时加了 4"
-            ],
-            "solo": {
-              "expr": "x − 5 = 9",
-              "x": 14,
-              "left": [
-                {
-                  "id": "x",
-                  "t": "var",
-                  "coef": 1
-                },
-                {
-                  "id": "c",
-                  "t": "sub",
-                  "n": 5
-                }
-              ],
-              "right": [
-                {
-                  "id": "r",
-                  "t": "const",
-                  "n": 9
-                }
-              ],
-              "moves": [
-                {
-                  "id": "c",
-                  "from": "sub",
-                  "to": "add",
-                  "n": 5,
-                  "why": "两边同时加 5"
-                }
-              ]
-            }
-          },
-          {
-            "id": "T3",
-            "kind": "calc",
-            "pill": "乘变除",
-            "title": "乘变除",
-            "expr": "3x = 12",
-            "x": 4,
-            "left": [
-              {
-                "id": "x",
-                "t": "var",
-                "coef": 1
-              },
-              {
-                "id": "m",
-                "t": "mul",
-                "n": 3
-              }
-            ],
-            "right": [
-              {
-                "id": "r",
-                "t": "const",
-                "n": 12
-              }
-            ],
-            "moves": [
-              {
-                "id": "m",
-                "from": "mul",
-                "to": "div",
-                "n": 3,
-                "why": "两边同时除以 3"
-              }
-            ],
-            "why": [
-              "×3 挡住 x",
-              "跨过 = 就变成 ÷3",
-              "其实两边同时除以 3"
-            ],
-            "solo": {
-              "expr": "4x = 28",
-              "x": 7,
-              "left": [
-                {
-                  "id": "x",
-                  "t": "var",
-                  "coef": 1
-                },
-                {
-                  "id": "m",
-                  "t": "mul",
-                  "n": 4
-                }
-              ],
-              "right": [
-                {
-                  "id": "r",
-                  "t": "const",
-                  "n": 28
-                }
-              ],
-              "moves": [
-                {
-                  "id": "m",
-                  "from": "mul",
-                  "to": "div",
-                  "n": 4,
-                  "why": "两边同时除以 4"
-                }
-              ]
-            }
-          },
-          {
-            "id": "T4",
-            "kind": "calc",
-            "pill": "除变乘",
-            "title": "除变乘",
-            "expr": "x ÷ 5 = 2",
-            "x": 10,
-            "left": [
-              {
-                "id": "x",
-                "t": "var",
-                "coef": 1
-              },
-              {
-                "id": "d",
-                "t": "div",
-                "n": 5
-              }
-            ],
-            "right": [
-              {
-                "id": "r",
-                "t": "const",
-                "n": 2
-              }
-            ],
-            "moves": [
-              {
-                "id": "d",
-                "from": "div",
-                "to": "mul",
-                "n": 5,
-                "why": "两边同时乘 5"
-              }
-            ],
-            "why": [
-              "÷5 挡住 x",
-              "跨过 = 就变成 ×5",
-              "其实两边同时乘了 5"
-            ],
-            "solo": {
-              "expr": "x ÷ 4 = 6",
-              "x": 24,
-              "left": [
-                {
-                  "id": "x",
-                  "t": "var",
-                  "coef": 1
-                },
-                {
-                  "id": "d",
-                  "t": "div",
-                  "n": 4
-                }
-              ],
-              "right": [
-                {
-                  "id": "r",
-                  "t": "const",
-                  "n": 6
-                }
-              ],
-              "moves": [
-                {
-                  "id": "d",
-                  "from": "div",
-                  "to": "mul",
-                  "n": 4,
-                  "why": "两边同时乘 4"
-                }
-              ]
-            }
-          },
-          {
-            "id": "T5",
-            "kind": "flip",
-            "pill": "过桥就变号",
-            "title": "过桥就变号",
+          "solo": {
             "rows": [
-              {
-                "from": "＋5",
-                "to": "−5",
-                "calc": "12 − 5",
-                "res": "7"
-              },
-              {
-                "from": "−4",
-                "to": "＋4",
-                "calc": "7 + 4",
-                "res": "11"
-              },
-              {
-                "from": "×3",
-                "to": "÷3",
-                "calc": "12 ÷ 3",
-                "res": "4"
-              },
-              {
-                "from": "÷5",
-                "to": "×5",
-                "calc": "2 × 5",
-                "res": "10"
-              }
-            ],
-            "why": [
-              "过桥就变号",
-              "加↔减、乘↔除",
-              "同一边换位置不变号"
+              { "from": "＋6", "to": "−6", "calc": "14 − 6", "res": "8" },
+              { "from": "×4", "to": "÷4", "calc": "28 ÷ 4", "res": "7" }
             ],
             "steps": [
-              {
-                "q": "＋5 跨过 = 变成什么？",
-                "opts": [
-                  "−5",
-                  "＋5",
-                  "×5"
-                ],
-                "ok": "−5",
-                "tip": "加过桥变减"
-              },
-              {
-                "q": "÷5 跨过 = 变成什么？",
-                "opts": [
-                  "×5",
-                  "÷5",
-                  "−5"
-                ],
-                "ok": "×5",
-                "tip": "除过桥变乘"
-              },
-              {
-                "q": "同一边把 −5 挪到后面，变不变号？",
-                "opts": [
-                  "不变号",
-                  "变 ＋5"
-                ],
-                "ok": "不变号",
-                "tip": "只有跨桥才变号"
-              }
-            ],
-            "solo": {
-              "rows": [
-                {
-                  "from": "＋6",
-                  "to": "−6",
-                  "calc": "14 − 6",
-                  "res": "8"
-                },
-                {
-                  "from": "×4",
-                  "to": "÷4",
-                  "calc": "28 ÷ 4",
-                  "res": "7"
-                }
-              ],
-              "steps": [
-                {
-                  "q": "＋6 跨过 = 变成什么？",
-                  "opts": [
-                    "−6",
-                    "＋6"
-                  ],
-                  "ok": "−6",
-                  "tip": "加过桥变减"
-                },
-                {
-                  "q": "×4 跨过 = 变成什么？",
-                  "opts": [
-                    "÷4",
-                    "×4"
-                  ],
-                  "ok": "÷4",
-                  "tip": "乘过桥变除"
-                }
-              ]
-            }
-          },
-          {
-            "id": "T6",
-            "kind": "calc",
-            "pill": "先搬加减",
-            "title": "先搬加减",
-            "expr": "2x + 3 = 11",
-            "x": 4,
-            "left": [
-              {
-                "id": "x",
-                "t": "var",
-                "coef": 1
-              },
-              {
-                "id": "m",
-                "t": "mul",
-                "n": 2
-              },
-              {
-                "id": "c",
-                "t": "add",
-                "n": 3
-              }
-            ],
-            "right": [
-              {
-                "id": "r",
-                "t": "const",
-                "n": 11
-              }
-            ],
-            "moves": [
-              {
-                "id": "c",
-                "from": "add",
-                "to": "sub",
-                "n": 3,
-                "why": "先两边同时减 3"
-              },
-              {
-                "id": "m",
-                "from": "mul",
-                "to": "div",
-                "n": 2,
-                "why": "再两边同时除以 2"
-              }
-            ],
-            "why": [
-              "先搬 ＋3（最外层）",
-              "跨过去变 −3 → 2x = 8",
-              "再搬 ×2 → x = 8 ÷ 2"
-            ],
-            "solo": {
-              "expr": "3x + 2 = 20",
-              "x": 6,
-              "left": [
-                {
-                  "id": "x",
-                  "t": "var",
-                  "coef": 1
-                },
-                {
-                  "id": "m",
-                  "t": "mul",
-                  "n": 3
-                },
-                {
-                  "id": "c",
-                  "t": "add",
-                  "n": 2
-                }
-              ],
-              "right": [
-                {
-                  "id": "r",
-                  "t": "const",
-                  "n": 20
-                }
-              ],
-              "moves": [
-                {
-                  "id": "c",
-                  "from": "add",
-                  "to": "sub",
-                  "n": 2,
-                  "why": "先两边同时减 2"
-                },
-                {
-                  "id": "m",
-                  "from": "mul",
-                  "to": "div",
-                  "n": 3,
-                  "why": "再两边同时除以 3"
-                }
-              ]
-            }
-          },
-          {
-            "id": "T7",
-            "kind": "calc",
-            "pill": "先搬加减",
-            "title": "先搬加减",
-            "expr": "x ÷ 3 − 2 = 4",
-            "x": 18,
-            "left": [
-              {
-                "id": "x",
-                "t": "var",
-                "coef": 1
-              },
-              {
-                "id": "d",
-                "t": "div",
-                "n": 3
-              },
-              {
-                "id": "c",
-                "t": "sub",
-                "n": 2
-              }
-            ],
-            "right": [
-              {
-                "id": "r",
-                "t": "const",
-                "n": 4
-              }
-            ],
-            "moves": [
-              {
-                "id": "c",
-                "from": "sub",
-                "to": "add",
-                "n": 2,
-                "why": "先两边同时加 2"
-              },
-              {
-                "id": "d",
-                "from": "div",
-                "to": "mul",
-                "n": 3,
-                "why": "再两边同时乘 3"
-              }
-            ],
-            "why": [
-              "先搬 −2（最外层）",
-              "跨过去变 ＋2 → x ÷ 3 = 6",
-              "再搬 ÷3 → x = 6 × 3 = 18"
-            ],
-            "solo": {
-              "expr": "x ÷ 2 − 3 = 2",
-              "x": 10,
-              "left": [
-                {
-                  "id": "x",
-                  "t": "var",
-                  "coef": 1
-                },
-                {
-                  "id": "d",
-                  "t": "div",
-                  "n": 2
-                },
-                {
-                  "id": "c",
-                  "t": "sub",
-                  "n": 3
-                }
-              ],
-              "right": [
-                {
-                  "id": "r",
-                  "t": "const",
-                  "n": 2
-                }
-              ],
-              "moves": [
-                {
-                  "id": "c",
-                  "from": "sub",
-                  "to": "add",
-                  "n": 3,
-                  "why": "先两边同时加 3"
-                },
-                {
-                  "id": "d",
-                  "from": "div",
-                  "to": "mul",
-                  "n": 2,
-                  "why": "再两边同时乘 2"
-                }
-              ]
-            }
+              { "q": "＋6 跨过 = 变成什么？", "opts": ["−6", "＋6"], "ok": "−6", "tip": "加过桥变减" },
+              { "q": "×4 跨过 = 变成什么？", "opts": ["÷4", "×4"], "ok": "÷4", "tip": "乘过桥变除" }
+            ]
           }
-        ]
+        },
+        {
+          "id": "T6", "kind": "drag", "pill": "先搬加减", "title": "先搬加减", "expr": "2x ＋ 3 = 11",
+          "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "m", "t": "mul", "n": 2 }, { "id": "c", "t": "add", "n": 3 }],
+          "right": [{ "id": "r", "t": "const", "n": 11 }],
+          "moves": ["c", "m"], "x": 4, "coach": "先搬 ＋3，再搬 ×2",
+          "calc": { "q": "x = 8 ÷ 2 = ?", "opts": ["4", "6", "8", "2"], "ok": "4" },
+          "why": ["＋3 挡住 x", "先搬 ＋3 → −3", "再搬 ×2 → ÷2"],
+          "solo": {
+            "expr": "3x ＋ 2 = 20",
+            "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "m", "t": "mul", "n": 3 }, { "id": "c", "t": "add", "n": 2 }],
+            "right": [{ "id": "r", "t": "const", "n": 20 }],
+            "moves": ["c", "m"], "x": 6, "coach": "换你了",
+            "calc": { "q": "x = 18 ÷ 3 = ?", "opts": ["6", "18", "24", "3"], "ok": "6" }
+          }
+        },
+        {
+          "id": "T7", "kind": "drag", "pill": "先搬加减", "title": "先搬加减", "expr": "x ÷ 3 − 2 = 4",
+          "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "d", "t": "div", "n": 3 }, { "id": "c", "t": "sub", "n": 2 }],
+          "right": [{ "id": "r", "t": "const", "n": 4 }],
+          "moves": ["c", "d"], "x": 18, "coach": "先搬 −2，再搬 ÷3",
+          "calc": { "q": "x = 6 × 3 = ?", "opts": ["18", "9", "2", "12"], "ok": "18" },
+          "why": ["−2 挡住 x", "先搬 −2 → ＋2", "再搬 ÷3 → ×3"],
+          "solo": {
+            "expr": "x ÷ 2 − 3 = 2",
+            "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "d", "t": "div", "n": 2 }, { "id": "c", "t": "sub", "n": 3 }],
+            "right": [{ "id": "r", "t": "const", "n": 2 }],
+            "moves": ["c", "d"], "x": 10, "coach": "换你了",
+            "calc": { "q": "x = 5 × 2 = ?", "opts": ["10", "7", "3", "25"], "ok": "10" }
+          }
+        }
+      ]
+    },
+    "levels": [
+      {
+        "id": "A3-1", "pill": "加变减", "nm": "加变减",
+        "story": { "item": "苹果", "deal": "又放进 7 个，现在 15 个", "ask": "原来有几个？" },
+        "expr": "x ＋ 7 = 15", "ans": 8,
+        "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "c", "t": "add", "n": 7 }],
+        "right": [{ "id": "r", "t": "const", "n": 15 }],
+        "wrongs": [[22, "咦？该减不该加 —— 15 ＋ 7 了"], [7, "咦？差一点点"], [105, "咦？加变乘了"]],
+        "why": "15 − 7 = 8，代回 8 ＋ 7 = 15 ✓", "hint": "跨过 = 就变成 −7"
+      },
+      {
+        "id": "A3-2", "pill": "减变加", "nm": "减变加",
+        "story": { "item": "铅笔", "deal": "用掉 7 支，还剩 15 支", "ask": "原来有几支？" },
+        "expr": "x − 7 = 15", "ans": 22,
+        "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "c", "t": "sub", "n": 7 }],
+        "right": [{ "id": "r", "t": "const", "n": 15 }],
+        "wrongs": [[8, "咦？该加不该减 —— 15 − 7 了"], [29, "咦？7 加了两遍"], [105, "咦？减变乘了"]],
+        "why": "15 ＋ 7 = 22，代回 22 − 7 = 15 ✓", "hint": "跨过 = 就变成 ＋7"
+      },
+      {
+        "id": "A3-3", "pill": "乘变除", "nm": "乘变除",
+        "story": { "item": "糖果", "deal": "5 袋一样多，共 45 颗", "ask": "每袋几颗？" },
+        "expr": "5x = 45", "ans": 9,
+        "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "m", "t": "mul", "n": 5 }],
+        "right": [{ "id": "r", "t": "const", "n": 45 }],
+        "wrongs": [[50, "咦？45 ＋ 5 了"], [225, "咦？45 × 5 了"], [40, "咦？45 − 5 了"]],
+        "why": "45 ÷ 5 = 9，代回 5 × 9 = 45 ✓", "hint": "跨过 = 就变成 ÷5"
+      },
+      {
+        "id": "A3-4", "pill": "除变乘", "nm": "除变乘",
+        "story": { "item": "跳绳", "deal": "5 人平分，每人 9 根", "ask": "一共几根？" },
+        "expr": "x ÷ 5 = 9", "ans": 45,
+        "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "d", "t": "div", "n": 5 }],
+        "right": [{ "id": "r", "t": "const", "n": 9 }],
+        "wrongs": [[14, "咦？9 ＋ 5 了"], [4, "咦？9 − 5 了"], [9, "咦？还要乘回 5"]],
+        "why": "9 × 5 = 45，代回 45 ÷ 5 = 9 ✓", "hint": "跨过 = 就变成 ×5"
+      },
+      {
+        "id": "A3-5", "pill": "先搬加减", "nm": "先搬加减",
+        "story": { "item": "苹果箱", "deal": "3 箱又 4 个，共 19 个", "ask": "每箱几个？" },
+        "expr": "3x ＋ 4 = 19", "ans": 5,
+        "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "m", "t": "mul", "n": 3 }, { "id": "c", "t": "add", "n": 4 }],
+        "right": [{ "id": "r", "t": "const", "n": 19 }],
+        "wrongs": [[23, "咦？先 19 − 4 ＝ 15，再 ÷ 3"], [15, "咦？还差一步 ÷3"], [19, "咦？忘了先减 4"]],
+        "why": "19 − 4 = 15，15 ÷ 3 = 5，代回 3 × 5 ＋ 4 = 19 ✓", "hint": "先 19 − 4 ＝ 15，再 15 ÷ 3"
+      },
+      {
+        "id": "A3-6", "pill": "先搬加减", "nm": "先搬加减",
+        "story": { "item": "图书", "deal": "3 层一样多，拿走 4 本，剩 11 本", "ask": "每层几本？" },
+        "expr": "3x − 4 = 11", "ans": 5,
+        "left": [{ "id": "x", "t": "var", "coef": 1 }, { "id": "m", "t": "mul", "n": 3 }, { "id": "c", "t": "sub", "n": 4 }],
+        "right": [{ "id": "r", "t": "const", "n": 11 }],
+        "wrongs": [[15, "咦？先 11 ＋ 4 ＝ 15，再 ÷3"], [7, "咦？11 − 4 了"], [25, "咦？11 ＋ 4 没除"]],
+        "why": "11 ＋ 4 = 15，15 ÷ 3 = 5，代回 3 × 5 − 4 = 11 ✓", "hint": "先 11 ＋ 4 ＝ 15，再 15 ÷ 3"
       }
-    };
+    ]
+  };
 
   var LEVELS = FALLBACK.levels;
   var TRAIN = FALLBACK.training;
 
-  /* ================= 存档（AX-21） ================= */
+  /* ================= 存档（AX-21 / AX-22） ================= */
   var K_DONE = 'a3.done', K_STARS = 'a3.stars', K_TRAIN = 'a3.train';
   function sget(k, d) {
     try { if (window.MM) return window.MM.get(k, d); var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }
     catch (e) { return d; }
   }
   function sset(k, v) {
-    try { if (window.MM) return window.MM.set(k, v); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    try { if (window.MM) return window.MM.set(k, v); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { }
   }
   var DONE = sget(K_DONE, []); if (!(DONE instanceof Array)) DONE = [];
   var STARS = sget(K_STARS, {}); if (!STARS || typeof STARS !== 'object') STARS = {};
   var PASS = sget(K_TRAIN, []); if (!(PASS instanceof Array)) PASS = [];
-
-  function trainAll() { return TRAIN.cards && PASS.length >= TRAIN.cards.length; }
+  function trainAll() { return !!TRAIN.cards && PASS.length >= TRAIN.cards.length; }
   function firstUnfinishedCard() {
     for (var i = 0; i < (TRAIN.cards || []).length; i++) if (PASS.indexOf(TRAIN.cards[i].id) < 0) return i;
     return 0;
@@ -976,33 +216,31 @@
     p0: $('p0'), pTrain: $('pTrain'), p1: $('p1'), ver: $('ver'), p0line: $('p0line'),
     btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'),
     trainBack: $('trainBack'), trainPill: $('trainPill'), trainStagePill: $('trainStagePill'),
-    trainSteps: $('trainSteps'), tTitle: $('tTitle'), tOrig: $('tOrig'), tNow: $('tNow'),
-    tPair: $('tPair'), tTraces: $('tTraces'), tBody: $('tBody'), tFeedback: $('tFeedback'),
-    tNext: $('tNext'), tSkip: $('tSkip'),
-    btnBack: $('btnBack'), lvPill: $('lvPill'), stars: $('stars'), receipt: $('receipt'),
-    stepbar: $('stepbar'), lvLamp: $('lvLamp'), bankL: $('bankL'), bankR: $('bankR'),
-    dropHint: $('dropHint'), traces: $('traces'),
-    pCheck: $('pCheck'), checkQ: $('checkQ'), checkOpts: $('checkOpts'),
-    pCalc: $('pCalc'), calcQ: $('calcQ'), calcOpts: $('calcOpts'),
-    pVerify: $('pVerify'), verifyQ: $('verifyQ'), verOpts: $('verOpts'),
-    feedback: $('feedback'), btnUndo: $('btnUndo'), btnReset: $('btnReset'),
-    btnHint: $('btnHint'), btnNext: $('btnNext')
+    trainSteps: $('trainSteps'), tTitle: $('tTitle'), tExpr: $('tExpr'), tBridge: $('tBridge'),
+    tBankL: $('tBankL'), tBankR: $('tBankR'), tCoach: $('tCoach'), tTraces: $('tTraces'),
+    tBody: $('tBody'), tFeedback: $('tFeedback'), tActions: $('tActions'), tNext: $('tNext'), tSkip: $('tSkip'),
+    btnBack: $('btnBack'), lvPill: $('lvPill'), stars: $('stars'), lvLamp: $('lvLamp'),
+    receipt: $('receipt'), qExpr: $('qExpr'), qAns: $('qAns'), keypad: $('keypad'),
+    feedback: $('feedback'), btnReset: $('btnReset'), btnHint: $('btnHint'), btnNext: $('btnNext')
   };
 
   /* ================= 状态 ================= */
   var S = {
-    i: 0, L: null, phase: 'check',
-    left: [], right: [], unit: '0', parenL: false, parenR: false,
-    hist: [], traces: [], stars: 3, errors: 0, hintUsed: false, drag: null,
-    train: { i: 0, card: null, stage: 'see', step: 0, steps: [], cardDone: false, stageDone: false }
+    i: 0, L: null,
+    input: '', done: false, stars: 3, errors: 0, hintUsed: false, judgeT: null, judged: '',
+    train: {
+      i: 0, card: null, stage: 'see', step: 0, steps: [],
+      tLeft: [], tRight: [], tUnit: '0', parenL: false, parenR: false,
+      ordL: [], ordR: [],
+      moveIdx: 0, traces: [], cardDone: false, drag: null
+    }
   };
-  var PHASES = ['check', 'move', 'calc', 'verify'];
 
   /* ================= 小工具 ================= */
   var SIG = { add: '＋', sub: '−', mul: '×', div: '÷' };
   var OPP = { add: 'sub', sub: 'add', mul: 'div', div: 'mul' };
-  function clone(list) { return list.map(function (o) { var c = {}; for (var k in o) c[k] = o[k]; return c; }); }
-  function hasVar(list) { return list.some(function (t) { return t.t === 'var'; }); }
+  function clone(list) { return (list || []).map(function (o) { var c = {}; for (var k in o) c[k] = o[k]; return c; }); }
+  function hasVar(list) { return (list || []).some(function (t) { return t.t === 'var'; }); }
   function termText(t) {
     if (t.t === 'var') { var c = t.coef || 1; return (t.neg ? '−' : '') + (c === 1 ? 'x' : c + 'x'); }
     if (t.t === 'const') return (t.neg ? '−' : '') + t.n;
@@ -1023,18 +261,63 @@
     return out;
   }
   function tmpTxt(list) { return chips(list).map(function (c) { return c.text; }).join(' '); }
-  function sideText(side) {
-    if (!side.length) return S.unit;
+  /* ---- 同侧换位（v0.14.0）：只改“写法顺序”，不动数据数组，所以求值/判定一点不变 ---- */
+  function chipTexts(cs) {
+    return cs.map(function (c, i) {
+      var t = c.text, isOp = /^[＋−×÷]\s/.test(t);
+      if (i === 0) return isOp ? t.replace(/^＋\s/, '') : t;
+      if (isOp) return t;
+      return (t.charAt(0) === '−') ? t : ('＋ ' + t);
+    });
+  }
+  function ordOf(sideName) { return sideName === 'left' ? S.train.ordL : S.train.ordR; }
+  function orderedChips(side, ord) {
+    var cs = chips(side);
+    if (!ord || !ord.length) return cs;
+    var idx = {};
+    ord.forEach(function (id, i) { idx[id] = i; });
+    var rank = function (c) { return idx[c.id] === undefined ? 999 : idx[c.id]; };
+    return cs.slice().sort(function (a, b) { return rank(a) - rank(b); });
+  }
+  function joinChips(cs) { return chipTexts(cs).join(' '); }
+  /* 能不能在“同一个加减小队”里换位：乘除项要贴着 x，不参与换位 */
+  function reorderable(side) {
+    for (var i = 0; i < (side || []).length; i++) {
+      var t = side[i];
+      if (t.t === 'mul' && i > 0 && side[i - 1].t === 'var') continue;   /* ×3 与 x 合成一张卡 */
+      if (t.t === 'mul' || t.t === 'div') return false;
+    }
+    return true;
+  }
+  function syncOrd() {
+    S.train.ordL = chips(S.train.tLeft).map(function (c) { return c.id; });
+    S.train.ordR = chips(S.train.tRight).map(function (c) { return c.id; });
+  }
+  function applyReorder(sideName, chipId, targetIdx) {
+    var side = sideName === 'left' ? S.train.tLeft : S.train.tRight;
+    var ids = orderedChips(side, ordOf(sideName)).map(function (c) { return c.id; });
+    var from = ids.indexOf(chipId);
+    if (from < 0) return false;
+    var to = Math.max(0, Math.min(targetIdx, ids.length - 1));
+    if (to === from) return false;
+    var next = ids.slice();
+    next.splice(from, 1);
+    next.splice(to, 0, chipId);
+    if (sideName === 'left') S.train.ordL = next; else S.train.ordR = next;
+    return true;
+  }
+  function sideText(side, ord) {
+    if (!side.length) return S.train.tUnit;
     var md = -1;
     for (var i = 0; i < side.length; i++) {
       if (side[i].t === 'mul' || side[i].t === 'div') { md = i; break; }
     }
     if (md > 1) return '(' + tmpTxt(side.slice(0, md)) + ') ' + tmpTxt(side.slice(md));
-    return tmpTxt(side);
+    return joinChips(orderedChips(side, ord));
   }
   function sideValue(side, xv) {
     var v = 0;
-    side.forEach(function (t) {
+    (side || []).forEach(function (t) {
       if (t.t === 'var') v = xv * (t.coef || 1) * (t.neg ? -1 : 1);
       else if (t.t === 'const') v = (t.neg ? -1 : 1) * t.n;
       else if (t.t === 'add') v = v + t.n;
@@ -1044,33 +327,37 @@
     });
     return v;
   }
-  function bareVarSide(side) {
-    return side.length === 1 && side[0].t === 'var' && (side[0].coef || 1) === 1 && !side[0].neg;
-  }
-  function solvedSide() {
-    if (bareVarSide(S.left) && !hasVar(S.right) && S.right.length) return 'left';
-    if (bareVarSide(S.right) && !hasVar(S.left) && S.left.length) return 'right';
-    return null;
-  }
-  function numSide() { return bareVarSide(S.left) ? S.right : S.left; }
-  function say(kind, title, why) {
-    el.feedback.className = 'feedback ' + kind;
-    el.feedback.innerHTML = '<span class="big">' + title + '</span>' + (why ? '<span class="why">' + why + '</span>' : '');
-  }
-  function clearSay() { el.feedback.className = 'feedback'; el.feedback.innerHTML = ''; }
-  function show(id) {
-    [el.p0, el.pTrain, el.p1].forEach(function (x) { if (x) x.classList.toggle('on', x.id === id); });
-    try { window.scrollTo(0, 0); } catch (e) {}
-  }
+  function fmt(v) { return String(Math.round(v * 1e6) / 1e6); }
   function uniq(list) {
     var seen = {}, out = [];
     list.forEach(function (v) { var k = String(v); if (seen[k]) return; seen[k] = 1; out.push(k); });
     return out;
   }
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-  function fmt(v) { return String(Math.round(v * 1e6) / 1e6); }
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function sayTo(node, kind, big, why) {
+    if (!node) return;
+    node.className = 'feedback ' + kind;
+    node.innerHTML = '<span class="big">' + big + '</span>' + (why ? '<span class="why">' + why + '</span>' : '');
+  }
+  function clearSay(node) { if (node) { node.className = 'feedback'; node.innerHTML = ''; } }
+  function pulse(node, cls) {
+    if (!node) return;
+    node.classList.remove(cls || 'pop');
+    void node.offsetWidth;
+    node.classList.add(cls || 'pop');
+    setTimeout(function () { node.classList.remove(cls || 'pop'); }, 520);
+  }
 
-  /* ================= P0 ================= */
+  /* ================= 屏幕 ================= */
+  function show(id) {
+    [el.p0, el.pTrain, el.p1].forEach(function (x) { if (x) x.classList.toggle('on', x.id === id); });
+    try { window.scrollTo(0, 0); } catch (e) { }
+  }
+
+  /* ================= P0 开始页 ================= */
   function firstUnfinishedLevel() {
     for (var i = 0; i < LEVELS.length; i++) if (DONE.indexOf(LEVELS[i].id) < 0) return i;
     return 0;
@@ -1078,13 +365,13 @@
   function renderP0() {
     var all = trainAll();
     var n = (TRAIN.cards || []).length;
+    if (window.GRADES && window.GRADES.appVersion) el.ver.textContent = window.GRADES.appVersion;
     el.btnStart.textContent = all
-      ? (DONE.length ? '▶ 继续第 ' + (firstUnfinishedLevel() + 1) + ' 关' : '▶ 开始过桥')
+      ? (DONE.length >= LEVELS.length ? '↺ 再来一轮' : (DONE.length ? '▶ 继续第 ' + (firstUnfinishedLevel() + 1) + ' 关' : '▶ 开始过桥'))
       : '🎓 学一学 ' + PASS.length + '/' + n;
-    el.btnStart.onclick = function () { if (!all) openTrain(firstUnfinishedCard()); else startLevel(firstUnfinishedLevel()); };
     el.p0line.innerHTML = all
-      ? '把挡住 x 的东西拖过 <b>= 桥</b>，跨过去就变号。'
-      : '先学完 <b>' + n + ' 张卡</b>，再来过桥。';
+      ? '训练学完了！正式关直接写 <b>x = ?</b>'
+      : '先在训练里把项拖过 <b>= 桥</b>，学会变号；正式关直接算答案。';
 
     el.lvgrid.innerHTML = '';
     LEVELS.forEach(function (L, idx) {
@@ -1103,267 +390,145 @@
       };
       el.lvgrid.appendChild(b);
     });
-    if (window.GRADES && window.GRADES.appVersion) el.ver.textContent = window.GRADES.appVersion;
   }
 
-  /* ================= 训练 ================= */
-  function trainSteps(card, useSolo) {
-    var d = (useSolo && card.solo) ? card.solo : card;
-    if (card.kind === 'flip') return (d.steps || []).slice();
-    var ans = Number(d.x);
-    var out = [];
-    (d.moves || []).forEach(function (m) {
-      var fromTxt = SIG[m.from] + m.n, toTxt = SIG[m.to] + m.n;
-      out.push({ q: '谁挡住 x？', opts: shuffle(uniq([fromTxt, toTxt, SIG[m.from] + (m.n + 1)])), ok: fromTxt, tip: fromTxt + ' 挡着 x，先搬它' });
-      out.push({ q: '跨过 = 变成什么？', opts: shuffle(uniq([toTxt, fromTxt, SIG[m.to] + (m.n + 1)])), ok: toTxt, tip: '跨过桥就变号：' + fromTxt + ' → ' + toTxt });
-    });
-    out.push({ q: 'x = ?', opts: shuffle(uniq([fmt(ans), fmt(ans + 1), fmt(ans - 1), fmt(ans * 10)])), ok: fmt(ans), tip: '跨完桥算出来：x = ' + ans });
-    return out;
+  /* ================= 训练（①②③） ================= */
+  function trainData(solo) { var c = S.train.card; return (solo && c.solo) ? c.solo : c; }
+  function resetTrain(solo) {
+    var d = trainData(solo);
+    S.train.tLeft = clone(d.left);
+    S.train.tRight = clone(d.right);
+    S.train.tUnit = '0'; S.train.parenL = false; S.train.parenR = false;
+    S.train.moveIdx = 0; S.train.traces = [];
+    syncOrd();
   }
   function openTrain(idx) {
-    S.train = { i: Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1)), card: null, stage: 'see', step: 0, steps: [], cardDone: false, stageDone: false };
-    S.train.card = TRAIN.cards[S.train.i];
-    S.train.steps = trainSteps(S.train.card, false);
-    el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = '';
+    idx = Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1));
+    var c = TRAIN.cards[idx];
+    S.train = {
+      i: idx, card: c, stage: 'see', step: 0,
+      steps: c.kind === 'flip' ? (c.steps || []).slice() : [],
+      tLeft: [], tRight: [], tUnit: '0', parenL: false, parenR: false,
+      ordL: [], ordR: [],
+      moveIdx: 0, traces: [], cardDone: false, drag: null
+    };
+    resetTrain(false);
+    clearSay(el.tFeedback);
     show('pTrain');
     renderTrain();
-  }
-  function renderTrainExpr() {
-    var c = S.train.card, st = S.train.stage;
-    if (!c) return;
-    var d = (st === 'solo' && c.solo) ? c.solo : c;
-    if (c.kind === 'flip') {
-      el.tOrig.hidden = true; el.tNow.hidden = true;
-      el.tPair.hidden = false;
-      el.tPair.innerHTML = (d.rows || []).map(function (r) {
-        return '<span class="pb">' + r.from + '</span><span class="pb to">→ ' + r.to + '</span>' +
-          '<span class="calc">' + r.calc + '</span><span class="res">= ' + r.res + '</span>';
-      }).join('');
-      el.tTraces.hidden = true;
-      return;
-    }
-    el.tPair.hidden = true;
-    el.tOrig.hidden = false; el.tNow.hidden = false;
-    el.tOrig.textContent = '原题：' + c.expr;
-    var done = !!(S.train.cardDone || S.train.stageDone);
-    el.tNow.textContent = done ? ('x = ' + d.x) : d.expr;
-    el.tTraces.hidden = true;
   }
   function renderTrain() {
     var c = S.train.card, st = S.train.stage;
     if (!c) return;
-    var act = document.querySelector('#pTrain .actions');
-    if (act) act.hidden = (st !== 'see');
+    var flip = c.kind === 'flip';
+    var d = trainData(st === 'solo');
     el.trainPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
     el.trainStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
-    [].forEach.call(el.trainSteps.querySelectorAll('.sdot'), function (d) {
-      var k = d.dataset.s;
-      d.classList.toggle('on', k === st);
-      d.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
+    [].forEach.call(el.trainSteps.querySelectorAll('.sdot'), function (p) {
+      var k = p.dataset.s;
+      p.classList.toggle('on', k === st);
+      p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
     });
     el.tTitle.textContent = c.pill || c.title;
-    renderTrainExpr();
+    el.tExpr.hidden = flip;
+    el.tExpr.classList.toggle('dim', st !== 'see');
+    /* AX-20 数据与显示成对切换：③自己来 顶上原题要换成新题 */
+    if (!flip) el.tExpr.textContent = (st === 'solo' && d.expr) ? d.expr : c.expr;
+    el.tBridge.hidden = flip || st === 'see';
+    el.tActions.hidden = st !== 'see';
+    el.tNext.textContent = '跟我做 →';
+    el.tCoach.textContent = '';
+    el.tTraces.hidden = true;
     el.tBody.innerHTML = '';
 
     if (st === 'see') {
       var ul = document.createElement('ul');
       ul.className = 'twhy';
       (c.why || []).forEach(function (t) { var li = document.createElement('li'); li.innerHTML = t; ul.appendChild(li); });
+      if (flip) { el.tBody.appendChild(pairBox(c.rows || [])); }
       el.tBody.appendChild(ul);
-      el.tNext.hidden = false; el.tNext.textContent = '跟我做';
       return;
     }
-    var step = S.train.steps[S.train.step];
-    if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
-    var q = document.createElement('p');
-    q.className = 'tq'; q.textContent = (S.train.step + 1) + '. ' + step.q;
-    el.tBody.appendChild(q);
-    var box = document.createElement('div');
-    box.className = 'opts';
-    el.tBody.appendChild(box);
-    step.opts.forEach(function (v) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'opt'; b.textContent = v;
-      b.onclick = function () { trainAnswer(v, b); };
-      box.appendChild(b);
-    });
-    el.tNext.hidden = true;
-  }
-  function trainAnswer(v, btn) {
-    var step = S.train.steps[S.train.step];
-    if (!step) return;
-    if (String(v) === String(step.ok)) {
-      if (btn) btn.classList.add('right');
-      var last = S.train.step >= S.train.steps.length - 1;
-      var card = S.train.card;
-      if (last) {
-        if (S.train.stage === 'guided') {
-          S.train.stageDone = true;
-          renderTrainExpr();
-          S.train.stage = 'solo'; S.train.step = 0;
-          S.train.steps = trainSteps(card, true);
-          el.tFeedback.className = 'feedback ok';
-          el.tFeedback.innerHTML = '<span class="big">换一题，你来！</span>';
-          setTimeout(function () { S.train.stageDone = false; renderTrain(); }, 1200);
-        } else {
-          S.train.cardDone = true;
-          renderTrainExpr();
-          el.tNext.hidden = true;
-          if (PASS.indexOf(card.id) < 0) { PASS.push(card.id); sset(K_TRAIN, PASS); }
-          if (trainAll()) {
-            el.tFeedback.className = 'feedback ok';
-            el.tFeedback.innerHTML = '<span class="big">🎉 学会啦！开始过桥</span>';
-            setTimeout(function () { startLevel(0); }, 1400);
-          } else {
-            el.tFeedback.className = 'feedback ok';
-            el.tFeedback.innerHTML = '<span class="big">这张过了</span>';
-            setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1400);
-          }
-        }
-      } else {
-        S.train.step++;
-        el.tFeedback.className = 'feedback ok';
-        el.tFeedback.innerHTML = '<span class="big">对！</span>';
-        setTimeout(renderTrain, 420);
+    if (flip) {
+      el.tBody.appendChild(pairBox(d.rows || []));
+      var step = S.train.steps[S.train.step];
+      if (step) {
+        var q = document.createElement('p'); q.className = 'tq'; q.textContent = (S.train.step + 1) + '. ' + step.q;
+        el.tBody.appendChild(q);
+        var box = document.createElement('div'); box.className = 'opts';
+        step.opts.forEach(function (v) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'opt'; b.textContent = v;
+          b.onclick = function () { trainAnswer(v, b); };
+          box.appendChild(b);
+        });
+        el.tBody.appendChild(box);
       }
       return;
     }
-    if (btn) { btn.classList.add('wrong'); setTimeout(function () { btn.classList.remove('wrong'); }, 400); }
-    el.tFeedback.className = 'feedback no';
-    el.tFeedback.innerHTML = '<span class="big">再想想</span><span class="why">' + (step.tip || '') + '</span>';
+    renderTrainBanks();
+    el.tCoach.textContent = coachText(d);
+    if (S.train.traces.length) { el.tTraces.hidden = false; el.tTraces.textContent = S.train.traces.join('　→　'); }
+    if (S.train.moveIdx >= (d.moves || []).length) renderTrainCalc(d);
   }
-  function trainNext() {
-    if (S.train.stage === 'see') {
-      S.train.stage = 'guided'; S.train.step = 0;
-      el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = '';
-      renderTrain();
-      return;
-    }
-    openTrain(firstUnfinishedCard());
+  function coachText(d) {
+    var next = (d.moves || [])[S.train.moveIdx];
+    if (!next) return d.coach || '';
+    if (S.train.moveIdx === 0) return d.coach || '';
+    var t = null;
+    S.train.tLeft.forEach(function (x) { if (x.id === next) t = x; });
+    return t ? ('再搬 ' + termText(t)) : '';
   }
-
-  /* ================= 主屏 ================= */
-  function startLevel(idx) {
-    S.i = Math.max(0, Math.min(idx, LEVELS.length - 1));
-    S.L = LEVELS[S.i];
-    S.left = clone(S.L.left); S.right = clone(S.L.right);
-    S.unit = '0'; S.parenL = false; S.parenR = false;
-    S.phase = 'check'; S.hist = []; S.traces = [];
-    S.stars = 3; S.errors = 0; S.hintUsed = false; S.drag = null;
-    clearSay();
-    show('p1');
-    render();
-    say('tip', '第 ' + (S.i + 1) + ' 关', S.L.hint || '');
-  }
-  function snapshot() { return { left: clone(S.left), right: clone(S.right), unit: S.unit, parenL: S.parenL, parenR: S.parenR, traces: S.traces.slice() }; }
-  function restore(s) { S.left = clone(s.left); S.right = clone(s.right); S.unit = s.unit; S.parenL = s.parenL; S.parenR = s.parenR; S.traces = s.traces.slice(); }
-  function pushHist() { S.hist.push(snapshot()); if (S.hist.length > 40) S.hist.shift(); }
-
-  function renderStars() {
-    var h = '';
-    for (var i = 0; i < 3; i++) h += i < S.stars ? '⭐' : '<span class="off">⭐</span>';
-    el.stars.innerHTML = h;
-  }
-  function render() {
-    var L = S.L;
-    if (!L) return;
-    el.lvPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
-    el.lvLamp.textContent = L.pill || '';
-    renderStars();
-    el.receipt.innerHTML = '<b>' + L.story.item + '</b>：' + L.story.deal + '　<b>' + L.story.ask + '</b>';
-
-    var cur = PHASES.indexOf(S.phase);
-    [].forEach.call(el.stepbar.querySelectorAll('.sdot'), function (d) {
-      var i = PHASES.indexOf(d.dataset.s);
-      d.classList.toggle('done', S.phase === 'done' || i < cur);
-      d.classList.toggle('on', i === cur);
+  function pairBox(rows) {
+    var box = document.createElement('div');
+    box.className = 'pairbox';
+    rows.forEach(function (r) {
+      box.innerHTML += '<span class="pb">' + r.from + '</span><span class="pb to">→ ' + r.to + '</span>' +
+        '<span class="calc">' + r.calc + '</span><span class="res">= ' + r.res + '</span>';
     });
-
-    renderBanks();
-    el.traces.hidden = !S.traces.length;
-    el.traces.textContent = S.traces.join('　→　');
-
-    el.pCheck.hidden = S.phase !== 'check';
-    el.pCalc.hidden = S.phase !== 'calc';
-    el.pVerify.hidden = S.phase !== 'verify';
-    el.btnNext.hidden = S.phase !== 'done';
-    el.btnNext.textContent = (S.i + 1 < LEVELS.length) ? '下一关 →' : '全部完成 🎉';
-    el.dropHint.textContent = S.phase === 'move' ? '把挡住 x 的项拖到桥的另一边' : '';
-
-    if (S.phase === 'check') {
-      var m0 = (L.moves || [])[0] || {};
-      var right = (SIG[m0.from] || '') + m0.n;
-      el.checkQ.textContent = '谁挡住 x？要先把哪一项搬过桥？';
-      el.checkOpts.innerHTML = '';
-      shuffle(uniq([right, SIG[m0.from] + (m0.n + 1), 'x'])).forEach(function (v) {
-        if (!v) return;
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'opt'; b.textContent = v;
-        b.onclick = function () { ansCheck(v, b, right); };
-        el.checkOpts.appendChild(b);
-      });
-    }
-    if (S.phase === 'calc') {
-      var val = sideValue(numSide(), 0);
-      el.calcQ.textContent = 'x = ' + sideText(numSide()) + ' = ?';
-      el.calcOpts.innerHTML = '';
-      shuffle(uniq([fmt(val), fmt(val + 1), fmt(val - 1), fmt(val * 10)].filter(function (v) { return Number(v) >= 0; }))).forEach(function (v) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'opt'; b.textContent = v;
-        b.onclick = function () { ansCalc(v, b, fmt(val)); };
-        el.calcOpts.appendChild(b);
-      });
-    }
-    if (S.phase === 'verify') {
-      var xv = sideValue(numSide(), 0);
-      var lv = sideValue(L.left, xv), rv = sideValue(L.right, xv);
-      el.verifyQ.textContent = '把 x = ' + fmt(xv) + ' 代回原题，两边都等于 ' + fmt(lv) + ' 吗？';
-      [].forEach.call(el.verOpts.querySelectorAll('.opt'), function (b) {
-        b.classList.remove('right', 'wrong', 'dim');
-        b.onclick = function () { ansVerify(b.dataset.v, b, lv === rv); };
-      });
-    }
+    return box;
   }
-
-  /* ---------- 两岸渲染 + 拖拽 ---------- */
-  function renderBanks() {
-    [['left', el.bankL], ['right', el.bankR]].forEach(function (p) {
-      var side = p[0] === 'left' ? S.left : S.right, box = p[1];
+  function renderTrainBanks() {
+    var drill = S.train.stage !== 'see';
+    [['left', el.tBankL], ['right', el.tBankR]].forEach(function (p) {
+      var side = p[0] === 'left' ? S.train.tLeft : S.train.tRight, box = p[1];
       if (!box) return;
       box.innerHTML = '';
       box.classList.remove('over', 'drop');
       if (!side.length) {
         var e = document.createElement('div');
-        e.className = 'term locked'; e.textContent = S.unit;
+        e.className = 'term locked'; e.textContent = S.train.tUnit;
         box.appendChild(e);
         return;
       }
       var md = -1;
-      for (var mi = 0; mi < side.length; mi++) { if (side[mi].t === 'mul' || side[mi].t === 'div') { md = mi; break; } }
+      for (var mi = 0; mi < side.length; mi++) {
+        if (side[mi].t === 'mul' || side[mi].t === 'div') { md = mi; break; }
+      }
       var needParen = md > 1;
       var closeId = needParen ? side[md].id : '';
-      var cs = chips(side);
+      var ord = p[0] === 'left' ? S.train.ordL : S.train.ordR;
+      var cs = needParen ? chips(side) : orderedChips(side, ord);
+      var ctexts = chipTexts(cs);
       var paren = function (txt) { var sp = document.createElement('span'); sp.className = 'term paren'; sp.textContent = txt; return sp; };
       if (needParen) box.appendChild(paren('('));
-      cs.forEach(function (c) {
+      cs.forEach(function (c, ci) {
         if (needParen && c.id === closeId) box.appendChild(paren(')'));
         var term = null;
         side.forEach(function (t) { if (t.id === c.id) term = t; });
         var d = document.createElement('div');
         d.className = 'term' + (c.kind === 'var' || c.kind === 'coef' ? ' var' : '');
-        d.textContent = c.text;
+        d.textContent = ctexts[ci];
         d.dataset.id = c.id;
         d.dataset.side = p[0];
-        if (S.phase === 'move' && term) {
-          d.addEventListener('pointerdown', function (ev) { beginDrag(ev, d, term, p[0]); });
-        }
+        if (drill && term) d.addEventListener('pointerdown', function (ev) { beginDrag(ev, d, term, p[0]); });
         box.appendChild(d);
       });
       if (needParen && !cs.some(function (c) { return c.id === closeId; })) box.appendChild(paren(')'));
     });
   }
   function beginDrag(ev, node, term, side) {
-    if (S.phase !== 'move') return;
+    if (S.train.stage === 'see' || S.train.cardDone) return;
     ev.preventDefault();
     var ghost = node.cloneNode(true);
     ghost.classList.add('ghostTerm');
@@ -1371,13 +536,14 @@
     ghost.style.top = ev.clientY + 'px';
     document.body.appendChild(ghost);
     node.classList.add('dragging');
-    S.drag = { term: term, from: side };
+    S.train.drag = { term: term, from: side };
     function onMove(e2) {
       ghost.style.left = e2.clientX + 'px';
       ghost.style.top = e2.clientY + 'px';
       var t2 = bankAt(e2.clientX, e2.clientY);
-      el.bankL.classList.toggle('over', t2 === 'left' && !!(S.drag && S.drag.from !== 'left'));
-      el.bankR.classList.toggle('over', t2 === 'right' && !!(S.drag && S.drag.from !== 'right'));
+      var sameOk = t2 === side && reorderable(side === 'left' ? S.train.tLeft : S.train.tRight);
+      el.tBankL.classList.toggle('over', (t2 === 'left' && side !== 'left') || (sameOk && side === 'left'));
+      el.tBankR.classList.toggle('over', (t2 === 'right' && side !== 'right') || (sameOk && side === 'right'));
     }
     function onUp(e2) {
       window.removeEventListener('pointermove', onMove);
@@ -1386,16 +552,39 @@
       var target = bankAt(e2.clientX, e2.clientY);
       if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
       node.classList.remove('dragging');
-      el.bankL.classList.remove('over');
-      el.bankR.classList.remove('over');
-      var drag = S.drag; S.drag = null;
-      if (!drag || !target) return;
-      if (target === drag.from) { say('tip', '还在同一边', '只是换位置，不变号'); return; }
-      doMove(drag.term, drag.from, target);
+      el.tBankL.classList.remove('over');
+      el.tBankR.classList.remove('over');
+      S.train.drag = null;
+      if (!target) return;
+      if (target === side) { reorderHere(term, side, e2.clientX); return; }
+      doTrainMove(term, side, target);
     }
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
+  }
+  /* 同一边松手：真把卡片换到落点位置（只在加减小队里；乘除项贴着 x 不换） */
+  function reorderHere(term, sideName, x) {
+    var side = sideName === 'left' ? S.train.tLeft : S.train.tRight;
+    var box = sideName === 'left' ? el.tBankL : el.tBankR;
+    var cs = orderedChips(side, ordOf(sideName));
+    if (cs.length < 2) { sayTo(el.tFeedback, 'tip', '这一边只有一项', '不用换位置'); return; }
+    if (!reorderable(side)) { sayTo(el.tFeedback, 'tip', '乘除要贴着 x', '同一边不换队'); return; }
+    var chipId = null;
+    cs.forEach(function (c) { if (c.id === term.id) chipId = c.id; });
+    if (!chipId) return;
+    /* 落点：数一数有几张卡的中心在手指左边（正在拖的那张不算） */
+    var kids = [].slice.call(box.querySelectorAll('.term[data-id]'));
+    var at = 0;
+    kids.forEach(function (k) {
+      if (k.dataset.id === chipId) return;
+      var r = k.getBoundingClientRect();
+      if (x > r.left + r.width / 2) at++;
+    });
+    if (!applyReorder(sideName, chipId, at)) { sayTo(el.tFeedback, 'tip', '就在这儿', '没动'); return; }
+    renderTrain();
+    pulse(box, 'pop');
+    sayTo(el.tFeedback, 'ok', '啪！换了个位置', '同一边换位，不变号');
   }
   function bankAt(x, y) {
     var b = document.elementFromPoint(x, y);
@@ -1403,21 +592,26 @@
       if (b.classList && b.classList.contains('bank')) return b.dataset.side;
       b = b.parentNode;
     }
-    var rl = el.bankL.getBoundingClientRect(), rr = el.bankR.getBoundingClientRect();
+    var rl = el.tBankL.getBoundingClientRect(), rr = el.tBankR.getBoundingClientRect();
     var top = Math.min(rl.top, rr.top), bot = Math.max(rl.bottom, rr.bottom);
     if (y >= top && y <= bot) {
-      var gl = rl.left + rl.width / 2, gr = rr.left + rr.width / 2;
-      if (x < gl) return 'left';
-      if (x > gr) return 'right';
+      if (x < rl.left + rl.width / 2) return 'left';
+      if (x > rr.left + rr.width / 2) return 'right';
     }
     return null;
   }
-
-  /* ---------- 搬一项 ---------- */
-  function doMove(term, fromSide, toSide) {
-    pushHist();
-    var src = fromSide === 'left' ? S.left : S.right;
-    var dst = toSide === 'left' ? S.left : S.right;
+  function nextMoveId(d) { return (d.moves || [])[S.train.moveIdx]; }
+  function doTrainMove(term, from, to) {
+    var d = trainData(S.train.stage === 'solo');
+    var need = nextMoveId(d);
+    if (!need) return;
+    if (term.id !== need) {
+      if (term.t === 'var') sayTo(el.tFeedback, 'tip', '咦？x 要留在这边', '先把挡住它的搬走');
+      else sayTo(el.tFeedback, 'tip', '咦？先搬挡住 x 的', '一项一项来');
+      return;
+    }
+    var src = from === 'left' ? S.train.tLeft : S.train.tRight;
+    var dst = to === 'left' ? S.train.tLeft : S.train.tRight;
     var idx = -1;
     src.forEach(function (t, i) { if (t.id === term.id) idx = i; });
     if (idx < 0) return;
@@ -1427,104 +621,212 @@
     for (var k in t) nt[k] = t[k];
     if (nt.t === 'var') nt.neg = !nt.neg;
     else nt.t = OPP[nt.t];
-    S.unit = wasAdd ? '0' : '1';
-    if (!wasAdd && dst.length >= 1) { if (toSide === 'left') S.parenL = true; else S.parenR = true; }
+    S.train.tUnit = wasAdd ? '0' : '1';
+    if (!wasAdd && dst.length >= 1) { if (to === 'left') S.train.parenL = true; else S.train.parenR = true; }
     dst.push(nt);
-
-    S.traces.push(sideText(S.left) + ' = ' + sideText(S.right));
-    render();
-    say('ok', '啪！' + termText(term) + ' 过桥变 ' + termText(nt), '跨过 = 就变号');
-
-    if (solvedSide()) {
+    S.train.moveIdx++;
+    syncOrd();
+    S.train.traces.push(sideText(S.train.tLeft, S.train.ordL) + ' = ' + sideText(S.train.tRight, S.train.ordR));
+    renderTrain();
+    pulse(el.tBankR);
+    sayTo(el.tFeedback, 'ok', '啪！' + termText(t) + ' 过桥变 ' + termText(nt), '跨过 = 就变号');
+    if (S.train.moveIdx >= (d.moves || []).length) {
       setTimeout(function () {
-        S.phase = 'calc'; render();
-        say('tip', 'x 单独一边了', '算算另一边等于几');
-      }, 700);
-    } else if (!S.left.length || !S.right.length) {
-      say('tip', '这边搬空了 → 写 ' + S.unit, '继续把 x 弄到单独一边');
-    } else if (hasVar(S.left) && hasVar(S.right)) {
-      say('tip', '两边都有 x', '把 x 也搬到一边去');
+        if (S.train.stage === 'see' || S.train.cardDone) return;
+        renderTrain();
+        sayTo(el.tFeedback, 'tip', 'x 单独一边了', '算算另一边等于几');
+      }, 500);
+    }
+  }
+  function renderTrainCalc(d) {
+    var wrap = document.createElement('div');
+    var q = document.createElement('p');
+    q.className = 'tq'; q.textContent = d.calc.q;
+    wrap.appendChild(q);
+    var box = document.createElement('div');
+    box.className = 'opts';
+    shuffle(uniq((d.calc.opts || []).slice())).forEach(function (v) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'opt'; b.textContent = String(v);
+      b.onclick = function () { trainCalcPick(String(v), b, d); };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+    el.tBody.appendChild(wrap);
+  }
+  function trainCalcPick(v, btn, d) {
+    if (v === String(d.calc.ok)) {
+      btn.classList.add('right');
+      sayTo(el.tFeedback, 'ok', '叮！x = ' + d.x, '右边算出来正好');
+      if (S.train.stage === 'guided') {
+        setTimeout(function () { trainToSolo(); }, 900);
+      } else {
+        setTimeout(function () { trainCardDone(); }, 900);
+      }
+      return;
+    }
+    btn.classList.add('wrong');
+    setTimeout(function () { btn.classList.remove('wrong'); }, 400);
+    sayTo(el.tFeedback, 'no', '咦？再算一遍', '看右边的算式');
+  }
+  function trainAnswer(v, btn) {
+    var step = S.train.steps[S.train.step];
+    if (!step) return;
+    if (String(v) === String(step.ok)) {
+      if (btn) btn.classList.add('right');
+      if (S.train.step < S.train.steps.length - 1) {
+        S.train.step++;
+        setTimeout(renderTrain, 420);
+      } else if (S.train.stage === 'guided') {
+        setTimeout(function () { trainToSolo(); }, 700);
+      } else {
+        setTimeout(function () { trainCardDone(); }, 700);
+      }
+      return;
+    }
+    if (btn) { btn.classList.add('wrong'); setTimeout(function () { btn.classList.remove('wrong'); }, 400); }
+    sayTo(el.tFeedback, 'no', '再想想', step.tip || '');
+  }
+  function trainToSolo() {
+    var c = TRAIN.cards[S.train.i];
+    S.train.stage = 'solo';
+    S.train.step = 0;
+    S.train.steps = c.kind === 'flip' ? (c.solo.steps || []).slice() : [];
+    resetTrain(true);
+    renderTrain();
+    sayTo(el.tFeedback, 'tip', '换你了', '这一步要自己来');
+  }
+  function trainCardDone() {
+    S.train.cardDone = true;
+    var id = TRAIN.cards[S.train.i].id;
+    if (PASS.indexOf(id) < 0) { PASS.push(id); sset(K_TRAIN, PASS); }
+    renderP0();
+    if (trainAll()) {
+      sayTo(el.tFeedback, 'ok', '🎉 学会啦！', '开始过桥');
+      setTimeout(function () { startLevel(0); }, 1500);
+    } else {
+      sayTo(el.tFeedback, 'ok', '这张过了', '下一张');
+      setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1400);
     }
   }
 
-  /* ---------- ①看 / ③算 / ④验 ---------- */
-  function ansCheck(v, btn, right) {
-    if (S.phase !== 'check') return;
-    if (v === right) {
-      btn.classList.add('right');
-      [].forEach.call(el.checkOpts.querySelectorAll('.opt'), function (b) { if (b !== btn) b.classList.add('dim'); });
-      say('ok', '对！' + right + ' 挡住 x', '把它拖到桥的另一边');
-      setTimeout(function () { S.phase = 'move'; render(); }, 700);
-      return;
-    }
-    S.errors++; S.stars = Math.max(1, Math.min(S.stars, 2)); renderStars();
-    btn.classList.add('wrong');
-    setTimeout(function () { btn.classList.remove('wrong'); }, 400);
-    say('no', '咦？先看谁挡着 x', '挡住 x 的那项要先搬');
+  /* ================= 正式关：直接算答案 ================= */
+  function startLevel(idx) {
+    S.i = Math.max(0, Math.min(idx, LEVELS.length - 1));
+    S.L = LEVELS[S.i];
+    S.input = ''; S.done = false; S.stars = 3; S.errors = 0; S.hintUsed = false; S.judged = '';
+    clearTimeout(S.judgeT);
+    clearSay(el.feedback);
+    show('p1');
+    renderLevel();
   }
-  function ansCalc(v, btn, ok) {
-    if (S.phase !== 'calc') return;
-    if (String(v) === String(ok)) {
-      btn.classList.add('right');
-      S.phase = 'verify'; render();
-      say('ok', '🎉 x = ' + ok + '！', '代回去验一验');
-      return;
-    }
-    S.errors++; S.stars = Math.max(1, Math.min(S.stars, 2)); renderStars();
-    btn.classList.add('wrong');
-    setTimeout(function () { btn.classList.remove('wrong'); }, 400);
-    say('no', '咦？再算一遍右边', sideText(numSide()) + ' = ' + ok);
+  function renderStars() {
+    var h = '';
+    for (var i = 0; i < 3; i++) h += i < S.stars ? '⭐' : '<span class="off">⭐</span>';
+    el.stars.innerHTML = h;
   }
-  function ansVerify(v, btn, ok) {
-    if (S.phase !== 'verify') return;
-    if (v === (ok ? 'yes' : 'no')) { btn.classList.add('right'); finishLevel(); return; }
-    S.errors++; S.stars = Math.max(1, Math.min(S.stars, 2)); renderStars();
-    btn.classList.add('wrong');
-    setTimeout(function () { btn.classList.remove('wrong'); }, 400);
-    say('no', '咦？代回去不相等', '再检查一下刚才那一步');
-  }
-  function finishLevel() {
-    S.phase = 'done';
-    S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
-    var xv = sideValue(numSide(), 0);
+  function renderLevel() {
     var L = S.L;
+    if (!L) return;
+    el.lvPill.textContent = '第 ' + (S.i + 1) + ' / ' + LEVELS.length + ' 关';
+    el.lvLamp.textContent = L.pill || '';
+    renderStars();
+    el.receipt.innerHTML = '<b>' + L.story.item + '</b>：' + L.story.deal + '　<b>' + L.story.ask + '</b>';
+    el.qExpr.textContent = L.expr;
+    el.qAns.textContent = S.input || '?';
+    el.qAns.classList.toggle('filled', !!S.input);
+    el.keypad.classList.toggle('locked', S.done);
+    el.btnNext.hidden = !S.done;
+    el.btnNext.textContent = (S.i + 1 < LEVELS.length) ? '下一关 →' : '全部完成 🎉';
+  }
+  function pressKey(k) {
+    if (S.done) return;
+    if (k === 'del') S.input = S.input.slice(0, -1);
+    else if (k === 'ok') { judge(true); return; }
+    else if (/^[0-9]$/.test(k)) { if (S.input.length < 3) S.input += k; }
+    renderLevel();
+    armJudge();
+  }
+  function armJudge() {
+    clearTimeout(S.judgeT);
+    if (!S.input || S.input === S.judged) return;
+    S.judgeT = setTimeout(function () { judge(false); }, 900);
+  }
+  function judge(force) {
+    if (S.done || !S.L) return;
+    clearTimeout(S.judgeT);
+    var v = S.input;
+    if (!v) return;
+    var ans = String(S.L.ans);
+    if (v !== S.judged) {
+      if (ans.indexOf(v) === 0 && v !== ans && !force) return;   /* 还没输完，先不判 */
+      if (v === ans) { levelCorrect(); return; }
+      levelWrong(v);
+      return;
+    }
+  }
+  function levelCorrect() {
+    var L = S.L;
+    S.done = true;
+    S.stars = S.hintUsed ? 1 : (S.errors > 0 ? 2 : 3);
     var isNew = DONE.indexOf(L.id) < 0;
     if (isNew) DONE.push(L.id);
     STARS[L.id] = Math.max(STARS[L.id] || 0, S.stars);
     sset(K_DONE, DONE); sset(K_STARS, STARS);
-    render();
-    var chain = sideText(S.left) + ' = ' + sideText(S.right);
-    say('ok', '🎉 ' + L.expr + ' 的 x = ' + fmt(xv), chain + '<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' +
+    renderLevel();
+    pulse(el.stars);
+    sayTo(el.feedback, 'ok', '🎉 x = ' + L.ans + '！', L.why + '<br>得分 <b>' + '⭐'.repeat(S.stars) + '</b>' +
       (S.hintUsed ? '（用过提示）' : '') + (isNew ? '<br>🏅 +1 币' : ''));
-    [].forEach.call(el.stepbar.querySelectorAll('.sdot'), function (d) { d.classList.add('done'); d.classList.remove('on'); });
+  }
+  function levelWrong(v) {
+    var L = S.L;
+    S.judged = v;
+    S.errors++;
+    S.stars = Math.max(1, Math.min(S.stars, 2));
+    renderStars();
+    var why = '';
+    (L.wrongs || []).forEach(function (w) { if (String(w[0]) === String(v)) why = w[1]; });
+    el.qAns.classList.add('shake');
+    setTimeout(function () { el.qAns.classList.remove('shake'); }, 340);
+    sayTo(el.feedback, 'no', '咦？x = ' + v + ' 不对', why || '再想想：先算右边，再算 x');
   }
 
-  /* ---------- 按钮 ---------- */
-  el.btnBack.onclick = function () { renderP0(); show('p0'); clearSay(); };
+  /* ================= 按钮 ================= */
+  el.btnStart.onclick = function () {
+    if (!trainAll()) { openTrain(firstUnfinishedCard()); return; }
+    startLevel(firstUnfinishedLevel());
+  };
   el.trainBack.onclick = function () { renderP0(); show('p0'); };
-  el.tNext.onclick = trainNext;
   el.tSkip.onclick = function () { renderP0(); show('p0'); };
+  el.tNext.onclick = function () {
+    if (S.train.stage !== 'see') return;
+    var c = TRAIN.cards[S.train.i];
+    S.train.stage = 'guided';
+    S.train.step = 0;
+    S.train.steps = c.kind === 'flip' ? (c.steps || []).slice() : [];
+    resetTrain(false);
+    clearSay(el.tFeedback);
+    renderTrain();
+  };
+  el.btnBack.onclick = function () { renderP0(); show('p0'); clearSay(el.feedback); };
   el.btnNext.onclick = function () {
     if (S.i + 1 < LEVELS.length) startLevel(S.i + 1);
-    else { renderP0(); show('p0'); say('ok', '🏆 全部过完！', '可以再来一轮'); }
-  };
-  el.btnUndo.onclick = function () {
-    if (!S.hist.length) { say('tip', '没有可撤销的', ''); return; }
-    if (S.phase !== 'move') { say('tip', '这一步撤不了', '只能撤搬运那一步'); return; }
-    restore(S.hist.pop()); render(); say('tip', '退回来了', '');
+    else { renderP0(); show('p0'); sayTo(el.feedback, 'ok', '🏆 全部过完！', '可以再来一轮'); }
   };
   el.btnReset.onclick = function () {
-    S.left = clone(S.L.left); S.right = clone(S.L.right);
-    S.unit = '0'; S.parenL = false; S.parenR = false;
-    S.phase = 'check'; S.hist = []; S.traces = [];
-    S.stars = 3; S.errors = 0; S.hintUsed = false;
-    render(); say('tip', '重来一次', '');
+    startLevel(S.i);
+    sayTo(el.feedback, 'tip', '重来本关', '星级回到三颗星');
   };
   el.btnHint.onclick = function () {
     var paid = !!(window.MM && window.MM.hintByCoin && window.MM.hintByCoin());
     if (!paid) { S.hintUsed = true; S.stars = 1; renderStars(); }
-    say('tip', '💡 提示' + (paid ? '（花了 3 币）' : '（本关最多 1 星）'), S.L.hint || '');
+    sayTo(el.feedback, 'tip', '💡 提示' + (paid ? '（花了 3 币）' : '（本关最多 1 星）'), S.L.hint || '');
   };
+  el.keypad.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.kbtn') : null;
+    if (!b) return;
+    pressKey(b.dataset.k);
+  });
   el.btnClear.onclick = function () {
     if (el.btnClear.dataset.arm !== '1') {
       el.btnClear.dataset.arm = '1'; el.btnClear.textContent = '再点一次确认';
@@ -1534,61 +836,87 @@
     el.btnClear.dataset.arm = ''; el.btnClear.textContent = '清除进度';
     DONE = []; STARS = {}; PASS = [];
     sset(K_DONE, DONE); sset(K_STARS, STARS); sset(K_TRAIN, PASS);
-    renderP0(); say('tip', '进度已清除', '训练和关卡都回到开头');
+    renderP0();
   };
 
   /* ================= 数据自检 ================= */
   function validate(levels, training) {
     var errs = [];
-    var PAIRS = { add: 'sub', sub: 'add', mul: 'div', div: 'mul' };
-    function val(side, xv) {
-      var v = 0;
-      side.forEach(function (t) {
-        if (t.t === 'var') v = xv * (t.coef || 1) * (t.neg ? -1 : 1);
-        else if (t.t === 'const') v = (t.neg ? -1 : 1) * t.n;
-        else if (t.t === 'add') v = v + t.n;
-        else if (t.t === 'sub') v = v - t.n;
-        else if (t.t === 'mul') v = v * t.n;
-        else if (t.t === 'div') v = v / t.n;
+    function chk(cond, msg) { if (!cond) errs.push(msg); }
+    function chkCard(id, d) {
+      chk(d.left && d.right, id + ' 缺 left/right');
+      chk(d.x !== undefined, id + ' 缺 x');
+      if (d.x === undefined || !d.left || !d.right) return;
+      chk(Number.isInteger(d.x), id + ' x 不是整数');
+      chk(Math.abs(sideValue(d.left, d.x) - sideValue(d.right, d.x)) < 1e-9, id + ' 代入 x=' + d.x + ' 两边不等');
+      chk(d.moves && d.moves.length, id + ' 缺 moves');
+      var L = clone(d.left), R = clone(d.right);
+      (d.moves || []).forEach(function (mid, i) {
+        var k = -1;
+        L.forEach(function (t, j) { if (t.id === mid) k = j; });
+        if (k < 0) { errs.push(id + ' 第 ' + (i + 1) + ' 步要拖的 ' + mid + ' 不在左岸'); return; }
+        var t = L.splice(k, 1)[0];
+        var wasAdd = (t.t === 'add' || t.t === 'sub');
+        var nt = {};
+        for (var q in t) nt[q] = t[q];
+        if (nt.t === 'var') nt.neg = !nt.neg; else nt.t = OPP[nt.t];
+        if (!wasAdd && R.length >= 1) { /* 需要括号，由 sideText 处理 */ }
+        R.push(nt);
       });
-      return v;
+      chk(L.length === 1 && L[0].t === 'var' && (L[0].coef || 1) === 1 && !L[0].neg,
+        id + ' 按 moves 搬完，左岸不是单独的 x');
+      chk(Math.abs(sideValue(R, 0) - d.x) < 1e-9, id + ' 搬完右边算出 ' + sideValue(R, 0) + ' ≠ x=' + d.x);
+      chk(d.calc && d.calc.opts && String(d.calc.ok) === String(d.x), id + ' 算的答案应为 x=' + d.x);
+      if (d.calc && d.calc.opts) {
+        chk(d.calc.opts.map(String).indexOf(String(d.calc.ok)) >= 0, id + ' 算的选项里没有答案');
+        chk(uniq(d.calc.opts.map(String)).length === d.calc.opts.length, id + ' 算的选项有重复');
+      }
     }
-    function chkBridge(id, d) {
-      if (!d || !d.left || !d.right) { errs.push(id + ' 缺 left/right'); return; }
-      if (d.x === undefined) { errs.push(id + ' 缺 x'); return; }
-      if (!Number.isInteger(d.x)) errs.push(id + ' x 不是整数');
-      if (Math.abs(val(d.left, d.x) - val(d.right, d.x)) > 1e-9) errs.push(id + ' 代入 x=' + d.x + ' 两边不等');
-      (d.moves || []).forEach(function (m, i) {
-        if (PAIRS[m.from] !== m.to) errs.push(id + ' 第 ' + (i + 1) + ' 步不是互逆变号');
-      });
-    }
-    (levels || []).forEach(function (L) {
-      if (!L.pill) errs.push(L.id + ' 缺黄灯 pill');
-      chkBridge(L.id, { left: L.left, right: L.right, x: L.answer, moves: L.moves });
-      if (!L.story || !L.story.item) errs.push(L.id + ' 缺故事');
-    });
-    if (training && training.cards) {
-      if (training.cards.length !== 7) errs.push('训练卡应为 7 张，实际 ' + training.cards.length);
-      training.cards.forEach(function (C) {
-        if (!C.pill) errs.push(C.id + ' 缺黄灯 pill');
-        if (C.kind === 'flip') {
-          (C.rows || []).forEach(function (r, i) {
-            if (!r.from || !r.to || r.from[0] === r.to[0]) errs.push(C.id + ' 第 ' + (i + 1) + ' 行没变号');
-          });
-        } else {
-          chkBridge(C.id, { left: C.left, right: C.right, x: C.x, moves: C.moves });
-          if (C.solo) chkBridge(C.id + '/自己来', { left: C.solo.left, right: C.solo.right, x: C.solo.x, moves: C.solo.moves });
-          if (C.solo && C.expr === C.solo.expr) errs.push(C.id + ' 自己来和跟做是同一个算式');
+    (training && training.cards || []).forEach(function (c) {
+      chk(!!c.pill, c.id + ' 缺黄灯 pill');
+      if (c.kind === 'flip') {
+        (c.rows || []).forEach(function (r, i) {
+          chk(r.from && r.to && r.from[0] !== r.to[0], c.id + ' 第 ' + (i + 1) + ' 行没变号');
+        });
+        if (c.solo) {
+          chk(c.rows.map(function (r) { return r.from; }).join() !== c.solo.rows.map(function (r) { return r.from; }).join(),
+            c.id + ' 变号卡跟做与自己来是同一组');
+          (c.solo.steps || []).forEach(function (s) { chk(s.opts.indexOf(s.ok) >= 0, c.id + ' 自己来选项不含答案'); });
         }
-      });
-    }
+        (c.steps || []).forEach(function (s) { chk(s.opts.indexOf(s.ok) >= 0, c.id + ' 选项不含答案'); });
+        return;
+      }
+      chkCard(c.id + '/跟做', c);
+      chk(c.solo, c.id + ' 缺 solo');
+      if (c.solo) {
+        chkCard(c.id + '/自己来', c.solo);
+        chk(String(c.expr) !== String(c.solo.expr), c.id + ' 自己来和跟做是同一个算式');
+        chk(String(c.x) !== String(c.solo.x), c.id + ' 两轮答案相同（' + c.x + '）');
+      }
+    });
+    chk((training && training.cards || []).length === 7, '训练卡应为 7 张，实际 ' + ((training && training.cards || []).length));
+    (levels || []).forEach(function (L) {
+      chk(!!L.pill, L.id + ' 缺黄灯 pill');
+      chk(L.story && L.story.item, L.id + ' 缺故事');
+      chk(!!L.expr && String(L.expr).indexOf('x') >= 0, L.id + ' expr 里没有 x');
+      chk(Number.isInteger(L.ans), L.id + ' ans 不是整数');
+      chk(Math.abs(sideValue(L.left, L.ans) - sideValue(L.right, L.ans)) < 1e-9, L.id + ' 代入 ans 两边不等');
+      chk(L.wrongs && L.wrongs.length === 3, L.id + ' wrongs 应为 3 条');
+      if (L.wrongs) {
+        var vals = L.wrongs.map(function (w) { return String(w[0]); });
+        chk(vals.indexOf(String(L.ans)) < 0, L.id + ' wrongs 含正确答案');
+        chk(uniq(vals).length === 3, L.id + ' wrongs 有重复');
+      }
+      chk(!!L.hint && !!L.why, L.id + ' 缺 hint/why');
+    });
+    /* AX-24：正式关不得重复训练题（含「自己来」） */
     var used = {};
-    ((training && training.cards) || []).forEach(function (C) {
-      if (C.expr) used[C.expr] = C.id;
-      if (C.solo && C.solo.expr) used[C.solo.expr] = C.id + '/自己来';
+    ((training && training.cards) || []).forEach(function (c) {
+      if (c.expr) used[c.expr] = c.id;
+      if (c.solo && c.solo.expr) used[c.solo.expr] = c.id + '/自己来';
     });
     (levels || []).forEach(function (L) {
-      if (used[L.expr]) errs.push(L.id + ' 的 ' + L.expr + ' 与训练卡 ' + used[L.expr] + ' 重复');
+      if (used[L.expr]) errs.push(L.id + ' 的 ' + L.expr + ' 与训练卡 ' + used[L.expr] + ' 重复（正式关要用新题）');
     });
     if (errs.length && window.console) console.warn('[A3 数据自检]', errs);
     return errs;
@@ -1598,7 +926,7 @@
   validate(LEVELS, TRAIN);
   renderP0();
   show('p0');
-  window.addEventListener('resize', function () { if (S.phase === 'move') renderBanks(); });
+  window.addEventListener('resize', function () { if (S.train.stage !== 'see') renderTrainBanks(); });
 
   try {
     fetch('../../levels/A3.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -1606,9 +934,10 @@
         var errs = validate(d.levels, d.training);
         if (!errs.length) { LEVELS = d.levels; TRAIN = d.training || TRAIN; renderP0(); }
       }
-    }).catch(function () {});
-  } catch (e) {}
+    }).catch(function () { });
+  } catch (e) { }
 
+  /* ================= 验收接口 ================= */
   window.A3 = {
     get levels() { return LEVELS; },
     get training() { return TRAIN; },
@@ -1617,16 +946,42 @@
     startLevel: startLevel, openTrain: openTrain,
     trainNext: function () { el.tNext.click(); },
     trainAnswer: trainAnswer,
-    trainStage: function () { return S.train.stage; },
-    trainIndex: function () { return S.train.i; },
-    move: function (id, side) {
-      var all = S.left.concat(S.right);
-      var t = null;
+    /* 同侧换位（验收用）：把某张卡排到第 idx 位；返回是否真的换了 */
+    trainReorder: function (id, idx) {
+      var sideName = null;
+      if (chips(S.train.tLeft).some(function (c) { return c.id === id; })) sideName = 'left';
+      else if (chips(S.train.tRight).some(function (c) { return c.id === id; })) sideName = 'right';
+      if (!sideName) return false;
+      var side = sideName === 'left' ? S.train.tLeft : S.train.tRight;
+      if (!reorderable(side)) return false;
+      if (!applyReorder(sideName, id, idx)) return false;
+      renderTrain();
+      return true;
+    },
+    sideOrder: function () {
+      return { left: orderedChips(S.train.tLeft, S.train.ordL).map(function (c) { return c.id; }),
+        right: orderedChips(S.train.tRight, S.train.ordR).map(function (c) { return c.id; }) };
+    },
+    sideText: function (sideName) { return sideText(sideName === 'left' ? S.train.tLeft : S.train.tRight, ordOf(sideName)); },
+    reorderable: function (sideName) { return reorderable(sideName === 'left' ? S.train.tLeft : S.train.tRight); },
+    trainDrag: function (id, side) {
+      var all = S.train.tLeft.concat(S.train.tRight), t = null;
       all.forEach(function (x) { if (x.id === id) t = x; });
       if (!t) return false;
-      var from = S.left.indexOf(t) >= 0 ? 'left' : 'right';
-      doMove(t, from, side); return true;
+      var from = S.train.tLeft.indexOf(t) >= 0 ? 'left' : 'right';
+      doTrainMove(t, from, side); return true;
     },
+    trainCalc: function (v) {
+      var bs = [].slice.call(el.tBody.querySelectorAll('.opt'));
+      var b = bs.filter(function (x) { return x.textContent === String(v); })[0];
+      if (b) b.click();
+      return !!b;
+    },
+    press: function (k) { pressKey(String(k)); },
+    type: function (v) { S.input = String(v); renderLevel(); },
+    submit: function () { pressKey('ok'); },
+    hint: function () { el.btnHint.click(); },
+    next: function () { el.btnNext.click(); },
     screen: function () { return ['p0', 'pTrain', 'p1'].filter(function (id) { var e = $(id); return e && e.classList.contains('on'); })[0]; },
     DONE: function () { return DONE.slice(); },
     STARS: function () { return Object.assign({}, STARS); },

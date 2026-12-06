@@ -185,14 +185,83 @@ function checkMath(id, d) {
   }
 }
 
+/* A3 过桥 v3：左岸/右岸 + 按 moves 顺序搬 → 左岸只剩 x；calc 选项含 x；正式关直接算答案 */
+const OPP3 = { add: 'sub', sub: 'add', mul: 'div', div: 'mul' };
+function sideVal3(side, xv) {
+  let v = 0;
+  (side || []).forEach(t => {
+    if (t.t === 'var') v = xv * (t.coef || 1) * (t.neg ? -1 : 1);
+    else if (t.t === 'const') v = (t.neg ? -1 : 1) * t.n;
+    else if (t.t === 'add') v = v + t.n;
+    else if (t.t === 'sub') v = v - t.n;
+    else if (t.t === 'mul') v = v * t.n;
+    else if (t.t === 'div') v = v / t.n;
+  });
+  return v;
+}
+function checkA3Card(id, c) {
+  if (!c.pill) errs.push(id + ' 缺黄灯 pill');
+  if (c.kind === 'flip') {
+    checkFlip(id + '/跟做', c);
+    checkFlip(id + '/自己来', c.solo);
+    if (c.solo && c.rows && c.solo.rows && c.rows.map(r => r.from).join() === c.solo.rows.map(r => r.from).join()) {
+      errs.push(id + ' 变号卡：跟做与自己来是同一组');
+    }
+    return;
+  }
+  ['', '/自己来'].forEach(tag => {
+    const d = tag ? c.solo : c;
+    if (!d) { errs.push(id + tag + ' 缺'); return; }
+    if (!d.left || !d.right) { errs.push(id + tag + ' 缺 left/right'); return; }
+    if (d.x === undefined) { errs.push(id + tag + ' 缺 x'); return; }
+    if (!Number.isInteger(d.x)) errs.push(id + tag + ' x 不是整数');
+    if (Math.abs(sideVal3(d.left, d.x) - sideVal3(d.right, d.x)) > 1e-9) {
+      errs.push(id + tag + ' 代入 x=' + d.x + ' 两边不等（' + sideVal3(d.left, d.x) + ' ≠ ' + sideVal3(d.right, d.x) + '）');
+    }
+    const moves = d.moves || [];
+    if (!moves.length) errs.push(id + tag + ' 缺 moves');
+    const lft = d.left.map(t => ({ ...t })), rgt = d.right.map(t => ({ ...t }));
+    moves.forEach((mid, k) => {
+      const idx = lft.findIndex(t => t.id === mid);
+      if (idx < 0) { errs.push(id + tag + ' 第 ' + (k + 1) + ' 步要拖的 ' + mid + ' 不在左岸'); return; }
+      const t = lft.splice(idx, 1)[0];
+      const nt = { ...t };
+      if (nt.t === 'var') nt.neg = !nt.neg; else nt.t = OPP3[nt.t];
+      rgt.push(nt);
+    });
+    if (!(lft.length === 1 && lft[0].t === 'var' && (lft[0].coef || 1) === 1 && !lft[0].neg)) {
+      errs.push(id + tag + ' 按 moves 搬完，左岸不是单独的 x');
+    } else if (Math.abs(sideVal3(rgt, 0) - d.x) > 1e-9) {
+      errs.push(id + tag + ' 搬完右边算出 ' + sideVal3(rgt, 0) + ' ≠ x=' + d.x);
+    }
+    if (!d.calc || !d.calc.opts) errs.push(id + tag + ' 缺 calc');
+    else {
+      if (String(d.calc.ok) !== String(d.x)) errs.push(id + tag + ' calc.ok ' + d.calc.ok + ' ≠ x=' + d.x);
+      if (d.calc.opts.map(String).indexOf(String(d.calc.ok)) < 0) errs.push(id + tag + ' calc 选项不含答案');
+      if (new Set(d.calc.opts.map(String)).size !== d.calc.opts.length) errs.push(id + tag + ' calc 选项有重复');
+    }
+  });
+  if (c.solo) {
+    if (String(c.expr) === String(c.solo.expr)) errs.push(id + ' 自己来和跟做是同一个算式：' + c.expr);
+    if (String(c.x) === String(c.solo.x)) errs.push(id + ' 两轮答案相同（' + c.x + '）');
+  }
+}
+
 files.forEach(file => {
   const D = JSON.parse(fs.readFileSync(path.join(root, 'levels', file), 'utf8'));
   const cards = (D.training && D.training.cards) || [];
   const g = D.game || file.replace('.json', '');
   if (!cards.length) { return; }   // 还没接训练的游戏跳过
+  /* AX-23：已接黄灯的游戏，训练卡与每关都必须有 pill（A3 在 checkA3Card 里另查） */
+  const NEED_PILL = ['A1', 'A2', 'A3', 'B1', 'D2'];
   cards.forEach(c => {
     const id = g + '/' + c.id;
+    if (NEED_PILL.indexOf(g) >= 0 && !c.pill) errs.push(id + ' 缺黄灯文字 pill（AX-23）');
+    if (c.pill && String(c.pill).replace(/\s+/g, '').length > 10) errs.push(id + ' 黄灯文字超过 10 字：' + c.pill);
     if (!c.solo) { errs.push(id + ' 缺 solo（自己来要用新题）'); return; }
+
+    /* A3 v3：过桥（训练在原题上真拖；正式关直接算答案） */
+    if (g === 'A3') { checkA3Card(id, c); return; }
 
     if (c.kind === 'concept' || (c.opts && !c.a)) {
       const sameQ = c.q === c.solo.q;
@@ -297,7 +366,15 @@ files.forEach(file => {
     checkMath(id + '/自己来', c.solo);
   });
 
-  /* A3 专项：关卡算式不得与训练卡（含自己来）重复（AX-24） */
+  /* AX-23：关卡黄灯（A3 在下方专项里查） */
+  if (NEED_PILL.indexOf(g) >= 0 && g !== 'A3') {
+    (D.levels || []).forEach(L => {
+      if (!L.pill) errs.push(g + '/' + L.id + ' 缺黄灯文字 pill（AX-23）');
+      else if (String(L.pill).replace(/\s+/g, '').length > 10) errs.push(g + '/' + L.id + ' 黄灯文字超过 10 字：' + L.pill);
+    });
+  }
+
+  /* A3 专项：关卡算式不得与训练卡（含自己来）重复（AX-24）＋ 关卡数值自洽 */
   if (g === 'A3') {
     const used = {};
     cards.forEach(c => {
@@ -306,6 +383,19 @@ files.forEach(file => {
     });
     (D.levels || []).forEach(L => {
       if (used[L.expr]) errs.push(g + '/' + L.id + ' 的 ' + L.expr + ' 与训练卡 ' + used[L.expr] + ' 重复（正式关要用新题）');
+      if (!L.pill) errs.push(g + '/' + L.id + ' 缺黄灯 pill');
+      if (!L.left || !L.right) { errs.push(g + '/' + L.id + ' 缺 left/right'); return; }
+      if (!Number.isInteger(L.ans)) errs.push(g + '/' + L.id + ' ans 不是整数');
+      else if (Math.abs(sideVal3(L.left, L.ans) - sideVal3(L.right, L.ans)) > 1e-9) {
+        errs.push(g + '/' + L.id + ' 代入 x=' + L.ans + ' 两边不等（' + sideVal3(L.left, L.ans) + ' ≠ ' + sideVal3(L.right, L.ans) + '）');
+      }
+      if (!L.wrongs || L.wrongs.length !== 3) errs.push(g + '/' + L.id + ' wrongs 应为 3 条');
+      else {
+        const vals = L.wrongs.map(w => String(w[0]));
+        if (vals.indexOf(String(L.ans)) >= 0) errs.push(g + '/' + L.id + ' wrongs 含正确答案');
+        if (new Set(vals).size !== 3) errs.push(g + '/' + L.id + ' wrongs 有重复');
+      }
+      if (!L.hint || !L.why) errs.push(g + '/' + L.id + ' 缺 hint/why');
     });
   }
   /* A2 专项（v0.11.0）：正式关卡的数字不得与训练卡（含自己来、对照的另一半、对比卡里的除法行）重复 */
@@ -323,6 +413,20 @@ files.forEach(file => {
     (D.levels || []).forEach(L => {
       const key = Number(L.a) + '÷' + Number(L.b);
       if (used[key]) errs.push(g + '/' + L.id + ' 的 ' + L.a + ' ÷ ' + L.b + ' 与训练卡 ' + used[key] + ' 重复（正式关要用新题）');
+    });
+  }
+  /* D1 专项（v0.14.0）：正式关卡不得与训练卡（含「自己来」）重复（AX-24） */
+  if (g === 'D1') {
+    const used = {};
+    cards.forEach(c => {
+      [c, c.solo].forEach(d => {
+        if (!d || d.length === undefined || d.gap === undefined) return;
+        used[Number(d.length) + '÷' + Number(d.gap)] = c.id + (d === c ? '/跟做' : '/自己来');
+      });
+    });
+    (D.levels || []).forEach(L => {
+      const k = Number(L.length) + '÷' + Number(L.gap);
+      if (used[k]) errs.push(g + '/' + L.id + ' 的 ' + L.length + ' 米每 ' + L.gap + ' 米 与训练卡 ' + used[k] + ' 重复（正式关要用新题）');
     });
   }
 });
