@@ -419,7 +419,8 @@
       "pill": "单价 × 数量",
       "hint": "先算 3.5 × 3，再算 5.5 × 1",
       "why": "10.5 + 5.5 = 16；20 − 16 = 4",
-      "tag": "收银"
+      "tag": "收银",
+      "avatar": "👩"
     },
     {
       "id": "D3-2",
@@ -461,7 +462,8 @@
       "pill": "小计加起来",
       "hint": "三样小计都要加进去",
       "why": "9.6 + 3.2 + 13 = 25.8；50 − 25.8 = 24.2",
-      "tag": "收银"
+      "tag": "收银",
+      "avatar": "👵"
     },
     {
       "id": "D3-3",
@@ -503,7 +505,8 @@
       "pill": "半斤也要乘",
       "hint": "半斤就是 0.5 斤，照样乘",
       "why": "9 + 4.8 + 8.8 = 22.6；50 − 22.6 = 27.4",
-      "tag": "收银"
+      "tag": "收银",
+      "avatar": "👨‍🍳"
     },
     {
       "id": "D3-4",
@@ -526,7 +529,8 @@
       "pill": "几个就乘几",
       "hint": "4 个 a 就是 4 × a",
       "why": "4 × a 写成 4a",
-      "tag": "记账"
+      "tag": "记账",
+      "avatar": "👴"
     },
     {
       "id": "D3-5",
@@ -549,7 +553,8 @@
       "pill": "先乘再加",
       "hint": "先算 5 袋的价钱",
       "why": "5p 再加 8 元",
-      "tag": "记账"
+      "tag": "记账",
+      "avatar": "🧑‍💼"
     },
     {
       "id": "D3-6",
@@ -572,7 +577,8 @@
       "pill": "先乘再减",
       "hint": "找回 = 付的 − 花的",
       "why": "找回 = 100 − 6t",
-      "tag": "记账"
+      "tag": "记账",
+      "avatar": "🧑‍💼"
     }
   ]
 };
@@ -791,8 +797,8 @@
       cur.textContent = T.stage === 'see' ? '' : '写法：?';
     } else {
       var info = cashInfo(d);
-      orig.textContent = '原题：' + (d.items || []).map(function (it) {
-        return it.name + ' ' + fmt(it.price) + ' 元/' + it.unit + ' × ' + fmt(it.qty) + ' ' + it.unit;
+      orig.textContent = '顾客要：' + (d.items || []).map(function (it) {
+        return it.emoji + ' ' + it.name + ' ' + fmt(it.price) + ' 元/' + it.unit + ' × ' + fmt(it.qty) + ' ' + it.unit;
       }).join('；');
       var q = '';
       if (T.stage !== 'see') {
@@ -939,9 +945,19 @@
     $('tagPill').textContent = L.tag || '';
     $('lvLamp').textContent = L.pill || '';
     $('stars').innerHTML = starsHtml(S.stars);
-    $('order').innerHTML = '<span class="who">' + L.customer + '</span> · ' + L.item +
-      '<div>' + L.order + '</div>' +
-      (S.mode === 'cash' ? '<span class="money">💵 手里 ' + fmt(L.pay) + ' 元</span>' : '');
+    /* 顾客：头像 + 气泡（他说要买什么 + 手里多少钱） */
+    var wants = (L.items || []).map(function (it) {
+      return '<span class="oi"><b>' + it.emoji + '</b>' + it.name +
+        ' <em>×' + fmt(it.qty) + ' ' + it.unit + '</em></span>';
+    }).join('');
+    if ($('ava')) $('ava').textContent = L.avatar || '🧑';
+    if ($('cname')) $('cname').textContent = L.customer || '顾客';
+    $('order').innerHTML =
+      '<p class="say">' + L.order + '</p>' +
+      (wants ? '<div class="wants">' + wants + '</div>' : '') +
+      (S.mode === 'cash'
+        ? '<span class="money">💵 手里 ' + fmt(L.pay) + ' 元</span>'
+        : '<span class="money doc">📒 价签还没写</span>');
 
     /* 步骤条 */
     var sd = $('stepbar').querySelectorAll('.sd');
@@ -976,6 +992,7 @@
   }
 
   /* ---------- 收银台 ① 挑货 ---------- */
+  var CAT_EMO = { '蔬菜': '🥬', '水果': '🍎', '肉类': '🥩', '甜点': '🍰', '零食': '🍪' };
   function renderCashPick() {
     var L = S.L;
     var cats = Object.keys(SHELF);
@@ -986,7 +1003,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tab' + (k === S.tab ? ' on' : '');
-      b.textContent = c;
+      b.innerHTML = '<span>' + (CAT_EMO[c] || '🛒') + '</span> ' + c;
       b.onclick = function () { S.tab = k; renderCashPick(); };
       tabs.appendChild(b);
     });
@@ -997,7 +1014,7 @@
       b.type = 'button';
       b.className = 'goods';
       b.innerHTML = '<span class="emo">' + g.emoji + '</span><span class="nm">' + g.name + '</span>' +
-        '<span class="pr">' + fmt(g.price) + ' 元/' + g.unit + '</span>';
+        '<span class="tag">' + fmt(g.price) + '<span class="u">元/' + g.unit + '</span></span>';
       b.onclick = function () { askQty(g); };
       shelf.appendChild(b);
     });
@@ -1007,9 +1024,9 @@
   function askQty(goods) {
     var L = S.L;
     var onList = (L.items || []).some(function (it) { return it.name === goods.name; });
-    if (!onList) { say('feedback', 'tip', '清单上没有这个', '看看清单再拿'); return; }
+    if (!onList) { say('feedback', 'tip', '清单上没有这个', '看看顾客要买什么'); return; }
     var opts = goods.unit === '斤' ? [0.5, 1, 1.5, 2] : [1, 2, 3, 4];
-    $('qtyTitle').textContent = goods.name + ' · 要多少？';
+    $('qtyTitle').textContent = goods.emoji + ' ' + goods.name + ' · 要多少？';
     var box = $('qtyOpts');
     box.innerHTML = '';
     opts.forEach(function (q) {
@@ -1038,7 +1055,8 @@
     var cart = $('cart');
     if (!S.cart.length) { cart.innerHTML = '🛒 还没拿东西'; return; }
     cart.innerHTML = S.cart.map(function (c) {
-      return '<div class="ci"><span>' + c.emoji + ' ' + c.name + ' × ' + fmt(c.qty) + ' ' + c.unit + '</span>' +
+      return '<div class="ci"><span><span class="ce">' + c.emoji + '</span>' + c.name +
+        ' <span class="cq">× ' + fmt(c.qty) + ' ' + c.unit + '</span></span>' +
         '<button class="rm" data-n="' + c.name + '" type="button">✕</button></div>';
     }).join('');
     [].forEach.call(cart.querySelectorAll('.rm'), function (b) {
@@ -1065,12 +1083,13 @@
     var subs = t.subs;
     if (S.stage === 'sub' && S.cur >= subs.length) S.stage = 'total';
     var block = $('exprBlock');
-    var h = '<div class="el orig">原题：' +
-      S.cart.map(function (c) { return c.name + ' ' + fmt(c.price) + ' 元/' + c.unit + ' × ' + fmt(c.qty) + ' ' + c.unit; }).join('；') + '</div>';
+    var h = '<div class="el orig">顾客要：' +
+      S.cart.map(function (c) { return c.emoji + ' ' + c.name + ' ' + fmt(c.price) + ' 元/' + c.unit + ' × ' + fmt(c.qty) + ' ' + c.unit; }).join('；') + '</div>';
     S.cart.forEach(function (c, k) {
       var filled = !!S.filled['s' + k];
       var active = S.stage === 'sub' && S.cur === k;
-      h += '<div class="el"><span class="num">' + fmt(c.price) + '</span><span class="op">×</span>' +
+      h += '<div class="el"><span class="emo">' + c.emoji + '</span>' +
+        '<span class="num">' + fmt(c.price) + '</span><span class="op">×</span>' +
         '<span class="num">' + fmt(c.qty) + '</span><span class="eq">=</span>' +
         '<span class="blank' + (filled ? ' fill' : '') + (active ? ' act' : '') + '">' +
         (filled ? fmt(subs[k]) : (active ? (S.input || '') : '')) + '</span></div>';
