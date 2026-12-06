@@ -468,7 +468,9 @@
     }
     renderTrainBanks();
     el.tCoach.textContent = coachText(d);
-    if (S.train.traces.length) { el.tTraces.hidden = false; el.tTraces.textContent = S.train.traces.join('　→　'); }
+    /* 训练不再滚动词痕迹（原题在上方、现在在两岸框里，痕迹只会重复） */
+    el.tTraces.hidden = true;
+    el.tTraces.textContent = '';
     if (trainSolved()) renderTrainCalc();
   }
   function coachText(d) {
@@ -491,10 +493,14 @@
       if (!box) return;
       box.innerHTML = '';
       box.classList.remove('over', 'drop');
+      /* 算式永远一条水平线：框里放一条 nowrap 的线，放不下时整体等比缩小（不折行） */
+      var line = document.createElement('div');
+      line.className = 'bankline';
+      box.appendChild(line);
       if (!side.length) {
         var e = document.createElement('div');
         e.className = 'term locked'; e.textContent = S.train.tUnit;
-        box.appendChild(e);
+        line.appendChild(e);
         return;
       }
       var md = -1;
@@ -506,10 +512,15 @@
       var ord = p[0] === 'left' ? S.train.ordL : S.train.ordR;
       var cs = needParen ? chips(side) : orderedChips(side, ord);
       var ctexts = chipTexts(cs);
-      var paren = function (txt) { var sp = document.createElement('span'); sp.className = 'term paren'; sp.textContent = txt; return sp; };
-      if (needParen) box.appendChild(paren('('));
+      var closeAt = -1;
+      if (needParen) {
+        /* 括号并进卡片文字（少两张片、少两段间隙，窄屏不用缩太小） */
+        ctexts[0] = '(' + ctexts[0];
+        cs.forEach(function (c, ci) { if (c.id === closeId) closeAt = ci; });
+        if (closeAt > 0) ctexts[closeAt - 1] = ctexts[closeAt - 1] + ')';
+        else ctexts[ctexts.length - 1] = ctexts[ctexts.length - 1] + ')';
+      }
       cs.forEach(function (c, ci) {
-        if (needParen && c.id === closeId) box.appendChild(paren(')'));
         var term = null;
         side.forEach(function (t) { if (t.id === c.id) term = t; });
         var d = document.createElement('div');
@@ -518,9 +529,33 @@
         d.dataset.id = c.id;
         d.dataset.side = p[0];
         if (drill && term) d.addEventListener('pointerdown', function (ev) { beginDrag(ev, d, term, p[0]); });
-        box.appendChild(d);
+        line.appendChild(d);
       });
-      if (needParen && !cs.some(function (c) { return c.id === closeId; })) box.appendChild(paren(')'));
+    });
+    fitBanks();
+  }
+  /* 一行放不下就整体等比缩小（左右同比例，保持一条水平线，绝不折行） */
+  function bankScale(box) {
+    var line = box.querySelector('.bankline');
+    if (!line) return 1;
+    line.style.transform = '';
+    var kids = [].slice.call(line.children);
+    if (!kids.length) return 1;
+    var cs = getComputedStyle(line);
+    var gap = parseFloat(cs.columnGap || cs.gap) || 5;
+    var total = 0;
+    kids.forEach(function (k, i) { total += k.getBoundingClientRect().width + (i ? gap : 0); });
+    var bs = getComputedStyle(box);
+    var avail = box.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
+    if (!avail || total <= avail) return 1;
+    return Math.max(0.45, avail / total);
+  }
+  function fitBanks() {
+    var boxes = [el.tBankL, el.tBankR].filter(Boolean);
+    var k = Math.min.apply(null, boxes.map(bankScale));
+    boxes.forEach(function (box) {
+      var line = box.querySelector('.bankline');
+      if (line) line.style.transform = (k < 0.999 ? 'scale(' + k.toFixed(3) + ')' : '');
     });
   }
   function beginDrag(ev, node, term, side) {
@@ -637,7 +672,6 @@
     S.train.tUnit = wasAdd ? '0' : '1';
     dst.push(nt);
     syncOrd();
-    S.train.traces.push(sideText(S.train.tLeft, S.train.ordL) + ' = ' + sideText(S.train.tRight, S.train.ordR));
     renderTrain();
     pulse(to === 'left' ? el.tBankL : el.tBankR);
     sayTo(el.tFeedback, 'ok', '啪！' + termText(t) + ' 过桥变 ' + termText(nt), '跨过 = 就变号');
