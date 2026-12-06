@@ -469,15 +469,11 @@
     renderTrainBanks();
     el.tCoach.textContent = coachText(d);
     if (S.train.traces.length) { el.tTraces.hidden = false; el.tTraces.textContent = S.train.traces.join('　→　'); }
-    if (S.train.moveIdx >= (d.moves || []).length) renderTrainCalc(d);
+    if (trainSolved()) renderTrainCalc();
   }
   function coachText(d) {
-    var next = (d.moves || [])[S.train.moveIdx];
-    if (!next) return d.coach || '';
-    if (S.train.moveIdx === 0) return d.coach || '';
-    var t = null;
-    S.train.tLeft.forEach(function (x) { if (x.id === next) t = x; });
-    return t ? ('再搬 ' + termText(t)) : '';
+    if (S.train.stage === 'solo') return '让 x 单独一边';
+    return d.coach || '';
   }
   function pairBox(rows) {
     var box = document.createElement('div');
@@ -600,37 +596,52 @@
     }
     return null;
   }
-  function nextMoveId(d) { return (d.moves || [])[S.train.moveIdx]; }
-  function doTrainMove(term, from, to) {
-    var d = trainData(S.train.stage === 'solo');
-    var need = nextMoveId(d);
-    if (!need) return;
-    if (term.id !== need) {
-      if (term.t === 'var') sayTo(el.tFeedback, 'tip', '咦？x 要留在这边', '先把挡住它的搬走');
-      else sayTo(el.tFeedback, 'tip', '咦？先搬挡住 x 的', '一项一项来');
-      return;
+  /* 训练里「数」可以自由拖：x 不动；能不能搬看它在这个式子里的位置（保证等价） */
+  function movableOn(side, idx) {
+    var t = side[idx];
+    if (!t || t.t === 'var') return false;
+    var rest = side.slice(idx + 1);
+    if (t.t === 'mul' || t.t === 'div') {
+      /* 乘除项：后面还有加减项 → 它只作用于一部分，搬走会不等价 */
+      return !rest.some(function (x) { return x.t === 'add' || x.t === 'sub'; });
     }
+    /* 加减项 / 常数：后面还有乘除项 → 搬走会不等价 */
+    return !rest.some(function (x) { return x.t === 'mul' || x.t === 'div'; });
+  }
+  function trainSolved() {
+    var L = S.train.tLeft, R = S.train.tRight;
+    return L.length === 1 && L[0].t === 'var' && (L[0].coef || 1) === 1 && !L[0].neg && R.length > 0;
+  }
+  function doTrainMove(term, from, to) {
     var src = from === 'left' ? S.train.tLeft : S.train.tRight;
     var dst = to === 'left' ? S.train.tLeft : S.train.tRight;
     var idx = -1;
     src.forEach(function (t, i) { if (t.id === term.id) idx = i; });
     if (idx < 0) return;
+    if (term.t === 'var') { sayTo(el.tFeedback, 'tip', '咦？x 不用搬', '只搬数，x 留在原地'); return; }
+    if (!movableOn(src, idx)) {
+      if (term.t === 'mul' || term.t === 'div') sayTo(el.tFeedback, 'tip', '先搬加减项', '乘除要最后搬');
+      else sayTo(el.tFeedback, 'tip', '乘除挡着', '先把乘除搬走');
+      return;
+    }
     var t = src.splice(idx, 1)[0];
-    var wasAdd = (t.t === 'add' || t.t === 'sub');
+    var wasAdd = (t.t === 'add' || t.t === 'sub' || t.t === 'const');
     var nt = {};
     for (var k in t) nt[k] = t[k];
-    if (nt.t === 'var') nt.neg = !nt.neg;
+    if (nt.t === 'const') {
+      /* 常数跨桥：正数变「减」、负数变「加」 */
+      var v = (t.neg ? -1 : 1) * t.n;
+      nt = { id: t.id, t: v < 0 ? 'add' : 'sub', n: Math.abs(v) };
+    } else if (nt.t === 'var') nt.neg = !nt.neg;
     else nt.t = OPP[nt.t];
     S.train.tUnit = wasAdd ? '0' : '1';
-    if (!wasAdd && dst.length >= 1) { if (to === 'left') S.train.parenL = true; else S.train.parenR = true; }
     dst.push(nt);
-    S.train.moveIdx++;
     syncOrd();
     S.train.traces.push(sideText(S.train.tLeft, S.train.ordL) + ' = ' + sideText(S.train.tRight, S.train.ordR));
     renderTrain();
-    pulse(el.tBankR);
+    pulse(to === 'left' ? el.tBankL : el.tBankR);
     sayTo(el.tFeedback, 'ok', '啪！' + termText(t) + ' 过桥变 ' + termText(nt), '跨过 = 就变号');
-    if (S.train.moveIdx >= (d.moves || []).length) {
+    if (trainSolved()) {
       setTimeout(function () {
         if (S.train.stage === 'see' || S.train.cardDone) return;
         renderTrain();
@@ -638,26 +649,37 @@
       }, 500);
     }
   }
-  function renderTrainCalc(d) {
+  function renderTrainCalc() {
+    var ans = sideValue(S.train.tRight, 0);
     var wrap = document.createElement('div');
     var q = document.createElement('p');
-    q.className = 'tq'; q.textContent = d.calc.q;
+    q.className = 'tq';
+    q.textContent = 'x = ' + sideText(S.train.tRight, S.train.ordR) + ' = ?';
     wrap.appendChild(q);
     var box = document.createElement('div');
     box.className = 'opts';
-    shuffle(uniq((d.calc.opts || []).slice())).forEach(function (v) {
+    var opts = uniq([ans, ans + 1, ans - 1, ans * 10]
+      .filter(function (v) { return v >= 0; })
+      .map(function (v) { return String(v); }));
+    var step = 2;
+    while (opts.length < 4) {
+      var cand = String(ans + step);
+      if (opts.indexOf(cand) < 0) opts.push(cand);
+      step++;
+    }
+    shuffle(opts).forEach(function (v) {
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'opt'; b.textContent = String(v);
-      b.onclick = function () { trainCalcPick(String(v), b, d); };
+      b.type = 'button'; b.className = 'opt'; b.textContent = v;
+      b.onclick = function () { trainCalcPick(v, b, ans); };
       box.appendChild(b);
     });
     wrap.appendChild(box);
     el.tBody.appendChild(wrap);
   }
-  function trainCalcPick(v, btn, d) {
-    if (v === String(d.calc.ok)) {
+  function trainCalcPick(v, btn, ans) {
+    if (Number(v) === ans) {
       btn.classList.add('right');
-      sayTo(el.tFeedback, 'ok', '叮！x = ' + d.x, '右边算出来正好');
+      sayTo(el.tFeedback, 'ok', '叮！x = ' + fmt(ans), '右边算出来正好');
       if (S.train.stage === 'guided') {
         setTimeout(function () { trainToSolo(); }, 900);
       } else {

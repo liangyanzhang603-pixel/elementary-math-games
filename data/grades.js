@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.14.0',
+  appVersion: 'v0.16.0',
   defaultGrade: 5,
   grades: [
     {
@@ -39,7 +39,7 @@ window.GRADES = {
     },
     {
       id: 5, name: '五年级', short: '五', status: 'active',
-      note: '现在可以玩：小数点借还、除号搬家、移项过桥、方格纸剪拼、种树规划师（上）+ 天平找次品（下）+ 综合练习。',
+      note: '现在可以玩：小数点借还、除号搬家、移项过桥、方格纸剪拼、种树规划师、爱心超市（上）+ 天平找次品（下）+ 综合练习。',
       terms: [
         {
           term: '上', name: '五年级上册',
@@ -50,8 +50,9 @@ window.GRADES = {
               status: 'ready', play: 'prototypes/A2/index.html', progress: 'a2.done', levels: 5 },
             { code: 'A3', name: '移项过桥', topic: '简易方程', star: '★★☆', icon: '🌉',
               status: 'ready', play: 'prototypes/A3/index.html', progress: 'a3.done', levels: 6 },
-            { code: 'A8', name: '生活翻译配对', topic: '用字母表示数', star: '★★☆', icon: '🔤',
-              status: 'planned', pitch: '把「单价 n 元买 2 本加 6 元邮费」拖到 2n+6 上。' },
+            { code: 'D3', name: '爱心超市', topic: '小数乘法 + 用字母表示数', star: '★★★', icon: '🏪',
+              status: 'ready', play: 'prototypes/D3/index.html', progress: 'd3.done', levels: 6,
+              pitch: '前台收银：挑货算小计→合计→找零；后台记账：价签没写数字，用字母写式子（4a / 5p+8 / 100−6t）。' },
             { code: 'B1', name: '方格纸剪拼', topic: '多边形的面积', star: '★★☆', icon: '📐',
               status: 'ready', play: 'prototypes/B1/index.html', progress: 'b1.done', levels: 4,
               pitch: '自己量底和高，沿高剪一刀拼成长方形；三角形梯形再要一块，÷2 自己说。' },

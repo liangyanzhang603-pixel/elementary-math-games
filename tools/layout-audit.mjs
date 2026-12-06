@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
-const ALL = ['A1', 'A2', 'A3', 'B1', 'D1', 'D2'];
+const ALL = ['A1', 'A2', 'A3', 'B1', 'D1', 'D2', 'D3'];
 const WIDTHS = (process.env.MM_WIDTHS || '390,375,320').split(',').map(Number).filter(n => n >= 200);
 const GAMES = (process.argv.slice(2).filter(a => !a.startsWith('-')))
   .map(s => s.toUpperCase())
