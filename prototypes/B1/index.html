@@ -165,10 +165,33 @@
       <p class="note" id="actNote"></p>
     </div>
 
-    <!-- ④ 算 -->
+    <!-- ④ 算：公式计算器（自己打算式，不给现成选项） -->
     <div class="panel" id="pAsk" hidden>
-      <p class="q" id="askQ">面积是多少？</p>
-      <div class="opts" id="askOpts"></div>
+      <p class="q" id="askQ">打一个算式，算出面积</p>
+      <div class="calc">
+        <div class="calcview"><b class="calceq" id="calcExpr">?</b><span class="calcval" id="calcPrev"></span><span class="calcnone" id="calcHint">从这里打算式</span></div>
+        <div class="keys" id="calcKeys">
+          <button type="button" class="ck" data-k="1">1</button>
+          <button type="button" class="ck" data-k="2">2</button>
+          <button type="button" class="ck" data-k="3">3</button>
+          <button type="button" class="ck op" data-k="×">×</button>
+          <button type="button" class="ck" data-k="4">4</button>
+          <button type="button" class="ck" data-k="5">5</button>
+          <button type="button" class="ck" data-k="6">6</button>
+          <button type="button" class="ck op" data-k="÷">÷</button>
+          <button type="button" class="ck" data-k="7">7</button>
+          <button type="button" class="ck" data-k="8">8</button>
+          <button type="button" class="ck" data-k="9">9</button>
+          <button type="button" class="ck op" data-k="+">＋</button>
+          <button type="button" class="ck op" data-k="(">(</button>
+          <button type="button" class="ck op" data-k=")">)</button>
+          <button type="button" class="ck" data-k="0">0</button>
+          <button type="button" class="ck op" data-k="-">−</button>
+          <button type="button" class="ck ghost" data-k="C">C</button>
+          <button type="button" class="ck ghost" data-k="⌫">⌫</button>
+          <button type="button" class="ck eq" data-k="=" id="btnCalcOk">=</button>
+        </div>
+      </div>
     </div>
 
     <div class="feedback" id="feedback"></div>

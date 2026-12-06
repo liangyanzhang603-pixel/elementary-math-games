@@ -247,6 +247,7 @@
           "q": "拼成长方形，它的面积是？",
           "unit": "格",
           "answer": 24,
+          "expr": "6×4",
           "wrongs": [
             [
               30,
@@ -388,6 +389,7 @@
           "q": "一面旗的面积是？",
           "unit": "格",
           "answer": 12,
+          "expr": "6×4÷2",
           "wrongs": [
             [
               24,
@@ -538,6 +540,8 @@
           "q": "一块招牌的面积是？",
           "unit": "格",
           "answer": 18,
+          "expr": "(3+6)×4÷2",
+          "needParen": true,
           "wrongs": [
             [
               36,
@@ -631,6 +635,8 @@
           "q": "它的高是几格？",
           "unit": "格",
           "answer": 4,
+          "expr": "18×2÷(3+6)",
+          "needParen": true,
           "wrongs": [
             [
               2,
@@ -1063,25 +1069,124 @@
     }
     if (S.phase === 'ask' || S.phase === 'done') {
       el.askQ.innerHTML = L.ask.q;
-      if (!el.askOpts.childNodes.length) buildAsk();
+      renderCalc();
       el.stageTip.textContent = '';
     }
   }
 
-  function buildAsk() {
-    var L = S.L, vals = [String(L.ask.answer)];
-    L.ask.wrongs.forEach(function (w) { vals.push(String(w[0])); });
-    shuffle(vals);
-    el.askOpts.innerHTML = '';
-    vals.forEach(function (v) {
-      var b = document.createElement('button');
-      b.className = 'opt' + (String(v).length > 3 ? ' small' : '');
-      b.type = 'button';
-      b.textContent = v + ' ' + (L.ask.unit || '');
-      b.setAttribute('data-v', v);
-      b.onclick = function () { answer(v, b); };
-      el.askOpts.appendChild(b);
-    });
+  /* ---------- ④ 算：公式计算器（自己打算式，不给现成选项） ---------- */
+  function evalExpr(str) {
+    var s = String(str || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/＋/g, '+');
+    var toks = [], i = 0, m;
+    while (i < s.length) {
+      var c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (/[0-9.]/.test(c)) {
+        m = /^\d+(\.\d+)?/.exec(s.slice(i));
+        if (!m) return { ok: false };
+        toks.push(Number(m[0])); i += m[0].length; continue;
+      }
+      if ('+-*/()'.indexOf(c) >= 0) { toks.push(c); i++; continue; }
+      return { ok: false };
+    }
+    var pos = 0;
+    function peek() { return toks[pos]; }
+    function factor() {
+      var t = peek();
+      if (t === '(') { pos++; var v = expr(); if (v === null || peek() !== ')') return null; pos++; return v; }
+      if (t === '-') { pos++; var w = factor(); return w === null ? null : -w; }
+      if (typeof t === 'number') { pos++; return t; }
+      return null;
+    }
+    function term() {
+      var v = factor();
+      if (v === null) return null;
+      while (peek() === '*' || peek() === '/') {
+        var op = toks[pos++], r = factor();
+        if (r === null) return null;
+        if (op === '/' && r === 0) return null;
+        v = op === '*' ? v * r : v / r;
+      }
+      return v;
+    }
+    function expr() {
+      var v = term();
+      if (v === null) return null;
+      while (peek() === '+' || peek() === '-') {
+        var op = toks[pos++], r = term();
+        if (r === null) return null;
+        v = op === '+' ? v + r : v - r;
+      }
+      return v;
+    }
+    var val = expr();
+    if (val === null || pos !== toks.length) return { ok: false };
+    return { ok: true, value: Math.round(val * 1e6) / 1e6 };
+  }
+
+  function renderCalc() {
+    if (!el.calcExpr) return;
+    var t = S.calc || '';
+    el.calcExpr.textContent = t || '?';
+    var r = t ? evalExpr(t) : { ok: false };
+    el.calcPrev.textContent = r.ok ? ('= ' + num2(r.value)) : '';
+    if (el.calcHint) el.calcHint.hidden = !!t;
+  }
+  function pressCalc(k) {
+    var L = S.L;
+    if (!L || S.phase !== 'ask') return;
+    var t = S.calc || '', last = t.slice(-1);
+    if (k === 'C') { S.calc = ''; renderCalc(); return; }
+    if (k === '⌫') { S.calc = t.slice(0, -1); renderCalc(); return; }
+    if (k === '=') { submitCalc(); return; }
+    if (/^[0-9]$/.test(k)) {
+      var m = /(\d+)$/.exec(t);
+      if (m && m[1].length >= 3) return;               /* 一个数最多 3 位 */
+      S.calc = t + k; renderCalc(); return;
+    }
+    if ('×÷+-'.indexOf(k) >= 0) {
+      if (!t || !/[0-9)]/.test(last)) return;          /* 符号前面要有数或 ) */
+      S.calc = t + k; renderCalc(); return;
+    }
+    if (k === '(') {
+      if (t && /[0-9)]/.test(last)) return;            /* 数后面不直接接 ( */
+      S.calc = t + k; renderCalc(); return;
+    }
+    if (k === ')') {
+      var open = (t.match(/\(/g) || []).length, close = (t.match(/\)/g) || []).length;
+      if (open <= close || !/[0-9]/.test(last)) return;
+      S.calc = t + k; renderCalc(); return;
+    }
+  }
+  function submitCalc() {
+    var L = S.L;
+    if (!L || S.phase !== 'ask') return;
+    var t = S.calc || '';
+    if (!t) { tip('先打算式'); return; }
+    var r = evalExpr(t);
+    if (!r.ok) { say('no', '咦？这个算式算不出来', '看看括号和符号对不对。'); return; }
+    if (Math.abs(r.value - Number(L.ask.answer)) < 1e-9) {
+      S.phase = 'done';
+      levelDone();
+      var n = Math.min(4, (L.derive || []).length || 4);
+      var fr = '';
+      for (var fi = 0; fi < n; fi++) fr += '<div class="dframe"><canvas></canvas><span></span></div>';
+      say('ok', '🎉 ' + L.formula.replace(/<[^>]+>/g, '') + '！' + L.success + (S.isNew ? '　🏅 +1 币' : ''),
+        '', '<div class="dframes" id="dFrames">' + fr + '</div><div class="dres">' + L.formula + '</div>');
+      render(); renderPanels();
+      paintDeriveFrames();
+      return;
+    }
+    /* 错：先看结构（漏括号），再看数值归因（按值对错因表） */
+    S.hasWrong = true; loseStars(2);
+    var why = '';
+    L.ask.wrongs.forEach(function (w) { if (Math.abs(Number(w[0]) - r.value) < 1e-9) why = w[1]; });
+    if (!why && L.ask.needParen && t.indexOf('(') < 0) why = '上底加下底，要加括号';
+    say('no', '咦？再算算', why || '把底和高对上，再看看要不要 ÷2。');
+    if (el.calcExpr) {
+      el.calcExpr.classList.add('wrong');
+      setTimeout(function () { el.calcExpr.classList.remove('wrong'); }, 420);
+    }
   }
   function buildGuess() {
     var L = S.L;
@@ -1105,6 +1210,7 @@
       pieceOff: { x: S.pieceOff.x, y: S.pieceOff.y },
       secondOn: S.secondOn, secondOff: { x: S.secondOff.x, y: S.secondOff.y },
       assembled: S.assembled, stars: S.stars, hasWrong: S.hasWrong,
+      calc: S.calc || '',
       left: S.left, right: S.right
     };
   }
@@ -1116,8 +1222,8 @@
     S.cutX = s.cutX; S.cutDone = s.cutDone; S.pieceOff = s.pieceOff;
     S.secondOn = s.secondOn; S.secondOff = s.secondOff;
     S.assembled = s.assembled; S.stars = s.stars; S.hasWrong = s.hasWrong;
+    S.calc = s.calc || '';
     S.left = s.left; S.right = s.right;
-    el.askOpts.innerHTML = '';
     clearSay();
     render(); renderPanels();
   }
@@ -1133,8 +1239,8 @@
     S.pieceOff = { x: 0, y: 0 }; S.left = null; S.right = null;
     S.secondOn = false; S.secondOff = { x: 0, y: 0 };
     S.assembled = false; S.stars = 3; S.hasWrong = false; S.hintUsed = false;
-    S.hist = []; S.drag = null;
-    el.askOpts.innerHTML = ''; el.guessOpts.innerHTML = '';
+    S.hist = []; S.drag = null; S.calc = '';
+    el.guessOpts.innerHTML = '';
     clearSay();
     show('p1');
     layout(); render();
@@ -1289,36 +1395,13 @@
   function assembled() {
     var L = S.L;
     S.assembled = true; S.phase = 'ask';
-    el.askOpts.innerHTML = '';
-    say('ok', '叮！拼好了 —— 公式就是这么来的', '现在算一算它的面积。');
+    S.calc = '';
+    say('ok', '叮！拼好了 —— 公式就是这么来的', '现在自己打算式。');
     render(); renderPanels();
   }
 
-  /* ---------- ④ 算 ---------- */
-  function answer(v, btn) {
-    var L = S.L;
-    if (S.phase !== 'ask' && S.phase !== 'done') return;
-    if (S.phase === 'done') return;
-    if (String(v) === String(L.ask.answer)) {
-      btn.classList.add('right');
-      S.phase = 'done';
-      levelDone();
-      var n = Math.min(4, (L.derive || []).length || 4);
-      var fr = '';
-      for (var fi = 0; fi < n; fi++) fr += '<div class="dframe"><canvas></canvas><span></span></div>';
-      say('ok', '🎉 ' + L.formula.replace(/<[^>]+>/g, '') + '！' + L.success + (S.isNew ? '　🏅 +1 币' : ''),
-        '', '<div class="dframes" id="dFrames">' + fr + '</div><div class="dres">' + L.formula + '</div>');
-      render(); renderPanels();
-      paintDeriveFrames();
-    } else {
-      var why = '';
-      L.ask.wrongs.forEach(function (w) { if (String(w[0]) === String(v)) why = w[1]; });
-      S.hasWrong = true; loseStars(2);
-      btn.classList.add('wrong');
-      setTimeout(function () { btn.classList.remove('wrong'); }, 420);
-      say('no', '咦？再想想', why || '把这个数和拼出来的图形对一对。');
-    }
-  }
+  /* 兼容旧验收脚本：直接给答案值（等价于打字后按 =） */
+  function answer(v) { S.calc = String(v); submitCalc(); }
 
   /* ---------- 交互 ---------- */
   function onDown(ev) {
@@ -2030,6 +2113,15 @@
         if (vals.indexOf(String(L.ask.answer)) >= 0) errs.push(L.id + ' wrongs 含正确答案');
         if (new Set(vals).size !== 3) errs.push(L.id + ' wrongs 有重复');
       }
+      /* 计算器：必须给正确算式，且算出来的值 = answer */
+      if (!L.ask || !L.ask.expr) errs.push(L.id + ' 缺 ask.expr（计算器要用）');
+      else {
+        var er = evalExpr(L.ask.expr);
+        if (!er.ok) errs.push(L.id + ' ask.expr 算不出来：' + L.ask.expr);
+        else if (Math.abs(er.value - Number(L.ask.answer)) > 1e-9) {
+          errs.push(L.id + ' ask.expr = ' + er.value + ' ≠ answer ' + L.ask.answer);
+        }
+      }
     });
     if (errs.length && window.console) console.warn('[B1 数据自检]', errs);
     return errs;
@@ -2053,7 +2145,8 @@
       pGuess: $('pGuess'), guessQ: $('guessQ'), guessOpts: $('guessOpts'),
       pAct: $('pAct'), actQ: $('actQ'), actNote: $('actNote'),
       btnCut: $('btnCut'), btnSecond: $('btnSecond'), btnHow: $('btnHow'),
-      pAsk: $('pAsk'), askQ: $('askQ'), askOpts: $('askOpts'),
+      pAsk: $('pAsk'), askQ: $('askQ'),
+      calcExpr: $('calcExpr'), calcPrev: $('calcPrev'), calcHint: $('calcHint'), calcKeys: $('calcKeys'),
       feedback: $('feedback'), btnUndo: $('btnUndo'), btnReset: $('btnReset'),
       btnHint: $('btnHint'), btnNext: $('btnNext'),
       p2cnt: $('p2cnt'), slipList: $('slipList'), p2total: $('p2total'),
@@ -2090,6 +2183,11 @@
     el.btnSecond.onclick = requestSecond;
     el.btnHow.onclick = showHow;
     el.btnHowOk.onclick = function () { el.howLayer.hidden = true; };
+    if (el.calcKeys) el.calcKeys.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.ck') : null;
+      if (!b || b.disabled) return;
+      pressCalc(b.getAttribute('data-k'));
+    });
     el.btnHintOk.onclick = function () { el.hintLayer.hidden = true; };
     el.btnUndo.onclick = undo;
     el.btnReset.onclick = function () { startLevel(S.i); say('tip', '已重来本关', '星级也回到三颗星。'); };
@@ -2146,6 +2244,11 @@
     validate: function () { return validate(LEVELS, TRAIN); },
     /* 图示自检用：某一份卡片数据的 4 帧场景与标注 */
     scenesOf: function (d) { var c = asCard(d); return { scenes: cardScenes(c), caps: cardCaps(c), data: c }; },
+    /* ④算 计算器（验收用） */
+    typeExpr: function (s) { S.calc = String(s == null ? '' : s); renderCalc(); return S.calc; },
+    pressCalc: pressCalc,
+    submitCalc: submitCalc,
+    calcExpr: function () { return S.calc || ''; },
     renderP0: renderP0,
     show: show,
     openTrain: openTrain,
