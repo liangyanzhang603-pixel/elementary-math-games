@@ -830,7 +830,7 @@
       return { type: 'num', q: fmt(it.price) + ' × ' + fmt(it.qty) + ' = ?', target: sub, why: fmt(it.price) + ' 元一个，买 ' + fmt(it.qty) + ' 个。' };
     }
     if (d.ask === 'total') {
-      return { type: 'num', q: '小计加起来 = ?', target: info.total, why: info.subs.map(fmt).join(' + ') + ' = ' + fmt(info.total) };
+      return { type: 'num', q: '小计加起来 = ?', target: info.total, why: '把每样的小计加起来（每样先 单价 × 数量）。' };
     }
     return { type: 'num', q: '付 ' + fmt(info.pay) + ' − ' + fmt(info.total) + ' = ?', target: info.change, why: '找回 = 付的钱 − 总价。' };
   }
@@ -1215,17 +1215,17 @@
     S.stars = Math.max(1, Math.min(S.stars, 2));
     $('stars').innerHTML = starsHtml(S.stars);
     var L = S.L, t = cartTotals(), msg;
-    var detail = S.cart.map(function (c) {
-      return c.name + ' ' + fmt(c.price) + '×' + fmt(c.qty) + '=' + fmt(Math.round(Number(c.price) * Number(c.qty) * 100) / 100);
-    }).join('；');
+    /* 家长定的口径：答错只说「再想想」和方向，不报答案、不列小计结果 */
     if (kind === 'total') {
-      if (t.subs.some(function (s) { return same(v, s); })) msg = ['咦？这只是一样的钱', '几样都要加起来'];
-      else if (!isNaN(v) && v > t.total) msg = ['咦？算多了', '再对一遍每样的小计'];
-      else msg = ['咦？一共是 ' + fmt(t.total) + ' 元', detail];
+      if (t.subs.some(function (s) { return same(v, s); })) msg = ['咦？这只是一样的钱', '每样都要乘，再把几样加起来'];
+      else if (!isNaN(v) && v > t.total) msg = ['咦？算多了', '再对一遍每样的钱'];
+      else msg = ['咦？再想想', '每样先算 单价 × 数量，再加起来'];
     } else {
-      if (same(v, Number(L.pay) + t.total)) msg = ['咦？找零 = 付的钱 − 总价', '不能加，要减'];
-      else if (same(v, t.total - Number(L.pay))) msg = ['咦？反了', '付的钱 − 总价'];
-      else msg = ['咦？' + fmt(L.pay) + ' − ' + fmt(t.total) + ' 是 ' + fmt(t.change), '十位借一当十'];
+      if (same(v, Number(L.pay) + t.total)) msg = ['咦？找零是减法', '付的钱 − 一共'];
+      else if (same(v, t.total - Number(L.pay))) msg = ['咦？反了', '付的钱 − 一共'];
+      else if (fmt(v).replace('.', '').split('').sort().join('') === fmt(t.change).replace('.', '').split('').sort().join('')) {
+        msg = ['咦？数字对了、数位反了', '再想一次：付的钱 − 一共'];
+      } else msg = ['咦？再想想', '找零 = 付的钱 − 一共'];
     }
     say('feedback', 'no', msg[0], msg[1]);
     pulse($('feedback'), 'bump');
@@ -1575,6 +1575,8 @@
     cart: function () { return S.cart.slice(); },
     toCalc: function () { $('btnToCalc').click(); },
     type: function (s) { String(s).split('').forEach(function (ch) { levelKey(ch); }); },
+    clearInput: function () { S.input = ''; if (S.phase === 'calc') renderCashCalc(); },
+    trainType: function (s) { String(s).split('').forEach(function (ch) { trainKey(ch); }); },
     submit: function () { submitLevel(); },
     pickLedger: function (v) {
       var b = [].slice.call($('ldOpts').querySelectorAll('.opt')).filter(function (x) { return x.textContent === v; })[0];
