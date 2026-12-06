@@ -124,7 +124,8 @@ function checkPair(id, d) {
   const steps = d.steps || [];
   if (steps.length < 2) errs.push(id + ' 跟做至少 2 问');
   steps.forEach((st, i) => {
-    if (!st.opts || st.opts.indexOf(String(st.ok)) < 0) errs.push(id + ' 第' + (i + 1) + ' 问 ok 不在选项里');
+    if (!st.q) errs.push(id + ' 第' + (i + 1) + ' 问缺 q');
+    if (!st.ok || String(st.ok).trim() === '') errs.push(id + ' 第' + (i + 1) + ' 问缺 ok（自己输入答案）');
   });
 }
 function checkFlip(id, d) {
@@ -137,7 +138,8 @@ function checkFlip(id, d) {
     if (String(r.res) !== String(Number(r.res))) errs.push(id + ' 第' + (i + 1) + ' 行 res 不是数');
   });
   (d.steps || []).forEach((st, i) => {
-    if (!st.opts || st.opts.indexOf(String(st.ok)) < 0) errs.push(id + ' 第' + (i + 1) + ' 问 ok 不在选项里');
+    if (!st.q) errs.push(id + ' 第' + (i + 1) + ' 问缺 q');
+    if (!st.ok || String(st.ok).trim() === '') errs.push(id + ' 第' + (i + 1) + ' 问缺 ok（自己输入答案）');
   });
 }
 /* A3 过桥式：left/right 两岸项 + moves 每一步 cross 变号；验证 x 代入两边相等 */
@@ -290,13 +292,139 @@ function checkD3Card(id, c) {
   } else errs.push(id + ' mode 非法：' + c.mode);
 }
 
+/* ===== C1 幸运街·可能性（v0.17.0）：摊位自洽 + 问句答案 + 关卡不重复训练题 ===== */
+const C1_NAME = { orange: '橙球', white: '白球', blue: '蓝球', purple: '紫球' };
+const C1_SUM = (() => { const m = {}; for (let a = 1; a <= 6; a++) for (let b = 1; b <= 6; b++) { const s = a + b; m[s] = (m[s] || 0) + 1; } return m; })();
+const c1Count = (bag, c) => (bag.balls || []).filter(b => b.c === c).reduce((n, b) => n + Number(b.n), 0);
+const c1Total = bag => (bag.balls || []).reduce((n, b) => n + Number(b.n), 0);
+const c1Bag = (st, name) => (st.bags || []).filter(b => b.name === name)[0] || null;
+const c1Range = (lo, hi) => { let n = 0; for (let s = lo; s <= hi; s++) n += (C1_SUM[s] || 0); return n; };
+function checkC1Stage(id, st) {
+  if (!st) { errs.push(id + ' 缺 stage'); return; }
+  if (st.kind === 'bags') {
+    if (!(st.bags || []).length) errs.push(id + ' 没有口袋');
+    (st.bags || []).forEach(b => {
+      if (!b.name) errs.push(id + ' 口袋缺名字');
+      if (!(b.balls || []).length) errs.push(id + ' 口袋 ' + b.name + ' 没球');
+      (b.balls || []).forEach(x => {
+        if (!C1_NAME[x.c]) errs.push(id + ' 未知颜色 ' + x.c);
+        if (!(Number(x.n) > 0)) errs.push(id + ' 球数应为正');
+      });
+    });
+  } else if (st.kind === 'wheel') {
+    const cells = Number(st.cells);
+    if ([4, 6, 8].indexOf(cells) < 0) errs.push(id + ' 转盘格数应为 4/6/8，实为 ' + cells);
+    let sum = 0;
+    Object.keys(st.slots || {}).forEach(c => { sum += Number(st.slots[c]); if (!C1_NAME[c]) errs.push(id + ' 转盘未知颜色 ' + c); });
+    if (sum !== cells) errs.push(id + ' 转盘格子数相加 ' + sum + ' ≠ ' + cells);
+  } else if (st.kind === 'fair') {
+    (st.ways || []).forEach((w, i) => {
+      const all = (w.a || []).concat(w.b || []).slice().sort((x, y) => x - y);
+      if (all.join(',') !== '1,2,3,4,5,6') errs.push(id + ' 规则' + (i + 1) + ' 点数不是 1~6 各一次');
+    });
+  } else if (st.kind === 'counts') {
+    const cnt = st.counts || {};
+    Object.keys(cnt).forEach(c => { if (!(Number(cnt[c]) > 0)) errs.push(id + ' 记录 ' + c + ' 应为正'); });
+    const okBags = (st.bags || []).filter(b => b.ok);
+    if (okBags.length !== 1) errs.push(id + ' 反推关应有且只有 1 个正确口袋');
+    else {
+      const ok = okBags[0]; let k = null, good = true;
+      Object.keys(cnt).forEach(c => {
+        const n = c1Count(ok, c);
+        if (n <= 0) { good = false; return; }
+        const r = Number(cnt[c]) / n;
+        if (k === null) k = r; else if (Math.abs(r - k) > 1e-9) good = false;
+      });
+      if (!good) errs.push(id + ' 记录比例与正确口袋不符');
+    }
+  } else if (st.kind !== 'dice') errs.push(id + ' stage 类型非法：' + st.kind);
+}
+function checkC1Q(id, q, st) {
+  if (!q || !q.opts || !(q.ok >= 0 && q.ok < q.opts.length)) { errs.push(id + ' 选项/ok 非法'); return; }
+  const ok = q.opts[q.ok];
+  if (q.type === 'fair') {
+    const w = (st.ways || [])[q.way || 0];
+    if (!w) { errs.push(id + ' fair 缺 way'); return; }
+    const want = w.a.length === w.b.length ? '公平' : '不公平';
+    if (ok !== want) errs.push(id + ' 公平题答案应为 ' + want + '，实为 ' + ok);
+  } else if (q.type === 'who') {
+    const w = (st.ways || [])[q.way || 0];
+    if (!w) { errs.push(id + ' who 缺 way'); return; }
+    const more = w.a.length > w.b.length ? '甲' : '乙';
+    if (ok !== more) errs.push(id + ' 占便宜的人应为 ' + more + '，实为 ' + ok);
+  } else if (q.type === 'range2') {
+    if (ok !== '一样') errs.push(id + ' 两边一样多时答案应为 一样');
+  } else if (q.type === 'reason') {
+    if (!ok) errs.push(id + ' 理由题缺答案');
+  } else if (q.type === 'range') {
+    const want = c1Range(5, 9) >= c1Range(10, 12) ? '5—9' : '10—12';
+    if (ok !== want) errs.push(id + ' 押注题答案应为 ' + want);
+  } else if (q.type === 'single') {
+    let best = 0, bn = 0;
+    for (let s = 2; s <= 12; s++) if (C1_SUM[s] > bn) { bn = C1_SUM[s]; best = s; }
+    if (String(best) !== String(ok)) errs.push(id + ' 最稳的和应为 ' + best + '，实为 ' + ok);
+  } else if (q.type === 'count') {
+    const want = String(C1_SUM[q.sum] || 0);
+    if (String(ok) !== want) errs.push(id + ' 和为 ' + q.sum + ' 的组合数应为 ' + want + '，实为 ' + ok);
+  } else if (q.type === 'compare') {
+    const a = C1_SUM[q.sums[0]], b = C1_SUM[q.sums[1]];
+    const want = a === b ? '一样多' : (a > b ? q.sums[0] + ' 多' : q.sums[1] + ' 多');
+    if (String(ok) !== String(want)) errs.push(id + ' 和比较答案应为 ' + want + '，实为 ' + ok);
+  } else if (st.kind === 'bags' && q.bag && !q.compare && !q.bags) {
+    const bag = c1Bag(st, q.bag);
+    if (!bag) { errs.push(id + ' 找不到口袋 ' + q.bag); return; }
+    const n = c1Count(bag, q.color), tot = c1Total(bag);
+    const want = n === 0 ? '不可能' : (n === tot ? '一定' : '可能');
+    if (ok !== want) errs.push(id + ' ' + q.bag + ' 袋 ' + q.color + ' 应为 ' + want + '，实为 ' + ok);
+  } else if (st.kind === 'bags' && q.bags) {
+    const bA = c1Bag(st, q.bags[0]), bB = c1Bag(st, q.bags[1]);
+    if (!bA || !bB) { errs.push(id + ' 比较题缺口袋'); return; }
+    const nA = c1Count(bA, q.color), nB = c1Count(bB, q.color);
+    const want = nA === nB ? '一样' : (nA > nB ? q.bags[0] : q.bags[1]);
+    if (ok !== want) errs.push(id + ' 哪袋更容易的答案应为 ' + want + '，实为 ' + ok);
+  } else if (st.kind === 'bags' && q.compare) {
+    const bag = q.bag ? c1Bag(st, q.bag) : (st.bags || [])[0];
+    if (!bag) { errs.push(id + ' 比较题缺口袋'); return; }
+    const c1 = c1Count(bag, q.compare[0]), c2 = c1Count(bag, q.compare[1]);
+    const want = c1 === c2 ? '一样' : (c1 > c2 ? C1_NAME[q.compare[0]] : C1_NAME[q.compare[1]]);
+    if (ok !== want) errs.push(id + ' 比较答案应为 ' + want + '，实为 ' + ok);
+  }
+}
+function checkC1Card(id, c) {
+  checkC1Stage(id + '/跟做', c.stage);
+  checkC1Stage(id + '/自己来', c.solo.stage);
+  (c.questions || []).forEach((q, i) => checkC1Q(id + '/跟做 第' + (i + 1) + '问', q, c.stage));
+  (c.solo.questions || []).forEach((q, i) => checkC1Q(id + '/自己来 第' + (i + 1) + '问', q, c.solo.stage));
+  if (JSON.stringify(c.stage) === JSON.stringify(c.solo.stage) && JSON.stringify(c.questions) === JSON.stringify(c.solo.questions)) {
+    errs.push(id + ' 「跟做」与「自己来」完全相同');
+  }
+}
+function checkC1Levels(levels, cards) {
+  const used = {};
+  cards.forEach(c => {
+    if (c.stage && c.stage.kind === 'dice') return;
+    used[JSON.stringify(c.stage)] = c.id + '/跟做';
+    if (c.solo && c.solo.stage && c.solo.stage.kind !== 'dice') used[JSON.stringify(c.solo.stage)] = c.id + '/自己来';
+  });
+  levels.forEach(L => {
+    checkC1Stage(L.id, L.stage);
+    if (!L.ask || !L.ask.length) errs.push(L.id + ' 缺 ask');
+    (L.ask || []).forEach((q, i) => checkC1Q(L.id + ' 第' + (i + 1) + '问', q, L.stage));
+    if (!L.hint || !L.why) errs.push(L.id + ' 缺 hint / why');
+    if (!L.wrongs || !L.wrongs.length) errs.push(L.id + ' 缺 wrongs');
+    if (L.stage && L.stage.kind !== 'dice') {
+      const key = JSON.stringify(L.stage);
+      if (used[key]) errs.push(L.id + ' 的摊位数据与训练卡 ' + used[key] + ' 重复（AX-24）');
+    }
+  });
+}
 files.forEach(file => {
   const D = JSON.parse(fs.readFileSync(path.join(root, 'levels', file), 'utf8'));
   const cards = (D.training && D.training.cards) || [];
   const g = D.game || file.replace('.json', '');
   if (!cards.length) { return; }   // 还没接训练的游戏跳过
   /* AX-23：已接黄灯的游戏，训练卡与每关都必须有 pill（A3 在 checkA3Card 里另查） */
-  const NEED_PILL = ['A1', 'A2', 'A3', 'B1', 'D2', 'D3'];
+  const NEED_PILL = ['A1', 'A2', 'A3', 'B1', 'D2', 'D3', 'C1'];
   cards.forEach(c => {
     const id = g + '/' + c.id;
     if (NEED_PILL.indexOf(g) >= 0 && !c.pill) errs.push(id + ' 缺黄灯文字 pill（AX-23）');
@@ -304,6 +432,8 @@ files.forEach(file => {
     if (!c.solo) { errs.push(id + ' 缺 solo（自己来要用新题）'); return; }
 
     /* A3 v3：过桥（训练在原题上真拖；正式关直接算答案） */
+    if (g === 'C1') { checkC1Card(id, c); return; }
+
     if (g === 'A3') { checkA3Card(id, c); return; }
 
     if (c.kind === 'concept' || (c.opts && !c.a)) {
@@ -414,6 +544,9 @@ files.forEach(file => {
     checkMath(id + '/跟做', c);
     checkMath(id + '/自己来', c.solo);
   });
+
+  /* C1 专项：关卡摊位 / 问句自洽 + 关卡不重复训练题（AX-24） */
+  if (g === 'C1') checkC1Levels(D.levels || [], cards);
 
   /* AX-23：关卡黄灯（A3 在下方专项里查） */
   if (NEED_PILL.indexOf(g) >= 0 && g !== 'A3') {

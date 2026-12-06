@@ -14,7 +14,7 @@
   <section class="screen on" id="p0">
     <header class="bhead">
       <h1>🌉 过桥</h1>
-      <span class="ver" id="ver">v0.16.2</span>
+      <span class="ver" id="ver">v0.18.0</span>
     </header>
     <p class="npc" id="p0line">先在训练里把项拖过 <b>= 桥</b>，学会变号；正式关直接算答案。</p>
     <div class="actions">
@@ -58,6 +58,15 @@
     </div>
 
     <div class="feedback" id="tFeedback"></div>
+
+    <div class="tinput" id="tInput" hidden>
+      <p class="tq" id="tQ"></p>
+      <div class="ansrow">
+        <span class="anslab" id="tAnsLab">x =</span>
+        <span class="ansbox" id="tAns">?</span>
+      </div>
+      <div class="keypad" id="tKeypad"></div>
+    </div>
 
     <div class="actions" id="tActions">
       <button class="btn primary" id="tNext" type="button">跟我做 →</button>

@@ -178,6 +178,11 @@ body{
 .kbtn.del{background:#f4f7ff;color:var(--ink2);font-size:19px}
 .kbtn.ok{background:linear-gradient(180deg,#4f86ea,#2f6bd8);color:#fff;font-size:17px;box-shadow:0 3px 0 #24548f}
 .keypad.locked{opacity:.55;pointer-events:none}
+.keypad.sym{grid-template-columns:repeat(4,1fr)}
+.keypad.sym .kbtn{font-size:19px}
+.tinput[hidden]{display:none!important}
+.tinput{margin-top:6px}
+.tinput .tq{margin:0 0 6px;text-align:center}
 .demo{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:6px 0 2px;
   font-size:13px;font-weight:800;color:var(--grey)}
 

@@ -7,7 +7,7 @@
   'use strict';
 
   var FALLBACK = {
-    "version": 3,
+    "version": 4,
     "game": "A3",
     "title": "过桥",
     "rule": "项跨过 = 就变号：加↔减、乘↔除；同一边换位置不变号。",
@@ -84,9 +84,9 @@
           ],
           "why": ["过桥就变号", "加↔减、乘↔除", "同一边换位置不变号"],
           "steps": [
-            { "q": "＋5 跨过 = 变成什么？", "opts": ["−5", "＋5", "×5"], "ok": "−5", "tip": "加过桥变减" },
-            { "q": "÷5 跨过 = 变成什么？", "opts": ["×5", "÷5", "−5"], "ok": "×5", "tip": "除过桥变乘" },
-            { "q": "同一边把 −5 挪到后面，变不变号？", "opts": ["不变号", "变 ＋5"], "ok": "不变号", "tip": "只有跨桥才变号" }
+            { "q": "＋5 跨过 = 变成什么？", "ok": "−5", "tip": "加过桥变减" },
+            { "q": "÷5 跨过 = 变成什么？", "ok": "×5", "tip": "除过桥变乘" },
+            { "q": "x ＋ 5 = 12，把 ＋5 挪到 x 前面，它变成什么？", "ok": "不变号", "tip": "只有跨桥才变号" }
           ],
           "solo": {
             "rows": [
@@ -94,8 +94,8 @@
               { "from": "×4", "to": "÷4", "calc": "28 ÷ 4", "res": "7" }
             ],
             "steps": [
-              { "q": "＋6 跨过 = 变成什么？", "opts": ["−6", "＋6"], "ok": "−6", "tip": "加过桥变减" },
-              { "q": "×4 跨过 = 变成什么？", "opts": ["÷4", "×4"], "ok": "÷4", "tip": "乘过桥变除" }
+              { "q": "＋6 跨过 = 变成什么？", "ok": "−6", "tip": "加过桥变减" },
+              { "q": "×4 跨过 = 变成什么？", "ok": "÷4", "tip": "乘过桥变除" }
             ]
           }
         },
@@ -219,6 +219,7 @@
     trainSteps: $('trainSteps'), tTitle: $('tTitle'), tExpr: $('tExpr'), tBridge: $('tBridge'),
     tBankL: $('tBankL'), tBankR: $('tBankR'), tCoach: $('tCoach'), tTraces: $('tTraces'),
     tBody: $('tBody'), tFeedback: $('tFeedback'), tActions: $('tActions'), tNext: $('tNext'), tSkip: $('tSkip'),
+    tInput: $('tInput'), tQ: $('tQ'), tAnsLab: $('tAnsLab'), tAns: $('tAns'), tKeypad: $('tKeypad'),
     btnBack: $('btnBack'), lvPill: $('lvPill'), stars: $('stars'), lvLamp: $('lvLamp'),
     receipt: $('receipt'), qExpr: $('qExpr'), qAns: $('qAns'), keypad: $('keypad'),
     feedback: $('feedback'), btnReset: $('btnReset'), btnHint: $('btnHint'), btnNext: $('btnNext')
@@ -232,7 +233,8 @@
       i: 0, card: null, stage: 'see', step: 0, steps: [],
       tLeft: [], tRight: [], tUnit: '0', parenL: false, parenR: false,
       ordL: [], ordR: [],
-      moveIdx: 0, traces: [], cardDone: false, drag: null
+      moveIdx: 0, traces: [], cardDone: false, drag: null,
+      input: '', judged: '', judgeT: null, keyMode: 'num'
     }
   };
 
@@ -400,6 +402,8 @@
     S.train.tRight = clone(d.right);
     S.train.tUnit = '0'; S.train.parenL = false; S.train.parenR = false;
     S.train.moveIdx = 0; S.train.traces = [];
+    S.train.input = ''; S.train.judged = ''; S.train.inputKey = '';
+    clearTimeout(S.train.judgeT); S.train.judgeT = null;
     syncOrd();
   }
   function openTrain(idx) {
@@ -447,31 +451,119 @@
       (c.why || []).forEach(function (t) { var li = document.createElement('li'); li.innerHTML = t; ul.appendChild(li); });
       if (flip) { el.tBody.appendChild(pairBox(c.rows || [])); }
       el.tBody.appendChild(ul);
+      hideTrainInput();
       return;
     }
     if (flip) {
-      el.tBody.appendChild(pairBox(d.rows || []));
+      /* T5 对照卡：问「变号成什么」，用符号键盘自己按出来（不再给选项；对照表只在 ①看 出现） */
       var step = S.train.steps[S.train.step];
-      if (step) {
-        var q = document.createElement('p'); q.className = 'tq'; q.textContent = (S.train.step + 1) + '. ' + step.q;
-        el.tBody.appendChild(q);
-        var box = document.createElement('div'); box.className = 'opts';
-        step.opts.forEach(function (v) {
-          var b = document.createElement('button');
-          b.type = 'button'; b.className = 'opt'; b.textContent = v;
-          b.onclick = function () { trainAnswer(v, b); };
-          box.appendChild(b);
-        });
-        el.tBody.appendChild(box);
-      }
+      if (step) showTrainInput('sym', (S.train.step + 1) + '. ' + step.q, '变成');
+      else hideTrainInput();
       return;
     }
     renderTrainBanks();
     el.tCoach.textContent = coachText(d);
-    /* 训练不再滚动词痕迹（原题在上方、现在在两岸框里，痕迹只会重复） */
+    /* 训练不再滚动词痕迹（原题在上方、现在就在两岸框里，痕迹只会重复） */
     el.tTraces.hidden = true;
     el.tTraces.textContent = '';
-    if (trainSolved()) renderTrainCalc();
+    if (trainSolved()) {
+      showTrainInput('num', 'x = ' + sideText(S.train.tRight, S.train.ordR) + ' = ?', 'x =');
+    } else {
+      hideTrainInput();
+    }
+  }
+  /* ---------- 训练作答：一律自己输入 + 确定（不给选项） ---------- */
+  function hideTrainInput() {
+    clearTimeout(S.train.judgeT);
+    if (el.tInput) el.tInput.hidden = true;
+  }
+  function showTrainInput(mode, qText, label) {
+    if (!el.tInput) return;
+    el.tInput.hidden = false;
+    var sameQ = (S.train.inputKey === qText) && (S.train.keyMode === mode);
+    if (!sameQ) { S.train.input = ''; S.train.judged = ''; S.train.inputKey = qText; }
+    S.train.keyMode = mode;
+    el.tQ.textContent = qText;
+    el.tAnsLab.textContent = label || '';
+    el.tAns.textContent = S.train.input || '?';
+    el.tAns.classList.toggle('filled', !!S.train.input);
+    buildTrainKeypad(mode);
+    el.tKeypad.classList.toggle('locked', !!S.train.cardDone);
+  }
+  function buildTrainKeypad(mode) {
+    if (el.tKeypad.dataset.mode === mode) return;
+    var keys = mode === 'sym'
+      ? ['＋', '−', '×', '÷', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '⌫', '确定']
+      : ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '确定'];
+    el.tKeypad.className = 'keypad' + (mode === 'sym' ? ' sym' : '');
+    el.tKeypad.innerHTML = keys.map(function (k) {
+      var cls = 'kbtn' + (k === '⌫' ? ' del' : '') + (k === '确定' ? ' ok' : '');
+      return '<button class="' + cls + '" data-k="' + k + '" type="button">' + k + '</button>';
+    }).join('');
+    el.tKeypad.dataset.mode = mode;
+  }
+  function trainKey(k) {
+    if (S.train.cardDone || S.train.stage === 'see') return;
+    if (k === 'del') S.train.input = S.train.input.slice(0, -1);
+    else if (k === 'ok') { judgeTrain(true); return; }
+    else if (S.train.keyMode === 'num') {
+      if (!/^[0-9]$/.test(k) || S.train.input.length >= 3) return;
+      S.train.input += k;
+    } else {
+      if (!/^[＋−×÷0-9]$/.test(k) || S.train.input.length >= 3) return;
+      S.train.input += k;
+    }
+    el.tAns.textContent = S.train.input || '?';
+    el.tAns.classList.toggle('filled', !!S.train.input);
+    armTrainJudge();
+  }
+  function armTrainJudge() {
+    clearTimeout(S.train.judgeT);
+    if (!S.train.input || S.train.input === S.train.judged) return;
+    S.train.judgeT = setTimeout(function () { judgeTrain(false); }, 900);
+  }
+  function trainAnswerText() {
+    var c = S.train.card;
+    if (c.kind === 'flip') {
+      var st = S.train.steps[S.train.step];
+      return st ? String(st.ok) : null;
+    }
+    return String(sideValue(S.train.tRight, 0));
+  }
+  function judgeTrain(force) {
+    if (S.train.cardDone || S.train.stage === 'see') return;
+    clearTimeout(S.train.judgeT);
+    var v = S.train.input, ans = trainAnswerText();
+    if (!v || ans == null) return;
+    if (!force && v !== ans && ans.indexOf(v) === 0) return;   /* 还没输完，先不判 */
+    if (v === ans) { trainGood(); return; }
+    el.tAns.classList.add('shake');
+    setTimeout(function () { el.tAns.classList.remove('shake'); }, 340);
+    sayTo(el.tFeedback, 'no', '咦？再想想', S.train.card.kind === 'flip' ? '过桥就变号：加↔减、乘↔除' : '先算右边，再算 x');
+    /* 判错就把输入清掉，让孩子重新按（省得在错的那串上接着写） */
+    S.train.input = ''; S.train.judged = '';
+    el.tAns.textContent = '?';
+    el.tAns.classList.remove('filled');
+  }
+  function trainGood() {
+    var c = S.train.card, shown = S.train.input;
+    S.train.input = ''; S.train.judged = ''; S.train.inputKey = '';
+    clearTimeout(S.train.judgeT);
+    if (c.kind === 'flip') {
+      sayTo(el.tFeedback, 'ok', '叮！' + shown, '过桥就变号');
+      if (S.train.step < S.train.steps.length - 1) {
+        S.train.step++;
+        setTimeout(renderTrain, 420);
+      } else if (S.train.stage === 'guided') {
+        setTimeout(trainToSolo, 700);
+      } else {
+        setTimeout(trainCardDone, 700);
+      }
+      return;
+    }
+    sayTo(el.tFeedback, 'ok', '叮！x = ' + shown, '右边算出来正好');
+    if (S.train.stage === 'guided') setTimeout(trainToSolo, 900);
+    else setTimeout(trainCardDone, 900);
   }
   function coachText(d) {
     if (S.train.stage === 'solo') return '让 x 单独一边';
@@ -683,70 +775,12 @@
       }, 500);
     }
   }
-  function renderTrainCalc() {
-    var ans = sideValue(S.train.tRight, 0);
-    var wrap = document.createElement('div');
-    var q = document.createElement('p');
-    q.className = 'tq';
-    q.textContent = 'x = ' + sideText(S.train.tRight, S.train.ordR) + ' = ?';
-    wrap.appendChild(q);
-    var box = document.createElement('div');
-    box.className = 'opts';
-    var opts = uniq([ans, ans + 1, ans - 1, ans * 10]
-      .filter(function (v) { return v >= 0; })
-      .map(function (v) { return String(v); }));
-    var step = 2;
-    while (opts.length < 4) {
-      var cand = String(ans + step);
-      if (opts.indexOf(cand) < 0) opts.push(cand);
-      step++;
-    }
-    shuffle(opts).forEach(function (v) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'opt'; b.textContent = v;
-      b.onclick = function () { trainCalcPick(v, b, ans); };
-      box.appendChild(b);
-    });
-    wrap.appendChild(box);
-    el.tBody.appendChild(wrap);
-  }
-  function trainCalcPick(v, btn, ans) {
-    if (Number(v) === ans) {
-      btn.classList.add('right');
-      sayTo(el.tFeedback, 'ok', '叮！x = ' + fmt(ans), '右边算出来正好');
-      if (S.train.stage === 'guided') {
-        setTimeout(function () { trainToSolo(); }, 900);
-      } else {
-        setTimeout(function () { trainCardDone(); }, 900);
-      }
-      return;
-    }
-    btn.classList.add('wrong');
-    setTimeout(function () { btn.classList.remove('wrong'); }, 400);
-    sayTo(el.tFeedback, 'no', '咦？再算一遍', '看右边的算式');
-  }
-  function trainAnswer(v, btn) {
-    var step = S.train.steps[S.train.step];
-    if (!step) return;
-    if (String(v) === String(step.ok)) {
-      if (btn) btn.classList.add('right');
-      if (S.train.step < S.train.steps.length - 1) {
-        S.train.step++;
-        setTimeout(renderTrain, 420);
-      } else if (S.train.stage === 'guided') {
-        setTimeout(function () { trainToSolo(); }, 700);
-      } else {
-        setTimeout(function () { trainCardDone(); }, 700);
-      }
-      return;
-    }
-    if (btn) { btn.classList.add('wrong'); setTimeout(function () { btn.classList.remove('wrong'); }, 400); }
-    sayTo(el.tFeedback, 'no', '再想想', step.tip || '');
-  }
   function trainToSolo() {
     var c = TRAIN.cards[S.train.i];
     S.train.stage = 'solo';
     S.train.step = 0;
+    S.train.input = ''; S.train.judged = ''; S.train.inputKey = '';
+    clearTimeout(S.train.judgeT); S.train.judgeT = null;
     S.train.steps = c.kind === 'flip' ? (c.solo.steps || []).slice() : [];
     resetTrain(true);
     renderTrain();
@@ -754,6 +788,7 @@
   }
   function trainCardDone() {
     S.train.cardDone = true;
+    hideTrainInput();
     var id = TRAIN.cards[S.train.i].id;
     if (PASS.indexOf(id) < 0) { PASS.push(id); sset(K_TRAIN, PASS); }
     renderP0();
@@ -883,6 +918,11 @@
     if (!b) return;
     pressKey(b.dataset.k);
   });
+  el.tKeypad.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.kbtn') : null;
+    if (!b) return;
+    trainKey(b.dataset.k);
+  });
   el.btnClear.onclick = function () {
     if (el.btnClear.dataset.arm !== '1') {
       el.btnClear.dataset.arm = '1'; el.btnClear.textContent = '再点一次确认';
@@ -937,9 +977,9 @@
         if (c.solo) {
           chk(c.rows.map(function (r) { return r.from; }).join() !== c.solo.rows.map(function (r) { return r.from; }).join(),
             c.id + ' 变号卡跟做与自己来是同一组');
-          (c.solo.steps || []).forEach(function (s) { chk(s.opts.indexOf(s.ok) >= 0, c.id + ' 自己来选项不含答案'); });
+          (c.solo.steps || []).forEach(function (s, i) { chk(!!s.q && !!s.ok, c.id + ' 自己来第 ' + (i + 1) + ' 问缺 q/ok'); });
         }
-        (c.steps || []).forEach(function (s) { chk(s.opts.indexOf(s.ok) >= 0, c.id + ' 选项不含答案'); });
+        (c.steps || []).forEach(function (s, i) { chk(!!s.q && !!s.ok, c.id + ' 第 ' + (i + 1) + ' 问缺 q/ok'); });
         return;
       }
       chkCard(c.id + '/跟做', c);
@@ -1001,7 +1041,7 @@
     validate: function () { return validate(LEVELS, TRAIN); },
     startLevel: startLevel, openTrain: openTrain,
     trainNext: function () { el.tNext.click(); },
-    trainAnswer: trainAnswer,
+    trainKey: function (k) { trainKey(String(k)); },
     /* 同侧换位（验收用）：把某张卡排到第 idx 位；返回是否真的换了 */
     trainReorder: function (id, idx) {
       var sideName = null;
@@ -1027,12 +1067,9 @@
       var from = S.train.tLeft.indexOf(t) >= 0 ? 'left' : 'right';
       doTrainMove(t, from, side); return true;
     },
-    trainCalc: function (v) {
-      var bs = [].slice.call(el.tBody.querySelectorAll('.opt'));
-      var b = bs.filter(function (x) { return x.textContent === String(v); })[0];
-      if (b) b.click();
-      return !!b;
-    },
+    trainType: function (v) { S.train.input = String(v); el.tAns.textContent = S.train.input || '?'; el.tAns.classList.toggle('filled', !!S.train.input); },
+    trainSubmit: function () { judgeTrain(true); },
+    trainAnswerNow: function () { return trainAnswerText(); },
     press: function (k) { pressKey(String(k)); },
     type: function (v) { S.input = String(v); renderLevel(); },
     submit: function () { pressKey('ok'); },
