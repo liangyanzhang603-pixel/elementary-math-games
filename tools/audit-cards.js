@@ -309,12 +309,15 @@ const c1PairLabel = (info, key) => key === 'rr' ? '2 个' + C1_NAME[info.c1]
   : key === 'bb' ? '2 个' + C1_NAME[info.c2]
   : '1 ' + C1_NAME[info.c1].replace('球', '') + ' 1 ' + C1_NAME[info.c2].replace('球', '');
 const c1Gcd = (a, b) => b ? c1Gcd(b, a % b) : a;
-const C1_STEPS = ['firstSame', 'secondSame', 'twoSame', 'sameThenOther', 'otherThenSame', 'mixed', 'twoOther'];
+const C1_STEPS = ['firstSame', 'secondSame', 'twoSame', 'secondOther', 'sameThenOther', 'otherThenSame', 'mixed', 'firstOther', 'secondOtherSame', 'twoOther'];
 function c1PairExpect(st, type) {
   const i = c1PairInfo(st), tot = i.n1 + i.n2;
   if (type === 'firstSame') return { n: i.n1, d: tot };
+  if (type === 'firstOther') return { n: i.n2, d: tot };
+  if (type === 'secondOtherSame') return { n: i.n2 - 1, d: tot - 1 };
   if (type === 'secondSame') return { n: i.n1 - 1, d: tot - 1 };
   if (type === 'twoSame') return { n: i.n1 * (i.n1 - 1), d: i.total };
+  if (type === 'secondOther') return { n: i.n2, d: tot - 1 };
   if (type === 'sameThenOther') return { n: i.n1 * i.n2, d: i.total };
   if (type === 'otherThenSame') return { n: i.n2 * i.n1, d: i.total };
   if (type === 'mixed') return { n: 2 * i.n1 * i.n2, d: i.total };
@@ -436,6 +439,7 @@ function checkC1Q(id, q, st) {
 function checkC1Card(id, c) {
   checkC1Stage(id + '/跟做', c.stage);
   checkC1Stage(id + '/自己来', c.solo.stage);
+  const gOf = (d, q) => ((d.groups || []).filter(g => g.i === q.g)[0] || {}).stage || d.stage;
   (c.questions || []).forEach((q, i) => checkC1Q(id + '/跟做 第' + (i + 1) + '问', q, c.stage));
   (c.solo.questions || []).forEach((q, i) => checkC1Q(id + '/自己来 第' + (i + 1) + '问', q, c.solo.stage));
   if (JSON.stringify(c.stage) === JSON.stringify(c.solo.stage) && JSON.stringify(c.questions) === JSON.stringify(c.solo.questions)) {
@@ -451,12 +455,28 @@ function checkC1Levels(levels, cards) {
   levels.forEach(L => {
     checkC1Stage(L.id, L.stage);
     if (!L.ask || !L.ask.length) errs.push(L.id + ' 缺 ask');
-    (L.ask || []).forEach((q, i) => checkC1Q(L.id + ' 第' + (i + 1) + '问', q, L.stage));
+    const gs0 = L.groups || [];
+    const stOf = q => (gs0.filter(g => g.i === q.g)[0] || {}).stage || L.stage;
+    (L.ask || []).forEach((q, i) => checkC1Q(L.id + ' 第' + (i + 1) + '问', q, stOf(q)));
     if (!L.hint || !L.why) errs.push(L.id + ' 缺 hint / why');
     if (L.kind === 'pair') {
-      const need = ['firstSame', 'secondSame', 'twoSame', 'sameThenOther', 'otherThenSame', 'mixed', 'twoOther'];
+      const need = ['firstSame', 'secondSame', 'twoSame', 'firstSame', 'secondOther', 'sameThenOther', 'firstOther', 'secondOtherSame', 'twoOther'];
       const got = (L.ask || []).map(q => q.type);
-      if (got.join(',') !== need.join(',')) errs.push(L.id + ' 摸两个应是 5 步（第一次/第二次/2橙/1橙1蓝/2蓝），实为 ' + got.join(','));
+      if (got.join(',') !== need.join(',')) errs.push(L.id + ' 摸两个应是 9 步（3 组各 3 问），实为 ' + got.join(','));
+      /* 三种摸法各算各的：分组 1/2/3 必须齐全、不倒退、标题非空 */
+      const gs = L.groups || [];
+      if (gs.length !== 3) errs.push(L.id + ' 应是 3 个袋子（2 橙 / 1 橙 1 蓝 / 2 蓝），实为 ' + gs.length);
+      const tots = gs.map(g => c1Total(g.stage || { balls: [] }));
+      if (tots.join(',') !== '7,6,5') errs.push(L.id + ' 三个袋子的球数应是 7/6/5，实为 ' + tots.join('/'));
+      gs.forEach(g => { if (!g.stage || g.stage.kind !== 'pair') errs.push(L.id + ' 第 ' + g.i + ' 组缺 pair 袋子'); });
+      (L.ask || []).forEach((q, i) => { if (q.g && !gs.filter(g => g.i === q.g)[0]) errs.push(L.id + ' 第' + (i + 1) + '问的分组 ' + q.g + ' 不存在'); });
+      gs.forEach((g, i) => { if (!g.t) errs.push(L.id + ' 第 ' + (i + 1) + ' 组缺标题'); });
+      let lastG = 0;
+      (L.ask || []).forEach((q, i) => {
+        if (!q.g) errs.push(L.id + ' 第' + (i + 1) + '问缺分组 g');
+        else if (q.g < lastG) errs.push(L.id + ' 第' + (i + 1) + '问分组倒退了（' + q.g + ' < ' + lastG + '）');
+        else lastG = q.g;
+      });
     }
     if (!L.wrongs || !(L.wrongs.length || L.kind === 'pair')) errs.push(L.id + ' 缺 wrongs');
     if (L.stage) {

@@ -403,7 +403,7 @@
             "balls": [
               {
                 "c": "orange",
-                "n": 2
+                "n": 4
               },
               {
                 "c": "blue",
@@ -415,39 +415,62 @@
             {
               "type": "firstSame",
               "q": "第一次摸到橙球，是几分之几？",
-              "take": null
+              "take": null,
+              "g": 1
             },
             {
               "type": "secondSame",
               "q": "摸走一个橙球后，第二次还是橙球，是几分之几？",
-              "take": "orange"
+              "take": "orange",
+              "g": 1
             },
             {
               "type": "twoSame",
-              "q": "两次都橙：2/5 × 1/4 = 几分之几？",
-              "take": "orange"
+              "q": "两次都橙：4/7 × 3/6 = 几分之几？",
+              "take": null,
+              "g": 1
+            },
+            {
+              "type": "firstSame",
+              "q": "第一次摸到橙球，是几分之几？",
+              "take": null,
+              "g": 2
+            },
+            {
+              "type": "secondOther",
+              "q": "摸走一个橙球后，第二次摸到蓝球，是几分之几？",
+              "take": "orange",
+              "g": 2
             },
             {
               "type": "sameThenOther",
-              "q": "先橙后蓝（从头算）：第一次橙 2/5，拿走后第二次蓝 3/4 —— 相乘是几分之几？",
-              "take": "orange"
+              "q": "先橙后蓝（从头算）：第一次橙 4/6，拿走后第二次蓝 2/5 —— 相乘是几分之几？",
+              "take": null,
+              "g": 2
             },
             {
-              "type": "otherThenSame",
-              "q": "先蓝后橙（重新开始，球放回）：第一次蓝 3/5，拿走后第二次橙 2/4 —— 相乘是几分之几？",
-              "take": "blue"
+              "type": "firstOther",
+              "q": "第一次摸到蓝球，是几分之几？",
+              "take": null,
+              "g": 3
             },
             {
-              "type": "mixed",
-              "q": "两种顺序一样大（3/10 = 3/10）：合起来是几分之几？",
-              "take": null
+              "type": "secondOtherSame",
+              "q": "摸走一个蓝球后，第二次还是蓝球，是几分之几？",
+              "take": "blue",
+              "g": 3
+            },
+            {
+              "type": "twoOther",
+              "q": "两次都蓝：3/5 × 2/4 = 几分之几？",
+              "take": null,
+              "g": 3
             }
           ],
           "why": [
-            "2 橙 + 3 蓝，一共 5 个球",
-            "第一次橙 2/5，拿走一个后第二次 1/4",
-            "两次都橙 = 2/5 × 1/4 = 1/10",
-            "先橙后蓝 3/10、先蓝后橙 3/10 —— 一样大，合起来 3/5"
+            "三个袋子各不相同，各算各的",
+            "每个袋子都是「第一次几分之几 × 第二次几分之几」",
+            "第 1 组 7 个球，第 2 组 6 个球，第 3 组 5 个球"
           ],
           "solo": {
             "stage": {
@@ -456,7 +479,7 @@
               "balls": [
                 {
                   "c": "orange",
-                  "n": 3
+                  "n": 2
                 },
                 {
                   "c": "blue",
@@ -467,21 +490,136 @@
             "questions": [
               {
                 "type": "twoSame",
-                "q": "两次都橙：3/6 × 2/5 = 几分之几？",
-                "take": "orange"
+                "q": "两次都橙：2/5 × 1/4 = 几分之几？",
+                "take": null,
+                "g": 1
               },
               {
-                "type": "mixed",
-                "q": "1 橙 1 蓝：先橙后蓝 3/10，先蓝后橙 3/10 —— 合起来是几分之几？",
-                "take": null
+                "type": "sameThenOther",
+                "q": "先橙后蓝：2/4 × 2/3 = 几分之几？",
+                "take": null,
+                "g": 2
               },
               {
                 "type": "twoOther",
-                "q": "2 个蓝球：3/6 × 2/5 = 几分之几？",
-                "take": "blue"
+                "q": "两次都蓝：3/4 × 2/3 = 几分之几？",
+                "take": null,
+                "g": 3
+              }
+            ],
+            "groups": [
+              {
+                "i": 1,
+                "t": "2 个橙",
+                "stage": {
+                  "kind": "pair",
+                  "draw": 2,
+                  "balls": [
+                    {
+                      "c": "orange",
+                      "n": 2
+                    },
+                    {
+                      "c": "blue",
+                      "n": 3
+                    }
+                  ]
+                }
+              },
+              {
+                "i": 2,
+                "t": "1 橙 1 蓝",
+                "stage": {
+                  "kind": "pair",
+                  "draw": 2,
+                  "balls": [
+                    {
+                      "c": "orange",
+                      "n": 2
+                    },
+                    {
+                      "c": "blue",
+                      "n": 2
+                    }
+                  ]
+                }
+              },
+              {
+                "i": 3,
+                "t": "2 个蓝",
+                "stage": {
+                  "kind": "pair",
+                  "draw": 2,
+                  "balls": [
+                    {
+                      "c": "orange",
+                      "n": 1
+                    },
+                    {
+                      "c": "blue",
+                      "n": 3
+                    }
+                  ]
+                }
               }
             ]
-          }
+          },
+          "groups": [
+            {
+              "i": 1,
+              "t": "2 个橙",
+              "stage": {
+                "kind": "pair",
+                "draw": 2,
+                "balls": [
+                  {
+                    "c": "orange",
+                    "n": 4
+                  },
+                  {
+                    "c": "blue",
+                    "n": 3
+                  }
+                ]
+              }
+            },
+            {
+              "i": 2,
+              "t": "1 橙 1 蓝",
+              "stage": {
+                "kind": "pair",
+                "draw": 2,
+                "balls": [
+                  {
+                    "c": "orange",
+                    "n": 4
+                  },
+                  {
+                    "c": "blue",
+                    "n": 2
+                  }
+                ]
+              }
+            },
+            {
+              "i": 3,
+              "t": "2 个蓝",
+              "stage": {
+                "kind": "pair",
+                "draw": 2,
+                "balls": [
+                  {
+                    "c": "orange",
+                    "n": 2
+                  },
+                  {
+                    "c": "blue",
+                    "n": 3
+                  }
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "T6",
@@ -926,42 +1064,117 @@
           {
             "type": "firstSame",
             "q": "第一次摸到橙球，是几分之几？",
-            "take": null
+            "take": null,
+            "g": 1
           },
           {
             "type": "secondSame",
             "q": "摸走一个橙球后，第二次还是橙球，是几分之几？",
-            "take": "orange"
+            "take": "orange",
+            "g": 1
           },
           {
             "type": "twoSame",
             "q": "两次都橙：3/7 × 2/6 = 几分之几？",
-            "take": "orange"
+            "take": null,
+            "g": 1
+          },
+          {
+            "type": "firstSame",
+            "q": "第一次摸到橙球，是几分之几？",
+            "take": null,
+            "g": 2
+          },
+          {
+            "type": "secondOther",
+            "q": "摸走一个橙球后，第二次摸到蓝球，是几分之几？",
+            "take": "orange",
+            "g": 2
           },
           {
             "type": "sameThenOther",
-            "q": "先橙后蓝（从头算）：第一次橙 3/7，拿走后第二次蓝 4/6 —— 相乘是几分之几？",
-            "take": "orange"
+            "q": "先橙后蓝（从头算）：第一次橙 3/6，拿走后第二次蓝 3/5 —— 相乘是几分之几？",
+            "take": null,
+            "g": 2
           },
           {
-            "type": "otherThenSame",
-            "q": "先蓝后橙（重新开始，球放回）：第一次蓝 4/7，拿走后第二次橙 3/6 —— 相乘是几分之几？",
-            "take": "blue"
+            "type": "firstOther",
+            "q": "第一次摸到蓝球，是几分之几？",
+            "take": null,
+            "g": 3
           },
           {
-            "type": "mixed",
-            "q": "两种顺序一样大（2/7 = 2/7）：合起来是几分之几？",
-            "take": null
+            "type": "secondOtherSame",
+            "q": "摸走一个蓝球后，第二次还是蓝球，是几分之几？",
+            "take": "blue",
+            "g": 3
           },
           {
             "type": "twoOther",
-            "q": "2 个蓝球：4/7 × 3/6 = 几分之几？",
-            "take": "blue"
+            "q": "两次都蓝：3/5 × 2/4 = 几分之几？",
+            "take": null,
+            "g": 3
           }
         ],
-        "why": "每一问都从头算（7 个球）：先橙后蓝 3/7 × 4/6 = 2/7，先蓝后橙 4/7 × 3/6 = 2/7 —— <b>两种顺序一样大</b>，所以合起来 2/7 + 2/7 = 4/7；先后抽哪个，都不影响最后拿到 1 橙 1 蓝的机会。",
-        "hint": "先想「第一次几个球里有几个」，再看「拿走一个后还剩几个」",
-        "wrongs": []
+        "why": "三个袋子各算各的，互不相干：<b>第 1 组</b> 7 个球，两次都橙 3/7 × 2/6 = 1/7；<b>第 2 组</b> 6 个球，先橙后蓝 3/6 × 3/5 = 3/10；<b>第 3 组</b> 5 个球，两次都蓝 3/5 × 2/4 = 3/10。",
+        "hint": "先看这一组袋子一共几个球，再看要摸的颜色有几个",
+        "wrongs": [],
+        "groups": [
+          {
+            "i": 1,
+            "t": "2 个橙",
+            "stage": {
+              "kind": "pair",
+              "draw": 2,
+              "balls": [
+                {
+                  "c": "orange",
+                  "n": 3
+                },
+                {
+                  "c": "blue",
+                  "n": 4
+                }
+              ]
+            }
+          },
+          {
+            "i": 2,
+            "t": "1 橙 1 蓝",
+            "stage": {
+              "kind": "pair",
+              "draw": 2,
+              "balls": [
+                {
+                  "c": "orange",
+                  "n": 3
+                },
+                {
+                  "c": "blue",
+                  "n": 3
+                }
+              ]
+            }
+          },
+          {
+            "i": 3,
+            "t": "2 个蓝",
+            "stage": {
+              "kind": "pair",
+              "draw": 2,
+              "balls": [
+                {
+                  "c": "orange",
+                  "n": 2
+                },
+                {
+                  "c": "blue",
+                  "n": 3
+                }
+              ]
+            }
+          }
+        ]
       },
       {
         "id": "C1-6",
@@ -1097,7 +1310,7 @@
       tSteps: $('tSteps'), tTitle: $('tTitle'), tStage: $('tStage'), tBody: $('tBody'),
       tFeedback: $('tFeedback'), tActions: $('tActions'), tNext: $('tNext'), tSkip: $('tSkip'),
       btnBack: $('btnBack'), lvPill: $('lvPill'), lvLamp: $('lvLamp'), stars: $('stars'),
-      order: $('order'), stage: $('stage'), stageView: $('stageView'), stats: $('stats'), stageTip: $('stageTip'),
+      order: $('order'), stage: $('stage'), stageView: $('stageView'), stats: $('stats'), stageTip: $('stageTip'), askGroup: $('askGroup'),
       btnTrial: $('btnTrial'), btnTen: $('btnTen'), trialNote: $('trialNote'),
       pAsk: $('pAsk'), askQ: $('askQ'), askOpts: $('askOpts'),
       aFrac: $('aFrac'), aNum: $('aNum'), aDen: $('aDen'), aPad: $('aPad'),
@@ -1221,7 +1434,7 @@
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function frac(n, d) { var g = gcd(n, d) || 1; return (n / g) + '/' + (d / g); }
   /* ---- 分数输入（第 5 关 / T5）：小键盘，等值就算对 ---- */
-  var STEP_TYPES = ['firstSame', 'secondSame', 'twoSame', 'sameThenOther', 'otherThenSame', 'mixed', 'twoOther'];
+  var STEP_TYPES = ['firstSame', 'secondSame', 'twoSame', 'secondOther', 'sameThenOther', 'otherThenSame', 'mixed', 'firstOther', 'secondOtherSame', 'twoOther'];
   function isStepQ(q) { return q && STEP_TYPES.indexOf(q.type) >= 0; }
   function buildPad(node) {
     if (!node) return;
@@ -1262,11 +1475,19 @@
   }
   function fracVal() { return { n: Number(S.frac.n || 0), d: Number(S.frac.d || 0) }; }
   function fracEq(a, b) { return a.d > 0 && b.d > 0 && a.n * b.d === b.n * a.d; }
+  function groupStage(d, q) {
+    var gs = (d && d.groups) || [];
+    for (var i = 0; i < gs.length; i++) if (gs[i].i === (q && q.g)) return gs[i].stage || d.stage;
+    return (d && d.stage) || {};
+  }
   function pairExpect(stage, type) {
     var info = pairInfo(stage), tot = info.n1 + info.n2, T = info.total;
     if (type === 'firstSame') return { n: info.n1, d: tot };
+    if (type === 'firstOther') return { n: info.n2, d: tot };
+    if (type === 'secondOtherSame') return { n: info.n2 - 1, d: tot - 1 };
     if (type === 'secondSame') return { n: info.n1 - 1, d: tot - 1 };
     if (type === 'twoSame') return { n: info.n1 * (info.n1 - 1), d: T };
+    if (type === 'secondOther') return { n: info.n2, d: tot - 1 };
     if (type === 'sameThenOther') return { n: info.n1 * info.n2, d: T };
     if (type === 'otherThenSame') return { n: info.n2 * info.n1, d: T };
     if (type === 'mixed') return { n: 2 * info.n1 * info.n2, d: T };
@@ -1284,7 +1505,7 @@
     }
     var why = '';
     if (got.n === exp.d && got.d === exp.n) why = '分子分母弄反了：分子是有几种拿法，分母是总共几种';
-    else if (q.type === 'secondSame' && got.d === (info.n1 + info.n2)) why = '第一次拿走一个球后，第二次是按 ' + (info.n1 + info.n2 - 1) + ' 个球算';
+    else if ((q.type === 'secondSame' || q.type === 'secondOther' || q.type === 'secondOtherSame') && got.d === (info.n1 + info.n2)) why = '第一次拿走一个球后，第二次是按 ' + (info.n1 + info.n2 - 1) + ' 个球算';
     else if (q.type === 'twoSame') why = '两次都要橙，是 ' + info.n1 + ' × ' + (info.n1 - 1) + ' = ' + exp.n + ' 种，不是加起来';
     else why = '一共 ' + info.total + ' 种拿法，再看看有几种';
     return { ok: false, why: why };
@@ -1292,7 +1513,7 @@
   function submitFracLevel() {
     var L = S.L, q = L.ask[S.qi];
     if (!q || !isStepQ(q) || S.done) return;
-    var r = judgeStep(q, L.stage);
+    var r = judgeStep(q, groupStage(L, q));
     if (r.ok) {
       say(el.feedback, 'ok', '叮！' + (r.nudge || ''), '');
       S.qi++;
@@ -1308,12 +1529,12 @@
     var d = solo ? (c.solo || {}) : c;
     var q = (d.questions || [])[S.train.qi];
     if (!q || !isStepQ(q)) return;
-    var r = judgeStep(q, d.stage);
+    var r = judgeStep(q, groupStage(d, q));
     if (r.ok) { say(el.tFeedback, 'ok', '叮！' + (r.nudge || ''), ''); trainAdvance(); return; }
     say(el.tFeedback, 'no', '咦？再想想', r.why);
   }
-  function ballHtml(c, small) {
-    return '<span class="ball ' + c + (small ? ' small' : '') + '"></span>';
+  function ballHtml(c, small, extra) {
+    return '<span class="ball ' + c + (small ? ' small' : '') + (extra ? ' ' + extra : '') + '"></span>';
   }
   function bagHtml(bag) {
     var dots = ballsOf(bag).map(function (c) { return ballHtml(c, false); }).join('');
@@ -1357,16 +1578,13 @@
           return '<span><i style="background:' + COLORS[c] + '"></i>' + COLORLABEL[c] + ' ' + slots[c] + ' 格</span>';
         }).join('') + '</div><div class="rollmsg" id="rollMsg">' + (opts.msg || '') + '</div></div>';
     } else if (stage.kind === 'pair') {
-      var pballs = pairArr(stage), take = opts.take || null;
-      if (take) {
-        var ti = pballs.indexOf(take);
-        if (ti >= 0) pballs.splice(ti, 1);
-      }
-      var takenHtml = take
-        ? '<div class="taken"><span class="tk">已摸走</span><span class="ball dashed ' + take + '"></span><span class="tk">1 个' + COLORLABEL[take] + '球</span></div>'
-        : '';
-      holder.innerHTML = '<div class="bags" data-n="1" style="--n:1"><div class="bag"><div class="bn">袋里还剩 ' + pballs.length + ' 个</div><div class="balls">' +
-        pballs.map(function (c) { return ballHtml(c, false); }).join('') + '</div></div></div>' + takenHtml +
+      var pballs = pairArr(stage), take = opts.take || null, marked = false;
+      var ballsHtml = pballs.map(function (c) {
+        if (take && !marked && c === take) { marked = true; return ballHtml(c, false, 'dashed'); }
+        return ballHtml(c, false);
+      }).join('');
+      holder.innerHTML = '<div class="bags" data-n="1" style="--n:1"><div class="bag"><div class="bn">共 ' + pballs.length + ' 个</div><div class="balls">' +
+        ballsHtml + '</div></div></div>' +
         '<div class="rollmsg" id="rollMsg">' + (opts.msg || '') + '</div>';
     } else if (stage.kind === 'fair') {
       var ways = stage.ways || [], way = $('way_' + (opts.way || 0)), cur = ways[opts.way || 0] || { a: [], b: [] };
@@ -1417,7 +1635,7 @@
     el.tTitle.textContent = c.pill || c.title;
     var qsNow = d.questions || [];
     var qNow = (st !== 'see') ? qsNow[S.train.qi] : null;
-    renderStage(d.stage, el.tStage, { small: true, take: qNow ? (qNow.take || null) : null });
+    renderStage(groupStage(d, qNow || {}), el.tStage, { small: true, take: qNow ? (qNow.take || null) : null });
     el.tBody.innerHTML = '';
     el.tActions.hidden = st !== 'see';
     el.tNext.textContent = '跟我做 →';
@@ -1433,8 +1651,12 @@
     var qs = (d.questions || []);
     var q = qs[S.train.qi];
     if (!q) { return; }
+    var gp1 = document.createElement('p');
+    gp1.className = 'askgroup';
+    paintGroup(gp1, q, d);
+    if (gp1.textContent) el.tBody.appendChild(gp1);
     var p = document.createElement('p');
-    p.className = 'tq'; p.textContent = (S.train.qi + 1) + '. ' + q.q;
+    p.className = 'tq'; p.textContent = groupNo(qs, S.train.qi) + '. ' + q.q;
     el.tBody.appendChild(p);
     if (isStepQ(q)) { el.tFrac.hidden = false; fracReset(); return; }
     var box = document.createElement('div');
@@ -1508,7 +1730,7 @@
       S.stats = {};
       keys.forEach(function (c) { S.stats[c] = 0; });
     }
-    if (k === 'pair') { var pi = pairInfo(S.L.stage); S.stats = {}; S.stats[pairLabel(pi, 'rr')] = 0; S.stats[pairLabel(pi, 'mix')] = 0; S.stats[pairLabel(pi, 'bb')] = 0; }
+    if (k === 'pair') { var pi = pairInfo(groupStage(S.L, (S.L.ask || [])[0] || {})); S.stats = {}; S.stats[pairLabel(pi, 'rr')] = 0; S.stats[pairLabel(pi, 'mix')] = 0; S.stats[pairLabel(pi, 'bb')] = 0; }
     if (k === 'fair') { S.stats = { '甲': 0, '乙': 0 }; }
   }
   function renderLevel() {
@@ -1528,12 +1750,12 @@
     el.btnNext.textContent = (S.i + 1 < LEVELS.length) ? '下一关 →' : '看记录单 →';
     el.btnHow.hidden = !S.done;
     el.stageTip.textContent = L.kind === 'reverse' ? '看记录，猜是哪个口袋'
-      : (L.kind === 'pair' ? ('每一问都从头算：' + pairInfo(L.stage).n1 + ' 橙 + ' + pairInfo(L.stage).n2 + ' 蓝（上一问的球放回）') : '先试一试，再看有几种结果');
+      : (L.kind === 'pair' ? pairTip(L) : '先试一试，再看有几种结果');
     el.trialNote.textContent = '';
   }
   function renderStageView(keepMsg) {
     var L = S.L;
-    renderStage(L.stage, el.stageView, {
+    renderStage(groupStage(L, L.ask[S.qi]), el.stageView, {
       small: false,
       time: null,
       take: S.take || null,
@@ -1560,7 +1782,7 @@
       return uniq(ballsOf(bag)).map(function (c) { return COLORLABEL[c]; });
     }
     if (L.kind === 'wheel') return Object.keys(L.stage.slots || {}).map(function (c) { return COLORLABEL[c]; });
-    if (L.kind === 'pair') { var pi = pairInfo(L.stage); return [pairLabel(pi, 'rr'), pairLabel(pi, 'mix'), pairLabel(pi, 'bb')]; }
+    if (L.kind === 'pair') { var pi = pairInfo(groupStage(L, L.ask[S.qi])); return [pairLabel(pi, 'rr'), pairLabel(pi, 'mix'), pairLabel(pi, 'bb')]; }
     if (L.kind === 'fair') return ['甲', '乙'];
     return [];
   }
@@ -1574,16 +1796,39 @@
       return '<div class="stat"><span class="nm">' + k + '</span><span class="bar"><i style="width:' + Math.round(n / max * 100) + '%"></i></span><span class="n">' + n + '</span></div>';
     }).join('');
   }
+  /* 三种摸法各算各的：每组开头把「这一组从几个球重新开始」写清楚 */
+  function pairTip(d) {
+    var q = (d.ask || [])[S.qi] || (d.questions || [])[S.train ? S.train.qi : 0] || {};
+    var info = pairInfo(groupStage(d, q)), tot = info.n1 + info.n2;
+    return tot + ' 个球：' + info.n1 + ' 橙 + ' + info.n2 + ' 蓝';
+  }
+  function groupNo(qs, qi) {
+    var q = qs[qi], n = 0;
+    for (var i = 0; i <= qi; i++) if (qs[i].g === q.g) n++;
+    return n;
+  }
+  function paintGroup(node, q, d) {
+    if (!node) return;
+    var gs = (d && d.groups) || [];
+    var g = null;
+    for (var i = 0; i < gs.length; i++) if (gs[i].i === q.g) g = gs[i];
+    var info = pairInfo(groupStage(d, q)), tot = info.n1 + info.n2;
+    if (!g) { node.hidden = true; node.textContent = ''; return; }
+    node.hidden = false;
+    node.textContent = '摸 ' + g.t;
+  }
   function renderAsk() {
     var L = S.L;
     el.pAsk.hidden = S.done;
     if (S.done) return;
     var q = L.ask[S.qi];
     if (!q) { el.pAsk.hidden = true; if (el.aFrac) el.aFrac.hidden = true; return; }
+    paintGroup(el.askGroup, q, L);
+    if (L.kind === 'pair') el.stageTip.textContent = pairTip(L);
     S.take = q.take || null;
     if (q.way !== undefined && q.way !== S.way) { S.way = q.way; renderStageView(true); }
     renderStageView(true);
-    el.askQ.textContent = q.q;
+    el.askQ.textContent = groupNo(L.ask, S.qi) + '. ' + q.q;
     el.askOpts.innerHTML = '';
     el.askOpts.hidden = isStepQ(q);
     el.aFrac.hidden = !isStepQ(q);
@@ -1641,9 +1886,9 @@
       S.stats[kk] = (S.stats[kk] || 0) + 1;
       rollMsg('指针停在 ' + COLORLABEL[color] + ' 上');
     } else if (L.kind === 'pair') {
-      var arr = pairArr(L.stage), i1 = rnd(arr.length), a = arr[i1];
+      var arr = pairArr(groupStage(L, L.ask[S.qi])), i1 = rnd(arr.length), a = arr[i1];
       var rest = arr.slice(0, i1).concat(arr.slice(i1 + 1));
-      var b = rest[rnd(rest.length)], info = pairInfo(L.stage);
+      var b = rest[rnd(rest.length)], info = pairInfo(groupStage(L, L.ask[S.qi]));
       var lab = pairLabel(info, pairKey(info, a, b));
       S.stats[lab] = (S.stats[lab] || 0) + 1;
       rollMsg('摸到 ' + COLORNAME[a] + ' 和 ' + COLORNAME[b] + ' → ' + lab);
@@ -1696,26 +1941,23 @@
           return '<li>' + COLORLABEL[c] + '：<b>' + slots[c] + ' 格</b>（' + (cells / cells * slots[c]) + '/' + cells + '）</li>';
         }).join('') + '</ul><p>格子多 → 停下来的机会大。</p>';
     } else if (k === 'pair') {
-      var info = pairInfo(L.stage), arr = pairArr(L.stage);
-      var tot = info.n1 + info.n2, n1 = info.n1, n2 = info.n2;
-      var f1 = n1 + '/' + tot, f2 = (n1 - 1) + '/' + (tot - 1);
-      var g2 = n2 + '/' + tot, h2 = (n2 - 1) + '/' + (tot - 1);
-      h = '<p>第一次摸到橙：' + f1 + '；摸走一个橙后，第二次还是橙：' + f2 + '。</p>';
-      h += '<p>两次都橙 = ' + f1 + ' × ' + f2 + ' = <b>' + frac(info.n1 * (info.n1 - 1), info.total) + '</b>；';
-      h += '1 橙 1 蓝 = 先橙后蓝 ' + f1 + ' × ' + n2 + '/' + (tot - 1) + ' + 先蓝后橙 ' + g2 + ' × ' + n1 + '/' + (tot - 1) + ' = <b>' + frac(info.mix, info.total) + '</b>；';
-      h += '2 蓝 = ' + g2 + ' × ' + h2 + ' = <b>' + frac(info.bb, info.total) + '</b>。</p>';
-      h += '<p><b>结论：</b>先橙后蓝和先蓝后橙的概率一样大（' + frac(info.n1 * info.n2, info.total) + ' = ' + frac(info.n2 * info.n1, info.total) + '）—— 先抽哪个，都不影响最后拿到 1 橙 1 蓝的机会。</p>';
-      h += '<p>一共 ' + arr.length + ' 个球，摸两个（不放回）：第一次 ' + arr.length + ' 种、第二次 ' + (arr.length - 1) + ' 种 → <b>' + info.total + '</b> 种拿法。</p>';
-      h += '<p>一格 = 一种拿法：</p><div class="pairgrid" style="grid-template-columns:repeat(' + (arr.length - 1) + ',1fr)">';
-      arr.forEach(function (a, i) {
-        for (var j = 0; j < arr.length; j++) {
-          if (j === i) continue;
-          h += '<span class="pg ' + pairKey(info, a, arr[j]) + '"></span>';
-        }
+      h = '';
+      (L.groups || [{ i: 1, t: '摸两个', stage: L.stage }]).forEach(function (g) {
+        var info = pairInfo(g.stage), arr = pairArr(g.stage), tot = info.n1 + info.n2;
+        h += '<p><b>第 ' + g.i + ' 组 · ' + g.t + '</b>：' + tot + ' 个球（' + info.n1 + ' 橙 + ' + info.n2 + ' 蓝），摸两个不放回 → ' + arr.length + ' × ' + (arr.length - 1) + ' = <b>' + info.total + '</b> 种拿法。</p>';
+        h += '<p>' + pairLabel(info, 'rr') + ' <b>' + info.rr + '</b> 种（' + frac(info.rr, info.total) + '）；' +
+          pairLabel(info, 'mix') + ' <b>' + info.mix + '</b> 种（' + frac(info.mix, info.total) + '）；' +
+          pairLabel(info, 'bb') + ' <b>' + info.bb + '</b> 种（' + frac(info.bb, info.total) + '）。</p>';
+        h += '<div class="pairgrid" style="grid-template-columns:repeat(' + (arr.length - 1) + ',1fr)">';
+        arr.forEach(function (a, i) {
+          for (var j = 0; j < arr.length; j++) {
+            if (j === i) continue;
+            h += '<span class="pg ' + pairKey(info, a, arr[j]) + '"></span>';
+          }
+        });
+        h += '</div>';
       });
-      h += '</div><p>' + pairLabel(info, 'rr') + ' <b>' + info.rr + '</b> 种（' + frac(info.rr, info.total) + '）；' +
-        pairLabel(info, 'mix') + ' <b>' + info.mix + '</b> 种（' + frac(info.mix, info.total) + '）；' +
-        pairLabel(info, 'bb') + ' <b>' + info.bb + '</b> 种（' + frac(info.bb, info.total) + '）。</p>';
+      h += '<p><b>结论：</b>三个袋子各算各的（7 / 6 / 5 个球），互不相干；每个袋子都是「第一次几分之几 × 第二次几分之几」。</p>';
     } else if (k === 'fair') {
       var ways = L.stage.ways || [];
       h = '<p>6 个点数分给甲、乙：</p>' + ways.map(function (w) {
@@ -1898,8 +2140,8 @@
         if (!c.solo) { errs.push(c.id + ' 缺 solo'); return; }
         chkStage(c.id + '/跟做', c.stage);
         chkStage(c.id + '/自己来', c.solo.stage);
-        (c.questions || []).forEach(function (q, i) { chkQ(c.id + '/跟做 第' + (i + 1) + '问', q, c.stage); });
-        (c.solo.questions || []).forEach(function (q, i) { chkQ(c.id + '/自己来 第' + (i + 1) + '问', q, c.solo.stage); });
+        (c.questions || []).forEach(function (q, i) { chkQ(c.id + '/跟做 第' + (i + 1) + '问', q, groupStage(c, q)); });
+        (c.solo.questions || []).forEach(function (q, i) { chkQ(c.id + '/自己来 第' + (i + 1) + '问', q, groupStage(c.solo, q)); });
         if (JSON.stringify(c.stage) === JSON.stringify(c.solo.stage) && JSON.stringify(c.questions) === JSON.stringify(c.solo.questions)) {
           errs.push(c.id + ' 「跟做」与「自己来」完全相同');
         }
@@ -1916,12 +2158,26 @@
       else if (String(L.pill).replace(/\s+/g, '').length > 10) errs.push(L.id + ' 白灯文字超过 10 字');
       chkStage(L.id, L.stage);
       if (!L.ask || !L.ask.length) errs.push(L.id + ' 缺 ask');
-      (L.ask || []).forEach(function (q, i) { chkQ(L.id + ' 第' + (i + 1) + '问', q, L.stage); });
+      (L.ask || []).forEach(function (q, i) { chkQ(L.id + ' 第' + (i + 1) + '问', q, groupStage(L, q)); });
       if (!L.hint || !L.why) errs.push(L.id + ' 缺 hint / why');
       if (L.kind === 'pair') {
-        var needStep = ['firstSame', 'secondSame', 'twoSame', 'sameThenOther', 'otherThenSame', 'mixed', 'twoOther'];
+        var needStep = ['firstSame', 'secondSame', 'twoSame', 'firstSame', 'secondOther', 'sameThenOther', 'firstOther', 'secondOtherSame', 'twoOther'];
         var gotStep = (L.ask || []).map(function (q) { return q.type; });
-        if (gotStep.join(',') !== needStep.join(',')) errs.push(L.id + ' 摸两个应是 5 步（第一次/第二次/2橙/1橙1蓝/2蓝），实为 ' + gotStep.join(','));
+        if (gotStep.join(',') !== needStep.join(',')) errs.push(L.id + ' 摸两个应是 9 步（3 组各 3 问），实为 ' + gotStep.join(','));
+      }
+      if (L.kind === 'pair') {
+        var gs = L.groups || [];
+        if (gs.length !== 3) errs.push(L.id + ' 摸两个应是 3 个袋子，实为 ' + gs.length);
+        gs.forEach(function (g) {
+          if (!g.t) errs.push(L.id + ' 第 ' + g.i + ' 组缺名称');
+          if (!g.stage || g.stage.kind !== 'pair') errs.push(L.id + ' 第 ' + g.i + ' 组缺 pair 袋子');
+        });
+        var lastG = 0;
+        (L.ask || []).forEach(function (qq, qi) {
+          if (!qq.g) errs.push(L.id + ' 第 ' + (qi + 1) + ' 问缺分组 g');
+          else if (qq.g < lastG) errs.push(L.id + ' 分组倒退了（第 ' + (qi + 1) + ' 问）');
+          else lastG = qq.g;
+        });
       }
       if (!L.wrongs || !(L.wrongs.length || L.kind === 'pair')) errs.push(L.id + ' 缺 wrongs');
       if (L.stage) {
@@ -1969,8 +2225,8 @@
     },
     fracSubmit: function () { submitFracLevel(); },
     trainFracSubmit: function () { submitFracTrain(); },
-    pairExpect: function (type) { return pairExpect(S.L && S.L.stage, type); },
-    trainPairExpect: function (type) { var c = S.train.card, solo = S.train.stage === 'solo'; var d = solo ? (c.solo || {}) : c; return pairExpect(d.stage, type); },
+    pairExpect: function (type) { var L = S.L; return pairExpect(groupStage(L, L && L.ask[S.qi]), type); },
+    trainPairExpect: function (type) { var c = S.train.card, solo = S.train.stage === 'solo'; var d = solo ? (c.solo || {}) : c; return pairExpect(groupStage(d, (d.questions || [])[S.train.qi] || {}), type); },
     how: howItWorks,
     hint: function () { el.btnHint.click(); },
     next: function () { el.btnNext.click(); },
