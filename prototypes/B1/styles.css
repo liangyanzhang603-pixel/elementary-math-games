@@ -212,6 +212,9 @@ body{
   box-shadow:0 0 0 3px rgba(255,159,26,.3);animation:lampblink 1.6s ease-in-out infinite}
 @keyframes lampblink{0%,100%{opacity:1}50%{opacity:.35}}
 .tcard h2.lamp{font-size:clamp(16px,4.6vw,20px);margin:0;color:#1c2340}
+/* 训练卡：形状名片（让每张卡一眼能分出来） */
+.tshape{text-align:center;font-size:12px;font-weight:900;color:#5c6b96;background:#f2f5fd;
+  border:1px solid #e2e8f7;border-radius:999px;padding:3px 10px;margin:0 auto 8px;width:max-content;max-width:100%}
 
 /* ================= 先图后字（AX-27）：训练卡 3 帧连环画 ================= */
 .tdiagram{margin:0 0 10px}
@@ -248,30 +251,38 @@ body{
 .rd b{font-size:10.5px;font-weight:800;color:#41527d;white-space:nowrap}
 .ruleline{font-size:12.5px;line-height:1.5;color:#41527d;margin:0}
 
+.dcalc{font-size:12.5px;font-weight:800;color:#41527d;margin:6px 0 2px;font-variant-numeric:tabular-nums;line-height:1.4}
+
 /* 错答：图抖一下 */
 @keyframes figshake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #stage.shake{animation:figshake .34s ease}
 
-/* ================= ④算：公式计算器（AX-27 配套，不给现成选项） ================= */
+/* ================= ④算：上图 + 下方「面积常用按钮」拼公式（不给现成答案） ================= */
 .calc{margin-top:6px}
-.calcview{display:flex;align-items:baseline;justify-content:center;gap:8px;
-  background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;padding:10px 12px;margin-bottom:8px;
-  min-height:56px;font-variant-numeric:tabular-nums;overflow:hidden}
-.calceq{font-size:clamp(22px,6.4vw,28px);font-weight:900;color:#22306b;letter-spacing:.5px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.calcval{font-size:clamp(14px,4.2vw,17px);font-weight:800;color:#8b97b6;white-space:nowrap}
+.calcview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:#f7f9ff;border:1px solid #e8eefb;border-radius:14px;padding:9px 10px;margin-bottom:8px;
+  min-height:58px;font-variant-numeric:tabular-nums;overflow:hidden}
+.calceq{font-size:clamp(16px,4.8vw,20px);font-weight:900;color:#22306b;letter-spacing:.5px;
+  line-height:1.35;text-align:center;word-break:keep-all;max-width:100%}
+.calcval{font-size:clamp(12px,3.6vw,15px);font-weight:800;color:#8b97b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .calcnone{font-size:12.5px;color:#b3bdd4;font-weight:800}
 .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.keys.q{grid-template-columns:repeat(5,1fr)}
+.keys.ops{grid-template-columns:repeat(4,1fr)}
+.keygroup{margin-top:6px}
+.kghead{font-size:11px;font-weight:900;color:#8b97b6;margin:0 0 4px 2px;letter-spacing:1px}
 .ck{min-height:46px;border-radius:12px;border:1px solid #e2e8f7;background:#fff;color:#22306b;
   font:900 19px/1 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer;
-  box-shadow:0 1px 0 #e2e8f7;transition:transform .06s ease}
+  box-shadow:0 1px 0 #e2e8f7;transition:transform .06s ease;padding:0 2px}
 .ck:active{transform:scale(.96)}
+.ck.tok{background:#eef4ff;color:#2b3d78;font-size:clamp(13px,3.9vw,15.5px)}
+.ck.off{opacity:.4;border-style:dashed;box-shadow:none}
 .ck.op{background:#f4f7ff;color:#3a55d9}
 .ck.ghost{background:#eef2fb;color:#41527d;font-size:16px}
-.ck.eq{grid-column:span 2;background:linear-gradient(#5b7bf7,#4256d9);color:#fff;border-color:#3a4fc4;
-  box-shadow:0 2px 0 #3a4fc4}
+.ck.eq{grid-column:1/-1;background:linear-gradient(#5b7bf7,#4256d9);color:#fff;border-color:#3a4fc4;
+  box-shadow:0 2px 0 #3a4fc4;font-size:17px;margin-top:2px}
 .ck.ghost:active,.ck:active{box-shadow:none}
-@media (max-width:340px){ .ck{min-height:42px;font-size:17px} }
+@media (max-width:340px){ .ck{min-height:42px;font-size:17px} .ck.tok{font-size:13px} }
 
 
 /* ================= 算式四件套（AX-04 · v0.7.2）：原题 / 当前算式 / 徽章 / 痕迹 ================= */

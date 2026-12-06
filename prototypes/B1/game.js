@@ -247,7 +247,7 @@
           "q": "拼成长方形，它的面积是？",
           "unit": "格",
           "answer": 24,
-          "expr": "6×4",
+          "expr": "底×高",
           "wrongs": [
             [
               30,
@@ -389,7 +389,7 @@
           "q": "一面旗的面积是？",
           "unit": "格",
           "answer": 12,
-          "expr": "6×4÷2",
+          "expr": "底×高÷2",
           "wrongs": [
             [
               24,
@@ -540,7 +540,7 @@
           "q": "一块招牌的面积是？",
           "unit": "格",
           "answer": 18,
-          "expr": "(3+6)×4÷2",
+          "expr": "(上边＋下边)×高÷2",
           "needParen": true,
           "wrongs": [
             [
@@ -635,7 +635,7 @@
           "q": "它的高是几格？",
           "unit": "格",
           "answer": 4,
-          "expr": "18×2÷(3+6)",
+          "expr": "面积×2÷(上边＋下边)",
           "needParen": true,
           "wrongs": [
             [
@@ -1124,65 +1124,143 @@
     return { ok: true, value: Math.round(val * 1e6) / 1e6 };
   }
 
+  /* 名词按钮拼公式：底 / 高 / 上边 / 下边 / 面积 / × ÷ ＋ 2 ( ) */
+  var PALETTE = ['面积', '底', '高', '上边', '下边', '×', '÷', '＋', '2', '(', ')'];
+  var OPERAND_Q = ['面积', '底', '高', '上边', '下边'];   /* 形状上的量：本关没有会置灰 */
+  var OPERAND = OPERAND_Q.concat(['2']);                  /* 能当因子的卡片：量 + 数字 2 */
+  function isOperandTok(t) { return OPERAND.indexOf(t) >= 0; }
+  function tokenValues() {
+    var L = S.L, m = (L && L.measure) || {};
+    var v = { '底': Number(m.base), '下边': Number(m.base), '高': Number(m.height) };
+    v['上边'] = (m.top === undefined || m.top === null) ? null : Number(m.top);
+    v['2'] = 2;
+    v['面积'] = (L && L.kind === 'reverse' && L.given) ? Number(L.given.area) : null;
+    return v;
+  }
+  function tokensOf(str) {
+    return String(str || '').match(/(面积|上边|下边|底|高|[×÷＋()]|2)/g) || [];
+  }
+  function exprText(ts) { return ts.join(' '); }
+  function substOf(ts, vals) {
+    var v = vals || tokenValues(), out = [], unknown = [];
+    ts.forEach(function (t) {
+      if (v.hasOwnProperty(t)) {
+        if (v[t] === null) { unknown.push(t); out.push(t); }
+        else out.push(num2(v[t]));
+      } else out.push(t);
+    });
+    return { txt: out.join(' '), unknown: unknown };
+  }
+  function toNumeric(ts, vals) {
+    var v = vals || tokenValues();
+    for (var i = 0; i < ts.length; i++) {
+      var t = ts[i];
+      if (v.hasOwnProperty(t) && v[t] === null) return { ok: false, unknown: t };
+    }
+    return { ok: true, expr: ts.map(function (t) { return v.hasOwnProperty(t) ? num2(v[t]) : t; }).join('') };
+  }
+  /* 形状归因：先看式子的形状，再看值 */
+  function diagnoseWhy(kind, ts, value, answer) {
+    var has = function (t) { return ts.indexOf(t) >= 0; };
+    var half = has('÷') && has('2');
+    if (kind === 'trapezoid') {
+      if (has('下边') && !has('上边')) return '只用下边了，还有上边';
+      if (has('上边') && has('下边') && !has('(')) return '上边加下边，要加括号';
+      if (!half) return '忘 ÷2 了：它是一半';
+    } else if (kind === 'triangle') {
+      if (!half) return '忘 ÷2 了：两个拼成一个';
+    } else if (kind === 'reverse') {
+      if (has('面积') && !(has('×') && has('2'))) return '忘 ×2 了：先变回平行四边形';
+      if (has('上边') && has('下边') && !has('(')) return '上边加下边，要加括号';
+    }
+    return '';
+  }
+
+  function availQuants() {
+    var L = S.L;
+    if (!L) return [];
+    var a = ['高'];
+    if (L.kind === 'parallelogram' || L.kind === 'triangle') a.push('底');
+    if (L.kind === 'trapezoid' || L.kind === 'reverse') { a.push('上边'); a.push('下边'); }
+    if (L.kind === 'reverse') a.push('面积');
+    return a;
+  }
   function renderCalc() {
     if (!el.calcExpr) return;
-    var t = S.calc || '';
-    el.calcExpr.textContent = t || '?';
-    var r = t ? evalExpr(t) : { ok: false };
-    el.calcPrev.textContent = r.ok ? ('= ' + num2(r.value)) : '';
-    if (el.calcHint) el.calcHint.hidden = !!t;
+    var ts = tokensOf(S.calc);
+    el.calcExpr.textContent = ts.length ? exprText(ts) : '?';
+    var sub = substOf(ts);
+    el.calcPrev.textContent = !ts.length ? '' :
+      (sub.unknown.length ? ('这块没有 ' + sub.unknown[0]) : ('= ' + sub.txt));
+    if (el.calcHint) el.calcHint.hidden = !!ts.length;
+    /* 本关没有的量：置灰（点了会提示"这块没有 X"，但不塞进公式） */
+    var av = availQuants();
+    [].forEach.call(document.querySelectorAll('#calcKeys .ck.tok'), function (b) {
+      b.classList.toggle('off', av.indexOf(b.getAttribute('data-k')) < 0);
+    });
   }
   function pressCalc(k) {
     var L = S.L;
     if (!L || S.phase !== 'ask') return;
-    var t = S.calc || '', last = t.slice(-1);
     if (k === 'C') { S.calc = ''; renderCalc(); return; }
-    if (k === '⌫') { S.calc = t.slice(0, -1); renderCalc(); return; }
+    var ts = tokensOf(S.calc);
+    if (k === '⌫') { ts.pop(); S.calc = ts.join(''); renderCalc(); return; }
     if (k === '=') { submitCalc(); return; }
-    if (/^[0-9]$/.test(k)) {
-      var m = /(\d+)$/.exec(t);
-      if (m && m[1].length >= 3) return;               /* 一个数最多 3 位 */
-      S.calc = t + k; renderCalc(); return;
+    var last = ts.length ? ts[ts.length - 1] : '';
+    var isQuant = OPERAND_Q.indexOf(k) >= 0;
+    if (isQuant || k === '2') {
+      /* 「2」永远是数字，不随形状置灰；只有形状上的量才可能置灰 */
+      if (isQuant && availQuants().indexOf(k) < 0) { tip('这块没有 ' + k); return; }
+      if (last && (isOperandTok(last) || last === ')')) return;   /* 两个因子不能挨着 */
+      ts.push(k); S.calc = ts.join(''); renderCalc(); return;
     }
-    if ('×÷+-'.indexOf(k) >= 0) {
-      if (!t || !/[0-9)]/.test(last)) return;          /* 符号前面要有数或 ) */
-      S.calc = t + k; renderCalc(); return;
+    if ('×÷＋'.indexOf(k) >= 0) {
+      if (!last || (!isOperandTok(last) && last !== ')')) return;
+      ts.push(k); S.calc = ts.join(''); renderCalc(); return;
     }
     if (k === '(') {
-      if (t && /[0-9)]/.test(last)) return;            /* 数后面不直接接 ( */
-      S.calc = t + k; renderCalc(); return;
+      if (last && (isOperandTok(last) || last === ')')) return;
+      ts.push('('); S.calc = ts.join(''); renderCalc(); return;
     }
     if (k === ')') {
-      var open = (t.match(/\(/g) || []).length, close = (t.match(/\)/g) || []).length;
-      if (open <= close || !/[0-9]/.test(last)) return;
-      S.calc = t + k; renderCalc(); return;
+      var open = ts.filter(function (t) { return t === '('; }).length;
+      var close = ts.filter(function (t) { return t === ')'; }).length;
+      if (open <= close || !last || (!isOperandTok(last) && last !== ')')) return;
+      ts.push(')'); S.calc = ts.join(''); renderCalc(); return;
     }
+  }
+  function wrongWhyOf(L, val) {
+    var why = '';
+    (L.ask.wrongs || []).forEach(function (w) { if (Math.abs(Number(w[0]) - val) < 1e-9) why = w[1]; });
+    return why;
   }
   function submitCalc() {
     var L = S.L;
     if (!L || S.phase !== 'ask') return;
-    var t = S.calc || '';
-    if (!t) { tip('先打算式'); return; }
-    var r = evalExpr(t);
-    if (!r.ok) { say('no', '咦？这个算式算不出来', '看看括号和符号对不对。'); return; }
-    if (Math.abs(r.value - Number(L.ask.answer)) < 1e-9) {
+    var ts = tokensOf(S.calc);
+    if (!ts.length) { tip('先选一选'); return; }
+    var nv = toNumeric(ts);
+    if (!nv.ok) { say('no', '咦？这块没有 ' + nv.unknown, '换一个按钮试试。'); return; }
+    var r = evalExpr(nv.expr);
+    if (!r.ok) { say('no', '咦？这个式子不通', '看看括号和顺序对不对。'); return; }
+    var why = diagnoseWhy(L.kind, ts, r.value, Number(L.ask.answer));
+    var same = Math.abs(r.value - Number(L.ask.answer)) < 1e-9;
+    if (same && !why) {
       S.phase = 'done';
       levelDone();
       var n = Math.min(4, (L.derive || []).length || 4);
       var fr = '';
       for (var fi = 0; fi < n; fi++) fr += '<div class="dframe"><canvas></canvas><span></span></div>';
-      say('ok', '🎉 ' + L.formula.replace(/<[^>]+>/g, '') + '！' + L.success + (S.isNew ? '　🏅 +1 币' : ''),
-        '', '<div class="dframes" id="dFrames">' + fr + '</div><div class="dres">' + L.formula + '</div>');
+      var sub = substOf(ts), unit = L.ask.unit || '';
+      say('ok', '🎉 ' + num2(r.value) + ' ' + unit + '！' + L.success, '',
+        '<div class="dcalc">你选的：' + exprText(ts) + ' = ' + sub.txt + ' = ' + num2(r.value) + ' ' + unit + '</div>' +
+        '<div class="dframes" id="dFrames">' + fr + '</div><div class="dres">' + L.formula + '</div>');
       render(); renderPanels();
       paintDeriveFrames();
       return;
     }
-    /* 错：先看结构（漏括号），再看数值归因（按值对错因表） */
     S.hasWrong = true; loseStars(2);
-    var why = '';
-    L.ask.wrongs.forEach(function (w) { if (Math.abs(Number(w[0]) - r.value) < 1e-9) why = w[1]; });
-    if (!why && L.ask.needParen && t.indexOf('(') < 0) why = '上底加下底，要加括号';
-    say('no', '咦？再算算', why || '把底和高对上，再看看要不要 ÷2。');
+    say('no', '咦？再算算', why || wrongWhyOf(L, r.value) || '看看要不要 ÷2。');
     if (el.calcExpr) {
       el.calcExpr.classList.add('wrong');
       setTimeout(function () { el.calcExpr.classList.remove('wrong'); }, 420);
@@ -1858,22 +1936,11 @@
     if (d.shape === 'tri') return d.base * d.height / 2;
     return (d.top + d.base) * d.height / 2;
   }
-  /* 每张卡两问：① 用哪个公式 ② 答案是多少 */
+  /* 训练卡：不再给「用哪个公式」四选一 —— 改用名词按钮自己拼（见 renderTrain / pressTCalc） */
   function trainSteps(card, useSolo) {
     var d = (useSolo && card.solo) ? card.solo : card;      /* AX-20：数据与显示一起切 */
-    var okIdx = FORMULA_OK[d.shape];
-    var opts1 = shuffleArr(FORMULAS.slice());
-    var isH = d.shape === 'htrap';
-    var ans = isH ? d.height : (d.area != null ? d.area : areaOf(d));
-    var pool = isH
-      ? [d.height, d.area, d.top + d.base, d.area / 2]
-      : [ans, d.base * d.height, areaOf(d) * 2, d.base + d.height];
-    var opts2 = uniq(pool.map(function (v) { return String(Math.round(v * 100) / 100); }))
-      .filter(function (v) { return Number(v) > 0; }).slice(0, 3);
-    return [
-      { q: '用哪个公式？', opts: opts1, ok: FORMULAS[okIdx], tip: '选 ' + FORMULAS[okIdx] },
-      { q: isH ? '高是几格？' : '面积是多少格？', opts: shuffleArr(opts2), ok: String(ans), tip: '算出来是 ' + ans }
-    ];
+    if (card.kind !== 'concept') return [];
+    return [{ q: d.q, opts: d.opts.slice(), ok: String(d.opts[d.ok]), tip: d.why }];
   }
   function numWrap(text) {
     var w = document.createElement('span');
@@ -1921,6 +1988,8 @@
     if (d.shape === 'trap') return ['上底 ' + d.top + ' + 下底 ' + d.base + ' = ' + (d.top + d.base), '× 高 ' + d.height, '÷2'];
     return ['面积 ×2 = ' + (d.area * 2), '上底+下底 = ' + (d.top + d.base)];
   }
+  var SHAPE_NAME = { para: '平行四边形', tri: '三角形', trap: '梯形', htrap: '梯形（反求高）' };
+  var SHAPE_ICO = { para: '▱', tri: '△', trap: '▤', htrap: '▤' };
   function renderTrainExpr() {
     var c = S.train.card;
     if (!c) return;
@@ -1928,7 +1997,8 @@
     var d = (st === 'solo' && c.solo) ? c.solo : c;
     var used = (S.train.cardDone || S.train.stageDone) ? 2 : (st === 'see' ? 0 : S.train.step);
     var ans = d.shape === 'htrap' ? d.height : d.area;
-    el.tExprOrig.textContent = '原题：' + d.given;
+    el.tExprOrig.textContent = '原题：' + (SHAPE_NAME[d.shape] || '') + ' · ' + d.given;
+    if (el.tShape) el.tShape.textContent = (SHAPE_ICO[d.shape] || '') + ' ' + (SHAPE_NAME[d.shape] || '') + ' · 第 ' + (S.train.i + 1) + ' 张';
     el.tExprCur.innerHTML = '';
     el.tTraces.innerHTML = '';
     if (!used) return;
@@ -1948,7 +2018,7 @@
   function tClear() { el.tFeedback.className = 'feedback'; el.tFeedback.innerHTML = ''; }
   function tSay(kind, html) { el.tFeedback.className = 'feedback ' + kind; el.tFeedback.innerHTML = html; }
   function openTrain(idx) {
-    S.train = { i: Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1)), card: null, stage: 'see', step: 0, steps: [] };
+    S.train = { i: Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1)), card: null, stage: 'see', step: 0, steps: [], calc: '' };
     S.train.card = TRAIN.cards[S.train.i];
     S.train.steps = trainSteps(S.train.card, false);
     tClear();
@@ -1982,22 +2052,32 @@
       return;
     }
     var step = S.train.steps[S.train.step];
-    if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
-    var q = document.createElement('p');
-    q.className = 'tq';
-    q.textContent = step.q;
-    el.tBody.appendChild(q);
-    var box = document.createElement('div');
-    box.className = 'opts three';
-    el.tBody.appendChild(box);
-    step.opts.forEach(function (v) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'opt small';
-      b.textContent = v;
-      b.onclick = function () { trainAnswer(v, b); };
-      box.appendChild(b);
-    });
+    if (c.kind === 'concept' && step) {
+      var q = document.createElement('p');
+      q.className = 'tq';
+      q.textContent = step.q;
+      el.tBody.appendChild(q);
+      var box = document.createElement('div');
+      box.className = 'opts three';
+      el.tBody.appendChild(box);
+      step.opts.forEach(function (v) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt small';
+        b.textContent = v;
+        b.onclick = function () { trainAnswer(v, b); };
+        box.appendChild(b);
+      });
+      el.tNext.hidden = true;
+      return;
+    }
+    /* 其余卡：用名词按钮拼公式（不给现成选项） */
+    var tq = document.createElement('p');
+    tq.className = 'tq';
+    tq.textContent = '选一选，拼出公式';
+    el.tBody.appendChild(tq);
+    buildTCalc(el.tBody);
+    renderTCalc();
     el.tNext.hidden = true;
   }
   function trainAnswer(v, btn) {
@@ -2013,41 +2093,171 @@
         setTimeout(renderTrain, 480);
         return;
       }
-      if (S.train.stage === 'guided') {
-        var cr = S.train.card;
-        S.train.stageDone = true;
-        renderTrainExpr();
-        S.train.stage = 'solo';
-        S.train.step = 0;
-        S.train.steps = trainSteps(cr, true);
-        tSay('ok', '换一题，你来！');
-        setTimeout(function () { S.train.stageDone = false; renderTrain(); }, 1400);
-        return;
-      }
-      S.train.stageDone = true;
-      renderTrainExpr();
-      el.tNext.hidden = true;
-      if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
-        TRAIN_PASS.push(S.train.card.id);
-        sset(KEY_TRAIN, TRAIN_PASS);
-      }
-      if (trainAll()) {
-        tSay('ok', '🎉 学会啦！开工');
-        setTimeout(function () { startLevel(0); }, 1600);      /* AX-06 */
-      } else {
-        tSay('ok', '这张过了');
-        setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1500);
-      }
+      trainAdvance();
       return;
     }
     btn.classList.add('wrong');
     setTimeout(function () { btn.classList.remove('wrong'); }, 420);
     tSay('no', '再想想<span class="why">' + step.tip + '</span>');
   }
+  /* 训练卡：答对后推进（跟做 → 自己来 → 下一张 / 全过进第 1 关） */
+  function trainAdvance() {
+    if (S.train.stage === 'guided') {
+      var cr = S.train.card;
+      S.train.stageDone = true;
+      renderTrainExpr();
+      /* 先让「🎉 底 × 高 = 6 × 4 = 24 格」停 1.5 秒，再换自己来 */
+      setTimeout(function () {
+        if (!S.train || S.train.card !== cr) return;
+        S.train.stage = 'solo';
+        S.train.step = 0;
+        S.train.steps = trainSteps(cr, true);
+        S.train.calc = '';
+        S.train.stageDone = false;
+        tSay('ok', '换一题，你来！');
+        renderTrain();
+      }, 1500);
+      return;
+    }
+    S.train.stageDone = true;
+    renderTrainExpr();
+    el.tNext.hidden = true;
+    if (TRAIN_PASS.indexOf(S.train.card.id) < 0) {
+      TRAIN_PASS.push(S.train.card.id);
+      sset(KEY_TRAIN, TRAIN_PASS);
+    }
+    /* 同样先让 🎉 停一会儿，再报「这张过了 / 学会啦」 */
+    setTimeout(function () {
+      if (trainAll()) {
+        tSay('ok', '🎉 学会啦！开工');
+        setTimeout(function () { startLevel(0); }, 1500);      /* AX-06 */
+      } else {
+        tSay('ok', '这张过了');
+        setTimeout(function () { openTrain(firstUnfinishedCard()); }, 1400);
+      }
+    }, 1100);
+  }
+
+  /* ---------- 训练卡的名词按钮（与 ④算 同一套） ---------- */
+  function cardKind(shape) {
+    return shape === 'para' ? 'parallelogram' : (shape === 'tri' ? 'triangle' : (shape === 'trap' ? 'trapezoid' : 'reverse'));
+  }
+  function cardVals(d) {
+    var v = { '底': Number(d.base), '下边': Number(d.base), '高': Number(d.height), '2': 2 };
+    v['上边'] = (d.top === undefined || d.top === null) ? null : Number(d.top);
+    v['面积'] = (d.shape === 'htrap') ? Number(d.area) : null;
+    return v;
+  }
+  function cardAvail(d) {
+    var k = cardKind(d.shape), a = ['高'];
+    if (k === 'parallelogram' || k === 'triangle') a.push('底');
+    if (k === 'trapezoid' || k === 'reverse') a.push('上边', '下边');
+    if (k === 'reverse') a.push('面积');
+    return a;
+  }
+  function cardAnswer(d) {
+    return d.shape === 'htrap' ? Number(d.height) : (d.area != null ? Number(d.area) : areaOf(d));
+  }
+  function buildTCalc(box) {
+    var wrap = document.createElement('div');
+    wrap.className = 'calc tcalc';
+    wrap.id = 'tCalc';
+    var quants = ['面积', '底', '高', '上边', '下边'];
+    var ops = ['×', '÷', '＋', '2', '(', ')', '⌫', 'C'];
+    wrap.innerHTML =
+      '<div class="calcview"><b class="calceq" id="tCalcExpr">?</b><span class="calcval" id="tCalcPrev"></span></div>' +
+      '<div class="keygroup"><div class="kghead">量</div><div class="keys q" id="tCalcKeys">' +
+      quants.map(function (t) { return '<button type="button" class="ck tok" data-k="' + t + '">' + t + '</button>'; }).join('') +
+      '</div></div>' +
+      '<div class="keygroup"><div class="kghead">符号</div><div class="keys ops" id="tCalcOps">' +
+      ops.map(function (t) {
+        return '<button type="button" class="ck ' + (t === '⌫' || t === 'C' ? 'ghost' : 'op') + '" data-k="' + t + '">' + t + '</button>';
+      }).join('') +
+      '<button type="button" class="ck eq" data-k="=">＝ 确定</button></div></div>';
+    box.appendChild(wrap);
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.ck') : null;
+      if (!b || b.disabled) return;
+      pressTCalc(b.getAttribute('data-k'));
+    });
+  }
+  function renderTCalc() {
+    var box = document.getElementById('tCalc');
+    if (!box || !S.train || !S.train.card) return;
+    var d = cardData();
+    var ts = tokensOf(S.train.calc || '');
+    var ex = document.getElementById('tCalcExpr'), pv = document.getElementById('tCalcPrev');
+    if (ex) ex.textContent = ts.length ? exprText(ts) : '?';
+    if (pv) {
+      var sub = substOf(ts, cardVals(d));
+      pv.textContent = !ts.length ? '' : (sub.unknown.length ? ('这块没有 ' + sub.unknown[0]) : ('= ' + sub.txt));
+    }
+    var av = cardAvail(d);
+    [].forEach.call(box.querySelectorAll('.ck.tok'), function (b) {
+      b.classList.toggle('off', av.indexOf(b.getAttribute('data-k')) < 0);
+    });
+  }
+  function pressTCalc(k) {
+    if (!S.train || !S.train.card) return;
+    var st = S.train.stage;
+    if (st !== 'guided' && st !== 'solo') return;
+    if (S.train.stageDone || S.train.cardDone) return;
+    var d = cardData();
+    if (k === 'C') { S.train.calc = ''; renderTCalc(); return; }
+    var ts = tokensOf(S.train.calc || '');
+    if (k === '⌫') { ts.pop(); S.train.calc = ts.join(''); renderTCalc(); return; }
+    if (k === '=') { submitTCalc(); return; }
+    var last = ts.length ? ts[ts.length - 1] : '';
+    var isQuant = OPERAND_Q.indexOf(k) >= 0;
+    if (isQuant || k === '2') {
+      if (isQuant && cardAvail(d).indexOf(k) < 0) { tSay('tip', '这块没有 ' + k); return; }
+      if (last && (isOperandTok(last) || last === ')')) return;
+      ts.push(k); S.train.calc = ts.join(''); renderTCalc(); return;
+    }
+    if ('×÷＋'.indexOf(k) >= 0) {
+      if (!last || (!isOperandTok(last) && last !== ')')) return;
+      ts.push(k); S.train.calc = ts.join(''); renderTCalc(); return;
+    }
+    if (k === '(') {
+      if (last && (isOperandTok(last) || last === ')')) return;
+      ts.push('('); S.train.calc = ts.join(''); renderTCalc(); return;
+    }
+    if (k === ')') {
+      var open = ts.filter(function (t) { return t === '('; }).length;
+      var close = ts.filter(function (t) { return t === ')'; }).length;
+      if (open <= close || !last || (!isOperandTok(last) && last !== ')')) return;
+      ts.push(')'); S.train.calc = ts.join(''); renderTCalc(); return;
+    }
+  }
+  function submitTCalc() {
+    if (!S.train || !S.train.card) return;
+    var st = S.train.stage;
+    if (st !== 'guided' && st !== 'solo') return;
+    var d = cardData();
+    var ts = tokensOf(S.train.calc || '');
+    if (!ts.length) { tSay('tip', '先选一选'); return; }
+    var vals = cardVals(d);
+    var nv = toNumeric(ts, vals);
+    if (!nv.ok) { tSay('no', '这关没有 ' + nv.unknown); return; }
+    var r = evalExpr(nv.expr);
+    if (!r.ok) { tSay('no', '这个式子不通'); return; }
+    var kind = cardKind(d.shape), ans = cardAnswer(d);
+    var why = diagnoseWhy(kind, ts, r.value, ans);
+    if (Math.abs(r.value - ans) < 1e-9 && !why) {
+      var sub = substOf(ts, vals);
+      tSay('ok', '🎉 ' + exprText(ts) + ' = ' + sub.txt + ' = ' + num2(r.value) + ' 格！');
+      trainAdvance();
+      return;
+    }
+    tSay('no', '咦？再算算<span class="why">' + (why || '看看要不要 ÷2。') + '</span>');
+    var ex = document.getElementById('tCalcExpr');
+    if (ex) { ex.classList.add('wrong'); setTimeout(function () { ex.classList.remove('wrong'); }, 420); }
+  }
   function trainNext() {
     if (S.train.stage === 'see') {
       S.train.stage = 'guided';
       S.train.step = 0;
+      S.train.calc = '';
       tClear();
       renderTrain();
       return;
@@ -2113,13 +2323,28 @@
         if (vals.indexOf(String(L.ask.answer)) >= 0) errs.push(L.id + ' wrongs 含正确答案');
         if (new Set(vals).size !== 3) errs.push(L.id + ' wrongs 有重复');
       }
-      /* 计算器：必须给正确算式，且算出来的值 = answer */
-      if (!L.ask || !L.ask.expr) errs.push(L.id + ' 缺 ask.expr（计算器要用）');
+      /* 名词按钮：ask.expr 是本关正确公式（底×高 / (上边＋下边)×高÷2 …），代入本关数值必须 = answer */
+      if (!L.ask || !L.ask.expr) errs.push(L.id + ' 缺 ask.expr（按钮拼公式要用）');
       else {
-        var er = evalExpr(L.ask.expr);
-        if (!er.ok) errs.push(L.id + ' ask.expr 算不出来：' + L.ask.expr);
-        else if (Math.abs(er.value - Number(L.ask.answer)) > 1e-9) {
-          errs.push(L.id + ' ask.expr = ' + er.value + ' ≠ answer ' + L.ask.answer);
+        var m0 = L.measure || {};
+        var vmap = {
+          '底': m0.base, '下边': m0.base, '高': m0.height, '2': 2,
+          '上边': (m0.top === undefined ? null : m0.top),
+          '面积': (L.kind === 'reverse' && L.given) ? L.given.area : null
+        };
+        var badTok = '', numS = '';
+        tokensOf(L.ask.expr).forEach(function (t) {
+          if (vmap.hasOwnProperty(t)) {
+            if (vmap[t] === null) badTok = t; else numS += num2(vmap[t]);
+          } else numS += t;
+        });
+        if (badTok) errs.push(L.id + ' ask.expr 里的「' + badTok + '」没有值');
+        else {
+          var er = evalExpr(numS);
+          if (!er.ok) errs.push(L.id + ' ask.expr 算不出来：' + L.ask.expr);
+          else if (Math.abs(er.value - Number(L.ask.answer)) > 1e-9) {
+            errs.push(L.id + ' ask.expr 代入得 ' + er.value + ' ≠ answer ' + L.ask.answer);
+          }
         }
       }
     });
@@ -2132,7 +2357,7 @@
     el = {
       p0: $('p0'), p1: $('p1'), p2: $('p2'), pTrain: $('pTrain'),
       btnTrain: $('btnTrain'), trainBack: $('trainBack'),
-      tPill: $('tPill'), tStagePill: $('tStagePill'), tSteps: $('tSteps'),
+      tPill: $('tPill'), tStagePill: $('tStagePill'), tSteps: $('tSteps'), tShape: $('tShape'),
       tTitle: $('tTitle'), tExprOrig: $('tExprOrig'), tExprCur: $('tExprCur'), tTraces: $('tTraces'), tBody: $('tBody'),
       tFeedback: $('tFeedback'), tNext: $('tNext'), tSkip: $('tSkip'),
       tF0: $('tF0'), tF1: $('tF1'), tF2: $('tF2'), tL0: $('tL0'), tL1: $('tL1'), tL2: $('tL2'), tFrames: $('tFrames'),
@@ -2146,7 +2371,7 @@
       pAct: $('pAct'), actQ: $('actQ'), actNote: $('actNote'),
       btnCut: $('btnCut'), btnSecond: $('btnSecond'), btnHow: $('btnHow'),
       pAsk: $('pAsk'), askQ: $('askQ'),
-      calcExpr: $('calcExpr'), calcPrev: $('calcPrev'), calcHint: $('calcHint'), calcKeys: $('calcKeys'),
+      calcExpr: $('calcExpr'), calcPrev: $('calcPrev'), calcHint: $('calcHint'), calcKeys: $('calcKeys'), calcOps: $('calcOps'),
       feedback: $('feedback'), btnUndo: $('btnUndo'), btnReset: $('btnReset'),
       btnHint: $('btnHint'), btnNext: $('btnNext'),
       p2cnt: $('p2cnt'), slipList: $('slipList'), p2total: $('p2total'),
@@ -2184,6 +2409,11 @@
     el.btnHow.onclick = showHow;
     el.btnHowOk.onclick = function () { el.howLayer.hidden = true; };
     if (el.calcKeys) el.calcKeys.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.ck') : null;
+      if (!b || b.disabled) return;
+      pressCalc(b.getAttribute('data-k'));
+    });
+    if (el.calcOps) el.calcOps.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('.ck') : null;
       if (!b || b.disabled) return;
       pressCalc(b.getAttribute('data-k'));
@@ -2254,6 +2484,11 @@
     openTrain: openTrain,
     trainAnswer: trainAnswer,
     trainNext: function () { el.tNext.click(); },
+    /* 训练卡的名词按钮（验收用） */
+    tType: function (s) { if (S.train) { S.train.calc = String(s == null ? '' : s); renderTCalc(); } return S.train && S.train.calc; },
+    tPress: pressTCalc,
+    tSubmit: submitTCalc,
+    tNow: function () { return (S.train && S.train.calc) || ''; },
     trainExpr: function () {
       var cur = el.tExprCur ? [].map.call(el.tExprCur.querySelectorAll('.curnum,.opnum'), function (x) { return x.textContent; }).join('') : '';
       if (!cur && el.tExprCur) cur = el.tExprCur.textContent;

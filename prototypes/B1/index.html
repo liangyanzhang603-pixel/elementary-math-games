@@ -93,6 +93,7 @@
 
     <div class="tcard">
       <div class="lampwrap"><h2 class="lamp" id="tTitle">沿高剪，补成长方形</h2></div>
+      <div class="tshape" id="tShape">▱ 平行四边形 · 第 1 张</div>
       <div class="tdiagram" id="tDiagram">
         <div class="tframes" id="tFrames">
           <div class="tframe"><canvas id="tF0"></canvas><span class="tcap" id="tL0"></span></div>
@@ -165,31 +166,34 @@
       <p class="note" id="actNote"></p>
     </div>
 
-    <!-- ④ 算：公式计算器（自己打算式，不给现成选项） -->
+    <!-- ④ 算：上面图示，下面「底 / 高 / 上边 / 下边 / 面积」各是一个独立按钮 -->
     <div class="panel" id="pAsk" hidden>
-      <p class="q" id="askQ">打一个算式，算出面积</p>
+      <p class="q" id="askQ">选一选，拼出面积公式</p>
       <div class="calc">
-        <div class="calcview"><b class="calceq" id="calcExpr">?</b><span class="calcval" id="calcPrev"></span><span class="calcnone" id="calcHint">从这里打算式</span></div>
-        <div class="keys" id="calcKeys">
-          <button type="button" class="ck" data-k="1">1</button>
-          <button type="button" class="ck" data-k="2">2</button>
-          <button type="button" class="ck" data-k="3">3</button>
-          <button type="button" class="ck op" data-k="×">×</button>
-          <button type="button" class="ck" data-k="4">4</button>
-          <button type="button" class="ck" data-k="5">5</button>
-          <button type="button" class="ck" data-k="6">6</button>
-          <button type="button" class="ck op" data-k="÷">÷</button>
-          <button type="button" class="ck" data-k="7">7</button>
-          <button type="button" class="ck" data-k="8">8</button>
-          <button type="button" class="ck" data-k="9">9</button>
-          <button type="button" class="ck op" data-k="+">＋</button>
-          <button type="button" class="ck op" data-k="(">(</button>
-          <button type="button" class="ck op" data-k=")">)</button>
-          <button type="button" class="ck" data-k="0">0</button>
-          <button type="button" class="ck op" data-k="-">−</button>
-          <button type="button" class="ck ghost" data-k="C">C</button>
-          <button type="button" class="ck ghost" data-k="⌫">⌫</button>
-          <button type="button" class="ck eq" data-k="=" id="btnCalcOk">=</button>
+        <div class="calcview"><b class="calceq" id="calcExpr">?</b><span class="calcval" id="calcPrev"></span><span class="calcnone" id="calcHint">点下面的按钮</span></div>
+        <div class="keygroup">
+          <div class="kghead">量</div>
+          <div class="keys q" id="calcKeys">
+            <button type="button" class="ck tok" data-k="面积">面积</button>
+            <button type="button" class="ck tok" data-k="底">底</button>
+            <button type="button" class="ck tok" data-k="高">高</button>
+            <button type="button" class="ck tok" data-k="上边">上边</button>
+            <button type="button" class="ck tok" data-k="下边">下边</button>
+          </div>
+        </div>
+        <div class="keygroup">
+          <div class="kghead">符号</div>
+          <div class="keys ops" id="calcOps">
+            <button type="button" class="ck op" data-k="×">×</button>
+            <button type="button" class="ck op" data-k="÷">÷</button>
+            <button type="button" class="ck op" data-k="＋">＋</button>
+            <button type="button" class="ck op" data-k="2">2</button>
+            <button type="button" class="ck op" data-k="(">(</button>
+            <button type="button" class="ck op" data-k=")">)</button>
+            <button type="button" class="ck ghost" data-k="⌫">⌫</button>
+            <button type="button" class="ck ghost" data-k="C">C</button>
+            <button type="button" class="ck eq" data-k="=" id="btnCalcOk">＝ 确定</button>
+          </div>
         </div>
       </div>
     </div>
