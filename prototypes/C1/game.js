@@ -1387,10 +1387,9 @@
     var allT = trainAll(), kT = trainCount(), n = (TRAIN.cards || []).length;
 
     el.btnTrain.hidden = !allT;
-    if (allT) el.btnTrain.innerHTML = '🎓 学一学 ✅';
-    el.btnStart.textContent = !allT
-      ? ('🎓 学一学 ' + kT + '/' + n)
-      : (all ? '↺ 再来一轮' : (DONE.length ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开工'));
+    el.btnTrain.textContent = '🎓 复习训练卡';
+    el.btnStart.hidden = !allT;
+    el.btnStart.textContent = (all ? '↺ 再来一轮' : (DONE.length ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开工'));
     el.npcLine.innerHTML = !allT
       ? '先学完 <b>' + n + ' 张卡</b>，再接单'
       : (all ? '六张单子都交完了，厉害！<br><b>再来一轮？</b>'
@@ -1405,7 +1404,7 @@
       b.className = 'lvcard' + (done ? ' done' : '') + (open ? '' : ' lock');
       b.innerHTML = '<span class="no">第 ' + (idx + 1) + ' 关</span>' +
         '<span class="ico">' + (done ? '✅' : (open ? '🎪' : '🔒')) + '</span>' +
-        '<span class="nm">' + (L.npc || '') + ' · ' + (L.item || '') + '</span>';
+        '<span class="nm">' + (L.npc || '') + '</span>';
       b.onclick = function () {
         if (!allT) { say(el.tFeedback, 'tip', '先学完 ' + n + ' 张卡', ''); openTrain(firstUnfinishedCard()); return; }
         if (!isUnlocked(idx)) { el.npcLine.innerHTML = '先过第 ' + idx + ' 关'; return; }
@@ -2235,4 +2234,14 @@
     STARS: function () { return JSON.parse(JSON.stringify(STARS)); },
     PASS: function () { return PASS.slice(); }
   };
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();

@@ -36,7 +36,7 @@
   </div>
 
   <footer class="ftr">
-    <span id="ver">v0.21.0</span> · 离线可玩 · 不收集任何数据<br>进度保存在本机（清除浏览器数据会清空）<br><span class="tiny">家长：点上面的 🔄 → 选「超级管理者」（要密码）</span>
+    <span id="ver">v0.21.1</span> · 离线可玩 · 不收集任何数据<br>进度保存在本机（清除浏览器数据会清空）<br><span class="tiny">家长：点上面的 🔄 → 选「超级管理者」（要密码） · <button class="linkbtn" id="a1Review" type="button">A1 检查清单</button></span>
   </footer>
 </div>
 
@@ -47,5 +47,101 @@
 <script src="data/profiles.js"></script>
 <script src="data/grades.js"></script>
 <script src="hub.js"></script>
+
+<script>
+/* ============ A1 检查清单（家长用）：给每条加编号锚点，一键复制成模板 ============ */
+(function () {
+  'use strict';
+  var LEVELS = [
+    { id: 'A1-1', pill: '借 1 位', q: '3.6 × 4', ans: '14.4', hint: '3.6 借 1 位 → 36，4 借 0 位 → 4；36 × 4 = 144；还 1 位 → 14.4' },
+    { id: 'A1-2', pill: '乘比 1 大 → 积大', q: '2.4 × 1.5', ans: '3.6', hint: '2.4 借 1 位 → 24，1.5 借 1 位 → 15；24 × 15 = 360；还 2 位 → 3.6' },
+    { id: 'A1-3', pill: '乘比 1 小 → 积小', q: '2.4 × 0.5', ans: '1.2', hint: '2.4 借 1 位 → 24，0.5 借 1 位 → 5；24 × 5 = 120；还 2 位 → 1.2' },
+    { id: 'A1-4', pill: '借 2 位', q: '0.75 × 4', ans: '3', hint: '0.75 借 2 位 → 75，4 借 0 位 → 4；75 × 4 = 300；还 2 位 → 3' },
+    { id: 'A1-5', pill: '借 3 位', q: '0.15 × 0.6', ans: '0.09', hint: '0.15 借 2 位 → 15，0.6 借 1 位 → 6；15 × 6 = 90；还 3 位 → 0.09' },
+    { id: 'A1-6', pill: '借 4 位', q: '0.25 × 0.08', ans: '0.02', hint: '0.25 借 2 位 → 25，0.08 借 2 位 → 8；25 × 8 = 200；还 4 位 → 0.02' }
+  ];
+  var CARDS = [
+    { id: 'T1', pill: '借 1 位', q: '3.5 × 3', ans: '10.5', hint: '借 1 位 → 35；35 × 3 = 105；还 1 位 → 10.5' },
+    { id: 'T2', pill: '借 2 位', q: '1.2 × 0.8', ans: '0.96', hint: '各借 1 位（共 2 位）；12 × 8 = 96；还 2 位 → 0.96' },
+    { id: 'T3', pill: '借 4 位', q: '0.56 × 0.04', ans: '0.0224', hint: '各借 2 位（共 4 位）；56 × 4 = 224；还 4 位 → 0.0224' },
+    { id: 'T4', pill: '× 跟 1 比大小', q: '10×0.9 / 10×1.1 / 0.8×0.5 / 0.8×1.5', ans: '9 / 11 / 0.4 / 1.2', hint: '乘数比 1 小积变小；比 1 大积变大' },
+    { id: 'T5', pill: '借 1 位', q: '0.3 × 4', ans: '1.2', hint: '0.3 借 1 位 → 3；3 × 4 = 12；还 1 位 → 1.2' }
+  ];
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function levelText(L) { return '【' + L.id + '】' + L.q + ' = ' + L.ans + '\n提示：' + L.hint + '\n改成：'; }
+  function cardText(C) { return '【' + C.id + '】' + C.q + ' = ' + C.ans + '\n①看：' + C.hint + '\n改成：'; }
+
+  var overlay = document.getElementById('overlay');
+  var sheet = document.getElementById('sheet');
+  var toast = null;
+  function showToast(msg) {
+    if (!toast) { toast = document.createElement('div'); toast.className = 'revtoast'; document.body.appendChild(toast); }
+    toast.textContent = msg || '已复制';
+    toast.classList.add('on');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { toast.classList.remove('on'); }, 1400);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast('已复制，粘到对话里就行'); }, function () { fallback(text); });
+    } else fallback(text);
+  }
+  function fallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('已复制，粘到对话里就行'); } catch (e) { showToast('复制失败，请手动选中'); }
+    document.body.removeChild(ta);
+  }
+
+  function itemHtml(item, isLevel) {
+    return '<div class="revitem">' +
+      '<div class="revhead"><span class="revid">' + item.id + '</span>' +
+      '<span class="pill2">' + esc(item.pill) + '</span>' +
+      '<span class="revq">' + esc(item.q) + '</span>' +
+      '<span class="sp" style="flex:1"></span>' +
+      '<button class="btn ghost" data-copy="' + item.id + '" type="button">复制这一条</button></div>' +
+      '<div style="font-size:12.5px;color:#8b97b6;font-weight:800">答案 <span class="revans">' + esc(item.ans) + '</span></div>' +
+      '<div class="revhint">' + (isLevel ? '现在的提示：' : '①看：') + esc(item.hint) + '</div>' +
+      '</div>';
+  }
+
+  function openReview() {
+    var body = '<h3>📋 A1 小数点借还 · 检查清单</h3>' +
+      '<p class="sub">点「复制这一条」→ 粘到对话里，在「改成：」后面写你要改成什么。编号（A1-3 / T2）就是锚点。</p>' +
+      '<div class="revbar">' +
+      '<button class="btn ghost" id="revCopyAll" type="button">复制全部</button>' +
+      '<button class="btn ghost" id="revCopyLv" type="button">复制 6 关提示</button>' +
+      '<button class="btn ghost" id="revCopyCard" type="button">复制 5 张卡</button>' +
+      '<button class="btn primary" id="revClose" type="button">关闭</button></div>' +
+      '<div class="revlist">' +
+      LEVELS.map(function (L) { return itemHtml(L, true); }).join('') +
+      CARDS.map(function (C) { return itemHtml(C, false); }).join('') +
+      '</div>';
+    sheet.innerHTML = body;
+    overlay.hidden = false;
+    overlay.onclick = function (e) { if (e.target === overlay) closeReview(); };
+    document.getElementById('revClose').onclick = closeReview;
+    document.getElementById('revCopyAll').onclick = function () {
+      copyText('【A1 全部】\n\n' + LEVELS.map(levelText).join('\n\n') + '\n\n' + CARDS.map(cardText).join('\n\n'));
+    };
+    document.getElementById('revCopyLv').onclick = function () { copyText(LEVELS.map(levelText).join('\n\n')); };
+    document.getElementById('revCopyCard').onclick = function () { copyText(CARDS.map(cardText).join('\n\n')); };
+    [].forEach.call(sheet.querySelectorAll('[data-copy]'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-copy');
+        var L = LEVELS.filter(function (x) { return x.id === id; })[0];
+        var C = CARDS.filter(function (x) { return x.id === id; })[0];
+        copyText(L ? levelText(L) : cardText(C));
+      };
+    });
+  }
+  function closeReview() { overlay.hidden = true; sheet.innerHTML = ''; }
+
+  var btn = document.getElementById('a1Review');
+  if (btn) btn.onclick = openReview;
+})();
+</script>
 </body>
 </html>

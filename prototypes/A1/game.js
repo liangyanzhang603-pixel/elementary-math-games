@@ -13,7 +13,7 @@
     "version": 2,
     "game": "A1",
     "title": "小数点借还",
-    "rule": "小数乘法：先把两个数都当整数乘（各借几位就各去掉小数点），乘完再按「一共借了几位」把小数点还回去。记规律：乘数比 1 小，积变小；乘数比 1 大，积变大。",
+    "rule": "小数乘法：先把两个数都当整数乘（各借几位就各去掉小数点），乘完再按「一共借了几位」把小数点还回去。",
     "training": {
       "intro": "学一学：5 张卡",
       "cards": [
@@ -107,79 +107,80 @@
         {
           "id": "T4",
           "kind": "pair",
-          "pill": "× 跟 1 比大小",
-          "title": "例4 积和因数比大小",
+          "pill": "乘除跟 1",
+          "title": "跟 1 比大小",
           "rows": [
             {
-              "base": "10",
+              "base": "5",
               "op": "×",
-              "d": "0.9",
-              "res": "9",
+              "d": "0.7",
+              "res": "3.5",
               "dir": "small"
             },
             {
-              "base": "10",
+              "base": "7",
               "op": "×",
-              "d": "1.1",
-              "res": "11",
+              "d": "1.2",
+              "res": "8.4",
               "dir": "big"
             },
             {
-              "base": "0.8",
-              "op": "×",
+              "base": "8",
+              "op": "÷",
               "d": "0.5",
-              "res": "0.4",
-              "dir": "small"
+              "res": "16",
+              "dir": "big"
             },
             {
-              "base": "0.8",
-              "op": "×",
-              "d": "1.5",
-              "res": "1.2",
-              "dir": "big"
+              "base": "8",
+              "op": "÷",
+              "d": "2",
+              "res": "4",
+              "dir": "small"
             }
           ],
           "why": [
-            "乘数比 1 小，积变小",
-            "乘数比 1 大，积变大",
-            "先看乘数跟 1 谁大"
+            "乘数比 1 小，积就变小",
+            "乘数比 1 大，积就变大",
+            "除数比 1 小，商就变大",
+            "除数比 1 大，商就变小"
           ],
           "steps": [
             {
-              "q": "10 × 0.9 的积比 10 大还是小？",
+              "q": "5 × 0.7 的积比 5 大还是小？",
               "opts": [
                 "大",
                 "小"
               ],
               "ok": "小",
-              "tip": "乘数 0.9 比 1 小 → 积变小"
+              "tip": "乘数 0.7 比 1 小，积变小"
             },
             {
-              "q": "10 × 1.1 的积比 10 大还是小？",
+              "q": "7 × 1.2 的积比 7 大还是小？",
               "opts": [
                 "大",
                 "小"
               ],
               "ok": "大",
-              "tip": "乘数 1.1 比 1 大 → 积变大"
+              "tip": "乘数 1.2 比 1 大，积变大"
             },
             {
-              "q": "0.8 × 1.5 的积比 0.8 大还是小？",
+              "q": "8 ÷ 0.5 的商比 8 大还是小？",
               "opts": [
                 "大",
                 "小"
               ],
               "ok": "大",
-              "tip": "乘数 1.5 比 1 大 → 积变大"
+              "tip": "除数 0.5 比 1 小，商变大"
             },
             {
-              "q": "哪个积大：10 × 0.9 还是 10 × 1.1？",
+              "q": "8 ÷ 2 的商比 8 大还是小？",
               "opts": [
-                "10 × 0.9",
-                "10 × 1.1"
+                "大",
+                "小"
               ],
-              "ok": "10 × 1.1",
-              "tip": "乘数 1.1 比 1 大，积变大"
+              "ok": "小",
+              "tip": "除数 2 比 1 大，商变小"
             }
           ],
           "solo": {
@@ -197,6 +198,20 @@
                 "d": "1.1",
                 "res": "13.2",
                 "dir": "big"
+              },
+              {
+                "base": "10",
+                "op": "÷",
+                "d": "0.4",
+                "res": "25",
+                "dir": "big"
+              },
+              {
+                "base": "10",
+                "op": "÷",
+                "d": "4",
+                "res": "2.5",
+                "dir": "small"
               }
             ],
             "steps": [
@@ -207,7 +222,7 @@
                   "小"
                 ],
                 "ok": "小",
-                "tip": "乘数 0.9 比 1 小 → 积变小"
+                "tip": "乘数 0.9 比 1 小，积变小"
               },
               {
                 "q": "12 × 1.1 的积比 12 大还是小？",
@@ -216,16 +231,25 @@
                   "小"
                 ],
                 "ok": "大",
-                "tip": "乘数 1.1 比 1 大 → 积变大"
+                "tip": "乘数 1.1 比 1 大，积变大"
               },
               {
-                "q": "哪个积大？",
+                "q": "10 ÷ 0.4 的商比 10 大还是小？",
                 "opts": [
-                  "10.8",
-                  "13.2"
+                  "大",
+                  "小"
                 ],
-                "ok": "13.2",
-                "tip": "乘 1.1 的积变大"
+                "ok": "大",
+                "tip": "除数 0.4 比 1 小，商变大"
+              },
+              {
+                "q": "10 ÷ 4 的商比 10 大还是小？",
+                "opts": [
+                  "大",
+                  "小"
+                ],
+                "ok": "小",
+                "tip": "除数 4 比 1 大，商变小"
               }
             ]
           }
@@ -279,7 +303,7 @@
       },
       {
         "id": "A1-2",
-        "pill": "乘比 1 大 → 积大",
+        "pill": "借 2 位",
         "a": "2.4",
         "b": "1.5",
         "da": 1,
@@ -288,13 +312,13 @@
         "ib": 15,
         "ip": 360,
         "answer": "3.6",
-        "training": "乘数比 1 大：积变大",
+        "training": "两位小数 × 一位小数",
         "hint": "2.4 借 1 位 → 24，1.5 借 1 位 → 15；24 × 15 = 360；还 2 位 → 3.6",
-        "nm": "积变大"
+        "nm": ""
       },
       {
         "id": "A1-3",
-        "pill": "乘比 1 小 → 积小",
+        "pill": "借 2 位",
         "a": "2.4",
         "b": "0.5",
         "da": 1,
@@ -303,9 +327,9 @@
         "ib": 5,
         "ip": 120,
         "answer": "1.2",
-        "training": "乘数比 1 小：积变小",
+        "training": "两位小数 × 一位小数",
         "hint": "2.4 借 1 位 → 24，0.5 借 1 位 → 5；24 × 5 = 120；还 2 位 → 1.2",
-        "nm": "积变小"
+        "nm": ""
       },
       {
         "id": "A1-4",
@@ -467,10 +491,10 @@ var LEVELS = FALLBACK.levels;
     var allT = trainAll(), k = trainCount(), nCards = TRAIN.cards.length;
     /* 训练没做完时只留一个入口（主按钮），避免两个按钮说的是同一件事 */
     el.btnTrain.hidden = !allT;
-    if (allT) el.btnTrain.textContent = '🎓 学一学 ✅';
+    el.btnTrain.textContent = '🎓 复习训练卡';
     var next = firstUnfinished();
-    el.btnStart.textContent = !allT ? ('🎓 学一学 ' + k + '/' + nCards)
-      : (st === 'cleared' ? '↺ 再来' : (st === 'ongoing' ? '▶ 接着玩' : '▶ 开始'));
+    el.btnStart.hidden = !allT;
+    el.btnStart.textContent = (st === 'cleared' ? '↺ 再来' : (st === 'ongoing' ? '▶ 接着玩' : '▶ 开始'));
     el.p0grid.innerHTML = '';
     LEVELS.forEach(function (L, i) {
       var done = DONE.indexOf(L.id) >= 0;
@@ -480,9 +504,9 @@ var LEVELS = FALLBACK.levels;
       b.className = 'lvcard' + (done ? ' done' : '') + (unlocked ? '' : ' lock');
       var star = BEST[L.id] ? '⭐'.repeat(BEST[L.id]) : (done ? '✅' : (unlocked ? '📐' : '🔒'));
       b.innerHTML = '<span class="no">第 ' + (i + 1) + ' 关</span><span class="ico">' + (unlocked ? star : '🔒') +
-        '</span><span class="nm">' + (L.nm || L.training) + '</span>';
+        '</span><span class="nm' + (L.nm ? ' act' : '') + '">' + (L.nm || '') + '</span>';
       b.onclick = function () {
-        if (!allT) { el.p0Line.innerHTML = '先把 <b>' + nCards + ' 张卡</b>学完（' + k + '/' + nCards + '）'; return; }
+        if (!allT) { openTrain(firstUnfinishedCard()); return; }
         if (!unlocked) { el.p0Line.innerHTML = '先过第 ' + i + ' 关'; return; }
         startGame(i);
       };
@@ -504,16 +528,11 @@ var LEVELS = FALLBACK.levels;
     var mulOpts = uniq([ip, ip + d.ia, d.ia + d.ib, ip * 10]).slice(0, 4);
     var finOpts = uniq([d.answer, String(ip), fmt(Number(d.answer) * 10), fmt(Number(d.answer) / 10), fmt(ip / pow10(n - 1))]).slice(0, 4);
     if (finOpts.indexOf(d.answer) < 0) finOpts[0] = d.answer;
-    /* ④ 跟原数比大小（规律题） */
-    var big = Number(d.answer) > Number(d.a);
+    /* 只问借几位 / 整数积 / 真正的积；不比积大小（家长 2026-12-11：无需比积大小） */
     return [
       { q: '要借几位？', opts: buildBorrowOpts(n), ok: String(n), tip: '小数位相加 ' + d.da + ' + ' + d.db },
       { q: '整数积是多少？', opts: shuffle(mulOpts), ok: String(ip), tip: d.ia + ' × ' + d.ib + ' = ' + ip },
-      { q: '真正的积？', opts: shuffle(finOpts), ok: d.answer, tip: '借 ' + n + ' 位 → ÷' + p },
-      {
-        q: '积比 ' + d.a + ' 大还是小？', opts: ['大', '小'], ok: big ? '大' : '小',
-        tip: '乘数 ' + d.b + (Number(d.b) < 1 ? ' 比 1 小 → 积变小' : ' 比 1 大 → 积变大')
-      }
+      { q: '真正的积？', opts: shuffle(finOpts), ok: d.answer, tip: '借 ' + n + ' 位 → ÷' + p }
     ];
   }
   function buildBorrowOpts(n) {
@@ -563,15 +582,25 @@ var LEVELS = FALLBACK.levels;
     return b;
   }
   var TRAIN_LABELS = ['借几位', '整数积', '真正的积'];
+  /* 痕迹三片直接摆在原来「借 1 位」徽章的位置（算式右边），单独那一行不再用 */
   function renderTraces() {
     if (!el.tTraces) return;
     el.tTraces.innerHTML = '';
-    (S.train.trace || []).forEach(function (t) {
+    el.tTraces.hidden = true;
+    var cur = document.querySelector('#tExprCur .currow');
+    if (!cur) return;
+    var old = cur.querySelector('.chipslot');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!(S.train.trace || []).length) return;
+    var box = document.createElement('span');
+    box.className = 'chipslot';
+    S.train.trace.forEach(function (t) {
       var b = document.createElement('span');
       b.className = 'tracechip';
       b.textContent = (t.i + 1) + ' ' + TRAIN_LABELS[t.i] + '：' + t.a;
-      el.tTraces.appendChild(b);
+      box.appendChild(b);
     });
+    cur.appendChild(box);
   }
   function renderTrainExpr() {
     var c = S.train.card;
@@ -594,14 +623,9 @@ var LEVELS = FALLBACK.levels;
     el.tExprOrig.hidden = false;
     el.tExprCur.hidden = false;
     el.tPair.hidden = true;
-    el.tExprOrig.textContent = (c.kind === 'concept') ? '比一比' : ('原题：' + d.a + ' × ' + d.b + ' = ?');
+    el.tExprOrig.textContent = (S.train.stage === 'solo' ? '换一题：' : '原题：') + d.a + ' × ' + d.b + ' = ?';
     var cur = el.tExprCur;
     cur.innerHTML = '';
-    if (c.kind === 'concept') {
-      cur.textContent = '大还是小？';
-      renderTraces();
-      return;
-    }
     var lv;
     if (S.train.stage === 'see') lv = 0;
     else if (S.train.stageDone || S.train.cardDone) lv = 3;
@@ -609,11 +633,6 @@ var LEVELS = FALLBACK.levels;
     var row = document.createElement('span');
     row.className = 'currow';
     var n = d.da + d.db, ip = d.ia * d.ib, p = pow10(n);
-    /* 右上角「借 N 位」：答完·要借几位·之后才出现 */
-    var shown = (S.train.stage === 'see') ? 0 : (S.train.cardDone ? n : (S.train.step >= 1 ? n : 0));
-    var tBadge = shown > 0 ? ('借 ' + shown + ' 位') : '';
-    var tDone = !!(S.train.stageDone || S.train.cardDone);
-    renderTraces();
     if (lv === 0) {
       row.appendChild(numWrap(d.a, 0, 0));
       row.appendChild(opSpan('×'));
@@ -639,8 +658,8 @@ var LEVELS = FALLBACK.levels;
       row.appendChild(opSpan('='));
       row.appendChild(opSpan(d.answer));
     }
-    { if (typeof tBadge !== "undefined" && tBadge) row.appendChild(badgeSpan(tBadge, tDone)); }
     cur.appendChild(row);
+    renderTraces();
   }
   function renderTrain() {
     var c = S.train.card, st = S.train.stage;
@@ -1082,4 +1101,14 @@ var LEVELS = FALLBACK.levels;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();

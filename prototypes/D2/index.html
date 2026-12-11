@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -7,6 +7,7 @@
 <title>D2 天平找次品 · 五年级找次品</title>
 <link rel="icon" href="data:," />
 <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../../data/cards.css" />
 </head>
 <body>
 <div class="wrap">
@@ -26,19 +27,16 @@
       <p class="bubble" id="npcLine">今天你来当质检员。<br><b>分得越匀，称得越少。</b></p>
     </div>
 
-    <button class="btn ghost big" id="btnTrain" type="button">🎓 学一学</button>
-    <button class="btn primary big" id="btnStart" type="button">▶ 开工</button>
+    <div class="p0acts">
+      <button class="btn primary big" id="btnStart" type="button">▶ 开工</button>
+      <button class="link" id="btnTrain" type="button" hidden>🎓 复习训练卡</button>
+    </div>
 
     <div class="lvs">
       <div class="lvshead"><h2>今天的 5 张质检单</h2><span class="meta">难度 ★★★ · 5 关</span></div>
       <div class="lvgrid" id="lvgrid"></div>
     </div>
 
-    <details class="rules">
-      <summary>ⓘ 规则（点一下看）</summary>
-      <p>天平两边<b>放一样多</b>才肯称。称一次只有三种结果：左轻 / 右轻 / 一样重。
-        <b>次品在轻的那一边</b>；一样重就在<b>台面上</b>。每次把候选尽量平均分成三份，称得最少。</p>
-    </details>
 
     <footer class="foot">
       <span id="ver">v0.14.0</span> · 离线可玩 · 不收集任何数据
@@ -199,5 +197,7 @@
     'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
 })();
 </script>
+<script src="../../data/coinrow.js"></script>
+<script src="../../data/snap.js"></script>
 </body>
 </html>

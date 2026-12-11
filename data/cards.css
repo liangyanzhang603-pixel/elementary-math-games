@@ -1,0 +1,74 @@
+﻿/* =========================================================
+   data/cards.css —— 关卡卡统一标准（AX-31，家长 2026-12-11）
+   9 个游戏都在各自 styles.css 之后引入本文件；
+   本地 styles.css 里旧的那几行 .lvcard / .lvgrid 被本文件覆盖（同一选择器、后加载者赢）。
+   结构（9 家一字不差）：
+     <button class="lvcard [done] [lock]"><span class="no">第 1 关</span>
+       <span class="ico">🔒</span><span class="nm">借 1 位</span></button>
+   尺寸：112×68（3 列，格子最宽 352，桌面/手机一样，不再撑满）
+   ========================================================= */
+.lvgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 340px;
+  margin: 0 auto;
+}
+.lvcard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: 7px 6px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1.5px solid var(--line, #e3e9f7);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #eef2fb;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .1s ease, border-color .16s;
+}
+.lvcard:active { transform: scale(.97); }
+.lvcard .no {
+  font-size: 11px;
+  font-weight: 900;
+  color: #8b97b6;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.lvcard .ico {
+  font-size: 16px;
+  line-height: 1.1;
+}
+.lvcard .nm {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 800;
+  color: #5c6b96;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 「教什么」那一行：黄字（A1 借 N 位 / 以后 A3 A9 同类） */
+.lvcard .nm.act {
+  color: #b4690e;
+  font-weight: 900;
+}
+.lvcard.done { background: #eafaf1; border-color: #bfe9cf; }
+.lvcard.lock { opacity: .55; border-style: dashed; background: #f7f9ff; cursor: not-allowed; }
+
+/* P0 按钮区：一个主按钮 + 一个「复习训练卡」小链接 */
+.p0acts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+/* 训练没学完时主按钮要真的藏起来（有的游戏 .btn 自带 display，会盖过 hidden） */
+.btn[hidden] { display: none !important; }

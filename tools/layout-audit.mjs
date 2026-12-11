@@ -158,12 +158,13 @@ async function auditGame(webPort, cdpPort, game) {
     await ev(RESET);
     await sleep(200);
     push(w, 'P0 开始页', await ev(SCAN + "('P0')"));
-    /* 点「学一学」进训练 ①看（各游戏按钮文案一致） */
+    /* 进训练 ①看：v0.21.1 起 P0 不再有「学一学」按钮，点关卡卡直接进训练 */
     const clicked = await ev(`(function(){
       function seen(x){var r=x.getBoundingClientRect();return r.width>0.5&&r.height>0.5&&getComputedStyle(x).visibility!=='hidden';}
       var bs=[].slice.call(document.querySelectorAll('button')).filter(seen);
       var b=bs.filter(function(x){return (x.textContent||'').indexOf('学一学')>=0;})[0] ||
-            bs.filter(function(x){return x.id==='btnTrain'||x.id==='btnStudy'||x.id==='btnStart';})[0];
+            bs.filter(function(x){return x.id==='btnStart'||x.id==='btnTrain';})[0] ||
+            bs.filter(function(x){return x.classList.contains('lvcard');})[0];
       if(!b) return false;
       b.click(); return b.textContent.trim();
     })()`);

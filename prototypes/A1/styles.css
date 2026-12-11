@@ -305,6 +305,10 @@ body.fast .sdot.on{box-shadow:none}
 .traces{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .tracechip{font-size:10px;font-weight:800;color:#0f7a43;background:#eafaf1;border:1px solid #bfe9cf;
   border-radius:999px;padding:1px 7px;white-space:nowrap}
+/* 痕迹三片改摆在算式右边（原来「借 N 位」徽章的位置），下面那一行停用 */
+#tTraces{display:none !important}
+.chipslot{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-left:10px;align-self:center}
+.chipslot .tracechip{font-size:10px}
 
 /* ================= 实战：出题 + 写答案 ================= */
 .quizbox{background:#fff;border:1.5px solid #e6ecf9;border-radius:20px;padding:14px 12px 12px;box-shadow:var(--sh)}
@@ -361,3 +365,10 @@ body.fast .sdot.on{box-shadow:none}
 .opts.three{display:flex;flex-wrap:wrap}
 .opt{min-height:48px;min-width:62px;padding:0 16px;font-size:14px;font-weight:800;flex:0 0 auto}
 .opt.small{min-height:48px;font-size:14px;padding:0 14px}
+
+/* 家长工具：一键复制本屏（放在「← 游戏列表」后面） */
+.copyinfo{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px 6px;min-height:38px;padding:0 14px;
+  border-radius:12px;border:none;background:#fff8e6;color:#7a5a12;font:800 13px/1 system-ui;
+  text-decoration:none;cursor:pointer;box-shadow:inset 0 0 0 1px #ffe1a8}
+.copyinfo:active{transform:scale(.97)}
+.copyinfo.ok{background:#eafaf0;color:#0f7b3f;box-shadow:inset 0 0 0 1px #b7ebc9}

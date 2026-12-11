@@ -772,10 +772,9 @@
     $('p0').dataset.state = all ? 'cleared' : (done > 0 ? 'ongoing' : 'fresh');
     var n = TRAIN.cards.length, k = PASS.length;
     $('btnTrain').hidden = !trainAll();
-    if (trainAll()) $('btnTrain').innerHTML = '🎓 学一学 ✅';
-    $('btnStart').textContent = !trainAll()
-      ? ('🎓 学一学 ' + k + '/' + n)
-      : (done >= LEVELS.length ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (firstUnfinishedLevel() + 1) + ' 关' : '▶ 开工'));
+    $('btnTrain').textContent = '🎓 复习训练卡';
+    $('btnStart').hidden = !trainAll();
+    $('btnStart').textContent = (done >= LEVELS.length ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (firstUnfinishedLevel() + 1) + ' 关' : '▶ 开工'));
     $('npcLine').innerHTML = !trainAll()
       ? ('先学完 <b>' + n + ' 张卡</b>，再接单。<br>前台算钱，后台记账。')
       : (done >= LEVELS.length
@@ -791,10 +790,11 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lvcard' + (d ? ' done' : '') + (open ? '' : ' lock');
-      b.innerHTML = '<span class="ico">' + (d ? '✅' : (open ? (L.mode === 'cash' ? '🏪' : '📒') : '🔒')) + '</span>' +
-        '<span><span class="no">第 ' + (idx + 1) + ' 单</span><span class="nm">' + L.customer + '</span></span>';
+      b.innerHTML = '<span class="no">第 ' + (idx + 1) + ' 关</span>' +
+        '<span class="ico">' + (d ? '✅' : (open ? (L.mode === 'cash' ? '🏪' : '📒') : '🔒')) + '</span>' +
+        '<span class="nm">' + L.customer + '</span>';
       b.onclick = function () {
-        if (!trainAll()) { $('npcLine').innerHTML = '先把 <b>' + n + ' 张卡</b>学完'; return; }
+        if (!trainAll()) { openTrain(firstUnfinishedCard()); return; }
         if (!open) { $('npcLine').innerHTML = '先过第 ' + idx + ' 单'; return; }
         startLevel(idx);
       };
@@ -1597,4 +1597,14 @@
     STARS: function () { return JSON.parse(JSON.stringify(STARS)); },
     PASS: function () { return PASS.slice(); }
   };
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();

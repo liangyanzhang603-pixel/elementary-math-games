@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.21.0',
+  appVersion: 'v0.21.1',
   defaultGrade: 5,
   grades: [
     {
@@ -51,7 +51,7 @@ window.GRADES = {
             { code: 'A3', name: '移项过桥', topic: '简易方程', star: '★★☆', icon: '🌉',
               status: 'ready', play: 'prototypes/A3/index.html', progress: 'a3.done', levels: 6 },
             { code: 'A9', name: '拆符号', topic: '去括号与乘法分配律', star: '★★☆', icon: '🧰',
-              status: 'ready', play: 'prototypes/A9/index.html', progress: 'a9.done', levels: 6,
+              status: 'ready', play: 'prototypes/A9/index.html', progress: 'a9.done', levels: 7,
               pitch: '括号是打包箱：＋ 照抄、− 全反、× 每件都乘；每件的符号自己选，拆完两边一样多才过关。' },
             { code: 'D3', name: '爱心超市', topic: '小数乘法 + 用字母表示数', star: '★★★', icon: '🏪',
               status: 'ready', play: 'prototypes/D3/index.html', progress: 'd3.done', levels: 6,

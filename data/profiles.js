@@ -143,7 +143,7 @@
   }
 
   /* 币账本（AX-22 v0.9.1）：赚 = 已通关关卡数（由 {游戏}.done 推导）；花 = coins.spent；余额 = 赚 − 花 */
-  var CODES = ['a1', 'a2', 'a3', 'b1', 'd1', 'd2'];
+  var CODES = ['a1', 'a2', 'a3', 'a9', 'b1', 'c1', 'd1', 'd2', 'd3'];
   function earned() {
     var total = 0;
     CODES.forEach(function (c) { var v = get(c + '.done', []); if (v instanceof Array) total += v.length; });

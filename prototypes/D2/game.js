@@ -591,10 +591,9 @@
     var allT = trainAll(), kT = trainCount(), n = (TRAIN.cards || []).length;
 
     el.btnTrain.hidden = !allT;
-    if (allT) el.btnTrain.innerHTML = '🎓 学一学 ✅';
-    el.btnStart.textContent = !allT
-      ? ('🎓 学一学 ' + kT + '/' + n)
-      : (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开工'));
+    el.btnTrain.textContent = '🎓 复习训练卡';
+    el.btnStart.hidden = !allT;
+    el.btnStart.textContent = (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开工'));
     el.npcLine.innerHTML = !allT
       ? '先学完 <b>' + n + ' 张卡</b>，再接单'
       : (all ? '五张单都交完了，厉害！<br><b>再来一轮练速度？</b>'
@@ -608,11 +607,11 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lvcard' + (ok ? ' done' : '') + (unlocked ? '' : ' lock');
-      b.innerHTML = '<span class="no">' + (i + 1) + '</span>' +
+      b.innerHTML = '<span class="no">第 ' + (i + 1) + ' 关</span>' +
         '<span class="ico">' + (ok ? '✅' : (unlocked ? ICONS[L.id] : '🔒')) + '</span>' +
         '<span class="nm">' + (NAMES[L.id] || L.tag) + '</span>';
       b.onclick = function () {
-        if (!allT) { el.npcLine.innerHTML = '先学完 <b>' + n + ' 张卡</b>，再接单。'; return; }
+        if (!allT) { openTrain(firstUnfinishedCard()); return; }
         if (!unlocked) { el.npcLine.innerHTML = '先过第 ' + i + ' 关，这张单才轮到你。'; return; }
         startLevel(i);
       };
@@ -665,7 +664,7 @@
     var st = S.train.stage;
     var d = (st === 'solo' && c.solo) ? c.solo : c;
     var done = !!(S.train.cardDone || S.train.stageDone);
-    el.tExprOrig.textContent = '原题：' + d.given;
+    el.tExprOrig.textContent = (S.train.stage === 'solo' ? '换一题：' : '原题：') + d.given;
     el.tExprCur.innerHTML = '';
     el.tTraces.innerHTML = '';
     if (st === 'see') return;
@@ -1293,4 +1292,14 @@
     DONE: function () { return DONE.slice(); },
     STARS: function () { return JSON.parse(JSON.stringify(STARS)); }
   };
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();

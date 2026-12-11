@@ -7,6 +7,7 @@
 <title>A9 拆符号 · 五年级运算定律</title>
 <link rel="icon" href="data:," />
 <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../../data/cards.css" />
 </head>
 <body>
 <div class="wrap">
@@ -23,26 +24,19 @@
 
     <div class="npc">
       <span class="face">🧑‍🏭</span>
-      <p class="bubble" id="npcLine">我是包叔。<br><b>先学 6 张卡，再接单。</b></p>
+      <p class="bubble" id="npcLine">我是包叔。<br><b>先学 5 张卡，再接单。</b></p>
     </div>
 
-    <button class="btn ghost big" id="btnTrain" type="button" hidden>🎓 学一学 ✅</button>
-    <button class="btn primary big" id="btnStart" type="button">🎓 学一学 0/6</button>
+    <div class="p0acts">
+      <button class="btn primary big" id="btnStart" type="button">▶ 开工</button>
+      <button class="link" id="btnTrain" type="button" hidden>🎓 复习训练卡</button>
+    </div>
 
     <div class="lvs">
-      <div class="lvshead"><h2>今天的 6 张单</h2><span class="meta">难度 ★★☆ · 6 关</span></div>
+      <div class="lvshead"><h2>今天的 7 张单</h2><span class="meta">难度 ★★☆ · 7 关</span></div>
       <div class="lvgrid" id="lvgrid"></div>
     </div>
 
-    <details class="rules">
-      <summary>ⓘ 规则（点一下看）</summary>
-      <div class="rulepics">
-        <span class="rp"><b>📦 ＋</b>照抄</span>
-        <span class="rp"><b>📦 −</b>全反</span>
-        <span class="rp"><b>📦 ×</b>每件都乘</span>
-      </div>
-      <p>括号前是 ＋，符号照抄；是 −，括号里每件都反过来；是 ×，外面那个数要乘括号里每一件。拆完两边一样多。</p>
-    </details>
 
     <footer class="foot">
       <span id="ver">v0.21.0</span> · 离线可玩 · 不收集任何数据
@@ -112,6 +106,7 @@
     <div class="stage" id="pSee">
       <div class="seehead" id="seeHead"></div>
       <div class="seeart" id="seeArt" title="点一下重播"></div>
+      <div class="seewhole" id="seeWhole" hidden></div>
       <p class="seecap" id="seeCap"></p>
       <p class="stagetip" id="seeTip"></p>
       <div class="actrow">
@@ -180,5 +175,7 @@
     'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
 })();
 </script>
+<script src="../../data/coinrow.js"></script>
+<script src="../../data/snap.js"></script>
 </body>
 </html>

@@ -9,3 +9,7 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+# 临时探测脚本 / 截图（AI 干活用，不入库）
+.*.mjs
+.shot-*.png
+

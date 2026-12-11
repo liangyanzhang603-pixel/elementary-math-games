@@ -197,3 +197,19 @@ body{
 .admhd span{font-size:11.5px;color:#8b97b6;font-weight:700}
 .admline{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .admline .mini{font-size:10.5px;font-weight:700;color:#5c6b96;background:#f2f5fd;border-radius:7px;padding:2px 6px}
+
+/* ===== A1 检查清单（家长用，从页脚打开） ===== */
+.linkbtn{border:none;background:none;color:#8b97b6;font-family:inherit;font-size:11.5px;text-decoration:underline;cursor:pointer;padding:2px 4px}
+.revlist{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+.revitem{border:1px solid #e2e8f6;border-radius:12px;padding:10px 12px;background:#fff}
+.revhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.revid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:900;background:#eef2ff;color:#3a55d9;border-radius:8px;padding:2px 7px}
+.revq{font-size:14px;font-weight:900;color:#22306b;font-variant-numeric:tabular-nums}
+.revans{font-size:13px;font-weight:900;color:#0f7b3f}
+.revhint{background:#fff8e6;border:1px solid #ffe1a8;border-radius:10px;padding:7px 9px;font-size:12.5px;font-weight:800;color:#7a5a12;line-height:1.65;margin-top:4px}
+.revbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.revbar .btn{min-height:40px;font-size:12.5px;padding:0 12px}
+.revtoast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#22306b;color:#fff;
+  border-radius:999px;padding:9px 16px;font-size:12.5px;font-weight:800;opacity:0;pointer-events:none;
+  transition:opacity .2s;z-index:80}
+.revtoast.on{opacity:1}

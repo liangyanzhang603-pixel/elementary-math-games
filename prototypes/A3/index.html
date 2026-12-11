@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#eef3ff" />
 <title>A3 过桥 · 五年级简易方程</title>
 <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../../data/cards.css" />
 </head>
 <body>
 <div id="wrap">
@@ -19,8 +20,9 @@
       <span class="ver" id="ver">v0.18.0</span>
     </header>
     <p class="npc" id="p0line">先在训练里把项拖过 <b>= 桥</b>，学会变号；正式关直接算答案。</p>
-    <div class="actions">
+    <div class="actions p0acts">
       <button class="btn primary big" id="btnStart" type="button">▶ 开始过桥</button>
+      <button class="link" id="btnTrain" type="button" hidden>🎓 复习训练卡</button>
     </div>
     <div class="lvgrid" id="lvgrid"></div>
     <footer class="pfoot">
@@ -132,5 +134,7 @@
     'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
 })();
 </script>
+<script src="../../data/coinrow.js"></script>
+<script src="../../data/snap.js"></script>
 </body>
 </html>

@@ -672,10 +672,9 @@ function firstUnfinishedCard() {
 
     /* 训练没做完：只留一个入口（主按钮） */
     el.btnTrain.hidden = !allT;
-    if (allT) el.btnTrain.innerHTML = '🎓 学一学 ✅';
-    el.btnStart.innerHTML = !allT
-      ? ('🎓 学一学 ' + kT + '/' + nCards)
-      : (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开始上班'));
+    el.btnTrain.textContent = '🎓 复习训练卡';
+    el.btnStart.hidden = !allT;
+    el.btnStart.innerHTML = (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开始上班'));
     el.npcLine.innerHTML = !allT
       ? '先学完 <b>' + nCards + ' 张卡</b>，才能上班'
       : (all
@@ -691,11 +690,11 @@ function firstUnfinishedCard() {
       b.type = 'button';
       b.className = 'lvcard' + (DONE.indexOf(L.id) >= 0 ? ' done' : '') + (unlocked ? '' : ' lock');
       b.dataset.i = String(idx);
-      b.innerHTML = '<span class="no">' + (idx + 1) + '</span>' +
+      b.innerHTML = '<span class="no">第 ' + (idx + 1) + ' 关</span>' +
         '<span class="ico">' + (DONE.indexOf(L.id) >= 0 ? '✅' : (unlocked ? ICONS[idx] : '🔒')) + '</span>' +
         '<span class="nm">' + NAMES[idx] + '</span>';
       b.onclick = function () {
-        if (!allT) { say('tip', '先把 ' + nCards + ' 张卡学完', ''); return; }
+        if (!allT) { openTrain(firstUnfinishedCard()); return; }
         if (!isUnlocked(idx)) { say('tip', '先过第 ' + idx + ' 关', ''); return; }
         startLevel(idx);
       };
@@ -738,16 +737,11 @@ function firstUnfinishedCard() {
     /* ③ 商 */
     var q = d.q;
     var o3 = uniq([q, fmtS(Number(q) * 10), fmtS(Number(q) / 10), fmtS(Number(q) / 100)]).slice(0, 4);
-    /* ④ 跟原数比大小（规律题，v0.11.0 起每张除法卡都有） */
-    var big = Number(q) > Number(d.a);
+    /* 只问搬几位 / 搬完算式 / 商；不比商大小（家长 2026-12-11：比大小放到 A1 的卡里） */
     return [
       { q: '除数要搬几位？', opts: shuffle(o1.map(String)), ok: String(k), tip: '除数有 ' + k + ' 位小数 → 搬 ' + k + ' 位' },
       { q: '搬完是哪个算式？', opts: shuffle(o2), ok: correct, tip: '两个数一起往右搬 ' + k + ' 位：' + correct },
-      { q: '商是多少？', opts: shuffle(o3), ok: String(q), tip: correct + ' = ' + q },
-      {
-        q: '商比 ' + d.a + ' 大还是小？', opts: ['大', '小'], ok: big ? '大' : '小',
-        tip: '除数 ' + d.b + (Number(d.b) < 1 ? ' 比 1 小 → 商变大' : ' 比 1 大 → 商变小')
-      }
+      { q: '商是多少？', opts: shuffle(o3), ok: String(q), tip: correct + ' = ' + q }
     ];
   }
   function openTrain(idx) {
@@ -1465,4 +1459,14 @@ function firstUnfinishedCard() {
     DONE: function () { return DONE.slice(); },
     STARS: function () { return Object.assign({}, STARS); }
   };
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();

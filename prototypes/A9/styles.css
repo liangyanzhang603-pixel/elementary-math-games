@@ -303,3 +303,29 @@ body{
 .opt.wrong{border-color:var(--bad);background:var(--badbg);color:#8a1f22;animation:shake .34s}
 /* 关卡里的小问题句也跟着提一档（"袋子里还有 2 件"） */
 .panel .q{font-size:15.5px}
+
+/* 整体关：把「现在」的式子画成一块块整体（2026-12-11） */
+.bwhole{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:10px 0 6px}
+.bw{display:inline-flex;align-items:center;gap:2px;font-size:20px;font-weight:900;padding:4px 10px;
+  border-radius:12px;background:#f3f6ff;border:1.5px solid #d9e2f8;color:#22306b}
+.bw i{font-style:normal;font-size:18px}
+.bw.m{background:#fff1f1;border-color:#f6cfcf;color:#b02a2f}
+.bw.p{background:#effaf3;border-color:#bfe9cf;color:#0f7a43}
+.bwsep{color:#9aa5bd;font-weight:800}
+
+/* 整体关：把「现在」的式子画成一块块整体（2026-12-11） */
+.wholeterm{display:inline-flex;align-items:center;gap:2px;padding:2px 9px;margin:0 3px;border-radius:11px;
+  background:#f3f6ff;border:1.5px solid #dbe3f6;color:#22306b;font-weight:900}
+.wholeterm.pos{background:#effaf3;border-color:#bfe9cf;color:#0f7a43}
+.wholeterm.neg{background:#fff1f1;border-color:#f6cfcf;color:#b02a2f}
+.eqs{margin-left:4px}
+
+
+/* 整体关 ①看：三块整体一行（2026-12-11） */
+.seewhole{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;margin:8px 0 2px}
+.seewholenote{font-size:12px;font-weight:800;color:#5a6486;margin-right:2px}
+.seewhole .wholeterm{font-size:16px;padding:2px 8px}
+
+/* 训练卡「看这里」是这一屏的重点：深色大字，不再是浅灰（2026-12-11） */
+.tcard .exprline.orig.focus{font-size:clamp(19px,5.4vw,23px);font-weight:900;color:#22306b;
+  letter-spacing:.4px;text-align:center;margin:2px 0 6px}

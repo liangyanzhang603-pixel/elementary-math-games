@@ -214,7 +214,7 @@
   function $(id) { return document.getElementById(id); }
   var el = {
     p0: $('p0'), pTrain: $('pTrain'), p1: $('p1'), ver: $('ver'), p0line: $('p0line'),
-    btnStart: $('btnStart'), lvgrid: $('lvgrid'), btnClear: $('btnClear'),
+    btnStart: $('btnStart'), btnTrain: $('btnTrain'), lvgrid: $('lvgrid'), btnClear: $('btnClear'),
     trainBack: $('trainBack'), trainPill: $('trainPill'), trainStagePill: $('trainStagePill'),
     trainSteps: $('trainSteps'), tTitle: $('tTitle'), tExpr: $('tExpr'), tBridge: $('tBridge'),
     tBankL: $('tBankL'), tBankR: $('tBankR'), tCoach: $('tCoach'), tTraces: $('tTraces'),
@@ -368,9 +368,12 @@
     var all = trainAll();
     var n = (TRAIN.cards || []).length;
     if (window.GRADES && window.GRADES.appVersion) el.ver.textContent = window.GRADES.appVersion;
+    el.btnTrain.hidden = !all;
+    el.btnTrain.textContent = '🎓 复习训练卡';
+    el.btnStart.hidden = !all;
     el.btnStart.textContent = all
       ? (DONE.length >= LEVELS.length ? '↺ 再来一轮' : (DONE.length ? '▶ 继续第 ' + (firstUnfinishedLevel() + 1) + ' 关' : '▶ 开始过桥'))
-      : '🎓 学一学 ' + PASS.length + '/' + n;
+      : '';
     el.p0line.innerHTML = all
       ? '训练学完了！正式关直接写 <b>x = ?</b>'
       : '先在训练里把项拖过 <b>= 桥</b>，学会变号；正式关直接算答案。';
@@ -386,7 +389,7 @@
         '<span class="ico">' + (done ? '✅' : (open ? '🌉' : '🔒')) + '</span>' +
         '<span class="nm">' + (L.nm || L.pill || '') + '</span>';
       b.onclick = function () {
-        if (!all) { el.p0line.innerHTML = '先把 <b>' + n + ' 张卡</b>学完'; return; }
+        if (!all) { openTrain(firstUnfinishedCard()); return; }
         if (!open) { el.p0line.innerHTML = '先过第 ' + idx + ' 关'; return; }
         startLevel(idx);
       };
@@ -897,6 +900,7 @@
     if (!trainAll()) { openTrain(firstUnfinishedCard()); return; }
     startLevel(firstUnfinishedLevel());
   };
+  el.btnTrain.onclick = function () { openTrain(firstUnfinishedCard()); };
   el.trainBack.onclick = function () { renderP0(); show('p0'); };
   el.tSkip.onclick = function () { renderP0(); show('p0'); };
   el.tNext.onclick = function () {
@@ -1090,4 +1094,14 @@
     STARS: function () { return Object.assign({}, STARS); },
     PASS: function () { return PASS.slice(); }
   };
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();

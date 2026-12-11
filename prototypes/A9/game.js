@@ -384,199 +384,103 @@
         }
       },
       {
-        "id": "T5",
-        "kind": "fast",
-        "pill": "好朋友记熟",
-        "title": "速乘配对",
-        "lines": [
-          "25 × 4 = 100",
-          "125 × 8 = 1000",
-          "125 × 4 = 500",
-          "25 × 8 = 200"
-        ],
-        "show": "25×4  125×8  125×4",
-        "why": [
-          "25 和 4 是好朋友",
-          "125 和 8 是好朋友",
-          "看到就想到它们的积"
-        ],
-        "steps": [
+        "id": "T7",
+        "kind": "whole",
+        "pill": "整体",
+        "title": "拆开是三块整体",
+        "show": "10 − ( 6×2 − 2×5 )",
+        "terms": [
           {
-            "q": "25 × 4 = ？",
-            "opts": [
-              "100",
-              "90",
-              "1000"
-            ],
-            "ok": "100",
-            "tip": "25 的好朋友是 4"
+            "t": "10",
+            "s": "＋"
           },
           {
-            "q": "8 × 125 = ？",
-            "opts": [
-              "1000",
-              "900",
-              "100"
-            ],
-            "ok": "1000",
-            "tip": "125 的好朋友是 8"
+            "t": "6×2",
+            "s": "−"
           },
           {
-            "q": "125 × 4 = ？",
-            "opts": [
-              "500",
-              "1000",
-              "250"
-            ],
-            "ok": "500",
-            "tip": "125 × 4 = 125 × 8 ÷ 2"
-          },
-          {
-            "q": "8 × 25 = ？",
-            "opts": [
-              "200",
-              "100",
-              "500"
-            ],
-            "ok": "200",
-            "tip": "8 × 25 = 25 × 4 × 2"
+            "t": "2×5",
+            "s": "＋"
           }
         ],
-        "solo": {
-          "lines": [
-            "4 × 25 = 100",
-            "8 × 125 = 1000",
-            "4 × 125 = 500",
-            "25 × 8 = 200"
-          ],
-          "steps": [
-            {
-              "q": "4 × 25 = ？",
-              "opts": [
-                "100",
-                "90",
-                "1000"
-              ],
-              "ok": "100",
-              "tip": "25 的好朋友是 4"
-            },
-            {
-              "q": "125 × 8 = ？",
-              "opts": [
-                "1000",
-                "900",
-                "100"
-              ],
-              "ok": "1000",
-              "tip": "125 的好朋友是 8"
-            },
-            {
-              "q": "4 × 125 = ？",
-              "opts": [
-                "500",
-                "1000",
-                "250"
-              ],
-              "ok": "500",
-              "tip": "125 × 4 = 125 × 8 ÷ 2"
-            },
-            {
-              "q": "25 × 8 = ？",
-              "opts": [
-                "200",
-                "100",
-                "500"
-              ],
-              "ok": "200",
-              "tip": "25 × 8 = 25 × 4 × 2"
-            }
-          ]
-        }
-      },
-      {
-        "id": "T6",
-        "kind": "fast",
-        "pill": "反着也会",
-        "title": "反着问",
-        "lines": [
-          "200 ÷ 8 = 25",
-          "1000 ÷ 125 = 8",
-          "500 ÷ 4 = 125"
-        ],
-        "show": "200÷8  1000÷125",
         "why": [
-          "200 里有 25 个 8",
-          "8 个 125 是 1000",
-          "反过来就是除"
+          "拆完括号，每项连乘号一起走",
+          "6×2 一块，2×5 一块",
+          "减号让它俩翻面"
         ],
         "steps": [
           {
-            "q": "200 ÷ 8 = ？",
+            "q": "拆完括号，是几块整体？",
             "opts": [
-              "25",
-              "40",
-              "20"
+              "两",
+              "三"
             ],
-            "ok": "25",
-            "tip": "8 × 25 = 200"
+            "ok": "三",
+            "tip": "10、6×2、2×5 三块"
           },
           {
-            "q": "1000 ÷ 125 = ？",
+            "q": "6×2 这块前面是哪个符号？",
+            "opts": [
+              "＋",
+              "−"
+            ],
+            "ok": "−",
+            "tip": "减号让它翻面"
+          },
+          {
+            "q": "拆完等于几？",
             "opts": [
               "8",
-              "80",
-              "10"
+              "28"
             ],
             "ok": "8",
-            "tip": "125 × 8 = 1000"
-          },
-          {
-            "q": "500 ÷ 4 = ？",
-            "opts": [
-              "125",
-              "100",
-              "150"
-            ],
-            "ok": "125",
-            "tip": "4 × 125 = 500"
+            "tip": "10 − 12 ＋ 10 = 8"
           }
         ],
         "solo": {
-          "lines": [
-            "200 ÷ 25 = 8",
-            "1000 ÷ 8 = 125",
-            "500 ÷ 125 = 4"
+          "kind": "whole",
+          "show": "20 − ( 4×3 − 2×4 )",
+          "terms": [
+            {
+              "t": "20",
+              "s": "＋"
+            },
+            {
+              "t": "4×3",
+              "s": "−"
+            },
+            {
+              "t": "2×4",
+              "s": "＋"
+            }
           ],
           "steps": [
             {
-              "q": "200 ÷ 25 = ？",
+              "q": "20 − ( 4×3 − 2×4 ) 拆完是几块？",
               "opts": [
-                "8",
-                "80",
-                "10"
+                "两",
+                "三"
               ],
-              "ok": "8",
-              "tip": "25 × 8 = 200"
+              "ok": "三",
+              "tip": "20、4×3、2×4 三块"
             },
             {
-              "q": "1000 ÷ 8 = ？",
+              "q": "4×3 这块前面的符号？",
               "opts": [
-                "125",
-                "100",
-                "150"
+                "＋",
+                "−"
               ],
-              "ok": "125",
-              "tip": "8 × 125 = 1000"
+              "ok": "−",
+              "tip": "减号让它翻面"
             },
             {
-              "q": "500 ÷ 125 = ？",
+              "q": "拆完等于几？",
               "opts": [
-                "4",
-                "40",
-                "5"
+                "16",
+                "4"
               ],
-              "ok": "4",
-              "tip": "125 × 4 = 500"
+              "ok": "16",
+              "tip": "20 − 12 ＋ 8 = 16"
             }
           ]
         }
@@ -733,6 +637,31 @@
       "badge": "全反",
       "why": "两个 − 出来都变 ＋：140 − 60 ＋ 25 ＋ 15 = 120",
       "hint": "两个减号都要翻"
+    },
+    {
+      "id": "A9-7",
+      "kind": "minus",
+      "pill": "整体出库",
+      "scene": "整体·减号",
+      "customer": "包叔",
+      "left": 10,
+      "op": "−",
+      "inner": [
+        {
+          "n": 12,
+          "sign": "+",
+          "disp": "6×2"
+        },
+        {
+          "n": 10,
+          "sign": "−",
+          "disp": "2×5"
+        }
+      ],
+      "value": 8,
+      "badge": "三块整体",
+      "why": "减号翻面：10 − 6×2 ＋ 2×5 = 8",
+      "hint": "每块连乘号一起走"
     }
   ]
 };
@@ -755,8 +684,9 @@
   function expectedSign(d, k) {
     return d.op === '−' ? FLIP[d.inner[k].sign] : d.inner[k].sign;
   }
+  function itemLabel(x) { return (x && x.disp) ? String(x.disp) : String(x && x.n); }
   function innerText(d) {
-    return d.inner.map(function (x, i) { return (i ? SIG[x.sign] + ' ' : '') + x.n; }).join('');
+    return d.inner.map(function (x, i) { return (i ? SIG[x.sign] + ' ' : '') + itemLabel(x); }).join('');
   }
   function origText(d) {
     return d.left + ' ' + SIG[d.op] + ' ( ' + innerText(d) + ' )';
@@ -772,15 +702,15 @@
   function splitText(d, items) {
     if (!items || !items.length) return '？';
     if (d.op === '×') {
-      var head = (items[0].mult ? d.left + ' × ' : '') + d.inner[0].n;
+      var head = (items[0].mult ? d.left + ' × ' : '') + itemLabel(d.inner[0]);
       var rest = items.slice(1).map(function (it, k) {
-        var n = d.inner[k + 1].n;
+        var n = itemLabel(d.inner[k + 1]);
         var body = it.mult ? (d.left + ' × ' + n) : String(n);
         return ' ' + SIG[it.sign] + ' ' + body;
       }).join('');
       return head + rest;
     }
-    return d.left + items.map(function (it, k) { return ' ' + SIG[it.sign] + ' ' + d.inner[k].n; }).join('');
+    return d.left + items.map(function (it, k) { return ' ' + SIG[it.sign] + ' ' + itemLabel(d.inner[k]); }).join('');
   }
   function childValue(d, items) {
     var s = 0;
@@ -858,7 +788,7 @@
       btnBack: $('btnBack'), lvPill: $('lvPill'), stars: $('stars'), lvLamp: $('lvLamp'),
       exprOrig: $('exprOrig'), exprNow: $('exprNow'), exprArrow: $('exprArrow'), exprBadge: $('exprBadge'),
       stepbar: $('stepbar'),
-      pSee: $('pSee'), seeHead: $('seeHead'), seeArt: $('seeArt'), seeCap: $('seeCap'),
+      pSee: $('pSee'), seeHead: $('seeHead'), seeArt: $('seeArt'), seeCap: $('seeCap'), seeWhole: $('seeWhole'),
       seeTip: $('seeTip'), btnGoSplit: $('btnGoSplit'),
       pSplit: $('pSplit'), splitQ: $('splitQ'), bag: $('bag'), splitNote: $('splitNote'), btnOut: $('btnOut'),
       pCheck: $('pCheck'), calcOrig: $('calcOrig'), calcOrigRes: $('calcOrigRes'),
@@ -907,9 +837,9 @@
     var allT = trainAll(), kT = trainCount(), n = (TRAIN.cards || []).length;
 
     el.btnTrain.hidden = !allT;
-    el.btnStart.textContent = !allT
-      ? ('🎓 学一学 ' + kT + '/' + n)
-      : (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开工'));
+    el.btnTrain.textContent = '🎓 复习训练卡';
+    el.btnStart.hidden = !allT;
+    el.btnStart.textContent = (all ? '↺ 再来一轮' : (done > 0 ? '▶ 继续第 ' + (next + 1) + ' 关' : '▶ 开工'));
     el.npcLine.innerHTML = !allT
       ? ('先学完 <b>' + n + ' 张卡</b>，再接单')
       : (all ? '六张单都拆完了，厉害！<br><b>再来一轮练手速？</b>'
@@ -927,7 +857,7 @@
         '<span class="ico">' + (dn ? '✅' : (open ? '📦' : '🔒')) + '</span>' +
         '<span class="nm">' + L.scene + '</span>';
       b.onclick = function () {
-        if (!allT) { el.npcLine.innerHTML = '先把 <b>' + n + ' 张卡</b>学完'; return; }
+        if (!allT) { openTrain(firstUnfinishedCard()); return; }
         if (!open) { el.npcLine.innerHTML = '先过第 ' + idx + ' 关'; return; }
         startLevel(idx);
       };
@@ -992,12 +922,14 @@
     if (!c) return;
     var d = (st === 'solo' && c.solo) ? c.solo : c;
     if (c.steps) {
+      el.tExprOrig.classList.add('focus');
       el.tExprOrig.textContent = '看这里：' + (d.show || c.show || '');
       el.tExprCur.textContent = '';
       el.tTraces.innerHTML = '';
       return;
     }
-    el.tExprOrig.textContent = '原题：' + origText(d);
+    el.tExprOrig.classList.remove('focus');
+    el.tExprOrig.textContent = (st === 'solo' ? '换一题：' : '原题：') + origText(d);
     var done = !!(S.train.cardDone || S.train.stageDone);
     el.tExprCur.textContent = (done || st === 'see') ? splitText(d, defaultItems(d)) : '？';
     el.tTraces.innerHTML = '';
@@ -1051,6 +983,10 @@
         return '<div class="bfcol"><span class="bnum">' + t.n + '</span>' +
           '<span class="cardsym ' + (t.s === '−' ? 'm' : 'p') + '">' + t.s + '</span></div>';
       }).join('') + '</div><div class="bnote2">每一项前面都有符号（没写 = ＋）</div>';
+    } else if (c.kind === 'whole') {
+      box.innerHTML = '<div class="bwhole">' + (c.terms || []).map(function (t) {
+        return '<span class="bw ' + (t.s === '−' ? 'm' : 'p') + '"><i>' + t.s + '</i>' + t.t + '</span>';
+      }).join('<span class="bwsep">｜</span>') + '</div><div class="bnote2">每项连乘号一起走，是一整块</div>';
     } else if (c.kind === 'pair') {
       box.innerHTML = '<div class="bpair">' + (c.pairs || []).map(function (p) {
         return '<div class="bprow">' +
@@ -1087,7 +1023,7 @@
     el.tBody.innerHTML = '';
 
     if (st === 'see') {
-      if (c.steps) el.tBody.appendChild(basicsArt(c));
+      if (c.steps) el.tBody.appendChild(basicsArt(st === 'solo' && c.solo && c.solo.kind ? c.solo : c));
       var ul = document.createElement('ul');
       ul.className = 'twhy';
       (c.why || []).forEach(function (t) { var li = document.createElement('li'); li.innerHTML = t; ul.appendChild(li); });
@@ -1187,17 +1123,28 @@
     if (!outs.length) return '';
     if (d.op === '×') {
       return outs.map(function (o, j) {
-        var body = o.it.stuck ? (d.left + ' × ' + d.inner[o.k].n) : String(d.inner[o.k].n);
+        var body = o.it.stuck ? (d.left + ' × ' + itemLabel(d.inner[o.k])) : String(itemLabel(d.inner[o.k]));
         var sg = nowSign(d, o.it, o.k);
         if (j === 0) return sg === '−' ? '− ' + body : body;
         return ' ' + SIG[sg] + ' ' + body;
       }).join('');
     }
     return d.left + outs.map(function (o) {
-      return ' ' + SIG[nowSign(d, o.it, o.k)] + ' ' + d.inner[o.k].n;
+      return ' ' + SIG[nowSign(d, o.it, o.k)] + ' ' + itemLabel(d.inner[o.k]);
     }).join('');
   }
   function allOut() { return S.items.every(function (x) { return x.out; }); }
+  /* 整体关：把「现在」这一行画成一块一块的整体（10 ｜ −6×2 ｜ ＋2×5） */
+  function wholeBlocks(d) {
+    var outs = outCards(d);
+    var html = '<span class="wholeterm">' + d.left + '</span>';
+    outs.forEach(function (o) {
+      var sg = SIG[nowSign(d, o.it, o.k)];
+      var pos = nowSign(d, o.it, o.k) !== '−';
+      html += '<span class="wholeterm ' + (pos ? 'pos' : 'neg') + '">' + sg + itemLabel(d.inner[o.k]) + '</span>';
+    });
+    return html;
+  }
   function childValueNow(d) {
     var s = 0;
     S.items.forEach(function (it, k) {
@@ -1228,7 +1175,9 @@
     });
 
     el.exprOrig.textContent = origText(L);
-    el.exprNow.textContent = S.phase === 'see' ? '' : outText(L);
+    if (S.phase === 'see') el.exprNow.textContent = '';
+    else if (L.inner.some(function (x) { return x.disp; })) el.exprNow.innerHTML = wholeBlocks(L);
+    else el.exprNow.textContent = outText(L);
     el.exprArrow.hidden = S.phase === 'see';
     el.exprBadge.hidden = S.phase !== 'done';
     if (S.phase === 'done') el.exprBadge.textContent = L.badge || '';
@@ -1328,6 +1277,19 @@
     }
     el.seeHead.textContent = d.op === '×' ? '每件都要乘' : (d.op === '−' ? '减号：出来全反' : '加号：照抄');
     el.seeTip.textContent = '点图重播（' + (S.frame + 1) + ' / ' + (seeMaxFrame(d) + 1) + '）';
+    /* 整体关：①看 就把「拆完是三块整体」画出来（2026-12-11） */
+    if (d.inner.some(function (x) { return x.disp; })) {
+      el.seeWhole.hidden = false;
+      el.seeWhole.innerHTML = '<span class="seewholenote">拆完就是三块整体</span>' +
+        '<span class="wholeterm">' + d.left + '</span>' +
+        d.inner.map(function (x, k) {
+          var exp = expectedSign(d, k);
+          return '<span class="wholeterm ' + (exp === '−' ? 'neg' : 'pos') + '">' + SIG[exp] + itemLabel(x) + '</span>';
+        }).join('');
+    } else {
+      el.seeWhole.hidden = true;
+      el.seeWhole.innerHTML = '';
+    }
   }
   function stopSee() { if (seeTimer) { clearTimeout(seeTimer); seeTimer = null; } }
   function playSee() {
@@ -1357,7 +1319,7 @@
       card.dataset.i = String(k);
       card.innerHTML =
         '<button type="button" class="pcbody" aria-label="拿出来或放回去">' +
-          '<span class="pcsign">' + SIG[sg] + '</span><span class="pcn">' + d.inner[k].n + '</span>' +
+          '<span class="pcsign">' + SIG[sg] + '</span><span class="pcn">' + itemLabel(d.inner[k]) + '</span>' +
         '</button>' +
         (it.out ? '<button type="button" class="pcbtn pflip">↺ 翻面</button>' : '<span class="pchint">拿出来</span>') +
         (it.out && d.op === '×' ? '<button type="button" class="pcbtn pstk' + (it.stuck ? ' on' : '') + '">' + (it.stuck ? '✓ ×' + d.left : '贴 ×' + d.left) + '</button>' : '');
@@ -1435,8 +1397,12 @@
     }
     S.phase = 'check';
     render();
-    el.calcOrig.textContent = L.op === '×' ? (L.left + ' × ' + innerSum(L) + ' = ' + want) : (L.left + ' ' + SIG[L.op] + ' ' + Math.abs(innerSum(L)) + ' = ' + want);
-    el.calcNow.textContent = outText(L) + ' = ' + got;
+    el.calcOrig.textContent = L.inner.some(function (x) { return x.disp; })
+      ? (origText(L) + ' = ' + want)
+      : (L.op === '×' ? (L.left + ' × ' + innerSum(L) + ' = ' + want) : (L.left + ' ' + SIG[L.op] + ' ' + Math.abs(innerSum(L)) + ' = ' + want));
+    el.calcNow.innerHTML = L.inner.some(function (x) { return x.disp; })
+      ? (wholeBlocks(L) + ' <span class="eqs">= ' + got + '</span>')
+      : (outText(L) + ' = ' + got);
     el.calcOrigRes.textContent = want;
     el.calcNowRes.textContent = got;
     el.calcOrigRes.className = 'cr same';
@@ -1659,4 +1625,14 @@
     DONE: function () { return DONE.slice(); },
     STARS: function () { return JSON.parse(JSON.stringify(STARS)); }
   };
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();

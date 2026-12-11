@@ -537,7 +537,7 @@ function checkA9One(id, d) {
   else if (String(d.pill).replace(/\s+/g, '').length > 10) errs.push(id + ' 黄灯文字超过 10 字：' + d.pill);
 }
 function checkA9Basics(id, c) {
-  if (['sign', 'find', 'pair', 'fast'].indexOf(c.kind) < 0) { errs.push(id + ' 基本功 kind 非法：' + c.kind); return; }
+  if (['sign', 'find', 'pair', 'fast', 'whole'].indexOf(c.kind) < 0) { errs.push(id + ' 基本功 kind 非法：' + c.kind); return; }
   if (!c.pill) errs.push(id + ' 缺黄灯 pill');
   else if (String(c.pill).replace(/\s+/g, '').length > 10) errs.push(id + ' 黄灯文字超过 10 字：' + c.pill);
   const chkSteps = (tag, list) => {
@@ -566,7 +566,7 @@ function checkA9Card(id, c) {
   if (Number(c.value) === Number(c.solo.value)) errs.push(id + ' 两轮答案相同（' + c.value + '）');
 }
 function checkA9Levels(levels, cards) {
-  if (levels.length !== 6) errs.push('A9 正式关应为 6 关，实际 ' + levels.length);
+  if (levels.length !== 7) errs.push('A9 正式关应为 7 关，实际 ' + levels.length);
   const used = {};
   cards.forEach(c => {
     [c, c.solo].forEach(d => {

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
@@ -1796,6 +1796,13 @@ const MK_QUICK = [
   { a:1.25, b:8,  ans:10,   bad:[[1,   '小数点位置错了'],[100,'小数点位置错了'],[0.1,'小数点位置错了']] },
   { a:0.125, b:8, ans:1,    bad:[[10,  '小数点位置错了'],[0.8,'小数点位置错了'],[100,'小数点位置错了']] }
 ];
+/* 反着也会（除法反推）：200÷8=25、1000÷125=8、500÷4=125 */
+const MK_DIVREV = [
+  { a:200,  b:8,   ans:25,  bad:[[40,'和 8×5=40 混了'],[20,'少算了一个 8'],[200,'把除法当成不除了']] },
+  { a:1000, b:125, ans:8,   bad:[[80,'多了一个 0'],[10,'和 1000÷100=10 混了'],[100,'少了一个 0']] },
+  { a:500,  b:4,   ans:125, bad:[[100,'和 500÷5=100 混了'],[150,'多算了 25'],[200,'把 4 当成 2 了']] },
+  { a:1000, b:8,   ans:125, bad:[[100,'少算了 25'],[80,'多了一个 0'],[200,'把 8 当成 4 了']] }
+];
 /* 分数 ↔ 小数 速记表 */
 const MK_FRACDEC = [
   ['1/2', 0.5,  [[0.2,'把 1/2 当成 1/5 了'],[0.05,'小数点位置错了'],[2,'忘了写成小数']]],
@@ -1834,7 +1841,7 @@ const MK_DP_MUL = [
   { a:'0.12', b:'0.5',  ai:12, bi:5,  da:2, db:1 },
   { a:'0.25', b:'0.8',  ai:25, bi:8,  da:2, db:1 }
 ];
-const MK_TOTAL_LV = 11, MK_PER = 8, MK_TIME = 20000;
+const MK_TOTAL_LV = 12, MK_PER = 8, MK_TIME = 20000;
 
 /* 评级标准：按正确率分五档（8 题时对应 8 / 7 / 6 / 5 / ≤4 题） */
 function mkGrade(score, total){
@@ -2026,6 +2033,13 @@ function mkGen(lv){
       { label:'' + (p / Math.pow(10, n - 1)), tag:'dp', why:'只还了 ' + (n - 1) + ' 个 10，<b>少还一个</b>' },
       { label:'' + (p / Math.pow(10, n + 1)), tag:'dp', why:'<b>还多了</b>：多除了一次 10' }
     ]);
+  }
+  /* 十二：反着也会（除法反推 200÷8、1000÷125、500÷4） */
+  if(lv === 12){
+    const f = MK_DIVREV[rnd(MK_DIVREV.length)];
+    const opts = [{ label:'' + f.ans, ok:true }];
+    f.bad.forEach(bd => opts.push({ label:'' + bd[0], tag:'quick', why:bd[1] }));
+    return mkQ(f.a + ' ÷ ' + f.b, opts);
   }
   /* 五：综合 —— 异分母、带括号混合（默认落到这一档） */
   const k5 = rnd(3);
@@ -2428,5 +2442,7 @@ if (DIRECT) {
     'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
 })();
 </script>
+<script src="../data/coinrow.js"></script>
+<script src="../data/snap.js"></script>
 </body>
 </html>

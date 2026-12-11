@@ -1554,7 +1554,7 @@
     /* 训练没做完：只留一个入口（AX-03） */
     if (el.btnTrain) {
       el.btnTrain.hidden = !allT;
-      if (allT) el.btnTrain.innerHTML = '🎓 学一学 ✅';
+      el.btnTrain.textContent = '🎓 复习训练卡';
     }
     el.lvgrid.innerHTML = '';
     LEVELS.forEach(function (L, i) {
@@ -1563,18 +1563,17 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'lvcard' + (done ? ' done' : '') + (unlocked ? '' : ' lock');
-      b.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="ico">' + (done ? '✅' : (unlocked ? '📐' : '🔒')) +
+      b.innerHTML = '<span class="no">第 ' + (i + 1) + ' 关</span><span class="ico">' + (done ? '✅' : (unlocked ? '📐' : '🔒')) +
         '</span><span class="nm">' + (names[L.id] || L.item) + '</span>';
       b.onclick = function () {
-        if (!allT) { el.npcLine.innerHTML = '先学完 <b>' + nCards + ' 张卡</b>，再来接单。'; return; }
+        if (!allT) { openTrain(firstUnfinishedCard()); return; }
         if (!unlocked) { el.npcLine.innerHTML = '先通过第 ' + i + ' 关，这张订单才轮到你哦。'; return; }
         startLevel(i);
       };
       el.lvgrid.appendChild(b);
     });
-    el.btnStart.textContent = !allT
-      ? ('🎓 学一学 ' + kT + '/' + nCards)
-      : (st === 'cleared' ? '↺ 再来一轮' : (st === 'ongoing' ? '▶ 继续第 ' + (first + 1) + ' 关' : '▶ 开工'));
+    el.btnStart.hidden = !allT;
+    el.btnStart.textContent = (st === 'cleared' ? '↺ 再来一轮' : (st === 'ongoing' ? '▶ 继续第 ' + (first + 1) + ' 关' : '▶ 开工'));
     el.npcLine.innerHTML = !allT
       ? '先学完 <b>' + nCards + ' 张卡</b>，再来接单'
       : (st === 'cleared'
@@ -1997,7 +1996,7 @@
     var d = (st === 'solo' && c.solo) ? c.solo : c;
     var used = (S.train.cardDone || S.train.stageDone) ? 2 : (st === 'see' ? 0 : S.train.step);
     var ans = d.shape === 'htrap' ? d.height : d.area;
-    el.tExprOrig.textContent = '原题：' + (SHAPE_NAME[d.shape] || '') + ' · ' + d.given;
+    el.tExprOrig.textContent = (S.train.stage === 'solo' ? '换一题：' : '原题：') + (SHAPE_NAME[d.shape] || '') + ' · ' + d.given;
     if (el.tShape) el.tShape.textContent = (SHAPE_ICO[d.shape] || '') + ' ' + (SHAPE_NAME[d.shape] || '') + ' · 第 ' + (S.train.i + 1) + ' 张';
     el.tExprCur.innerHTML = '';
     el.tTraces.innerHTML = '';
@@ -2549,4 +2548,14 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* 从入口页（?from=hub）进来、训练还没学完：直接上训练卡（家长 2026-12-11 定的） */
+  (function () {
+    function goTrain() {
+      if (location.search.indexOf('from=hub') >= 0 && !trainAll()) openTrain(firstUnfinishedCard());
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTrain);
+    else goTrain();
+  })();
+
 })();
