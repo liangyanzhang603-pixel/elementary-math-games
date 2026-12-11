@@ -262,3 +262,10 @@ body{
 /* 训练屏只有「看」这一步需要按钮（v0.9.3）：跟做/自己来这两步只点卡片里的选项 */
 .actions[hidden]{display:none!important}
 .btn[hidden]{display:none!important}
+
+/* ===== AX-29 主次分明（家长 2026-12-06）：问题大字、答案小按钮 ===== */
+.tq{font-size:clamp(20px,5.6vw,25px);font-weight:900;color:#22306b;line-height:1.5;letter-spacing:.2px}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.opts.three{display:flex;flex-wrap:wrap}
+.opt{min-height:48px;min-width:62px;padding:0 16px;font-size:14px;font-weight:800;flex:0 0 auto}
+.opt.small{min-height:48px;font-size:14px;padding:0 14px}

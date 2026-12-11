@@ -66,6 +66,7 @@ data/grades.js   年级与游戏清单的唯一数据源（新增游戏只改这
 | **D1 植树问题：种树规划师** | `docs/games/D1-storyboard.md` + `D1-planting-trees.md` + `levels/D1.json` + `prototypes/D1/` | ✅ 已交付 v0.7.0 |
 | **D2 找次品：天平找次品** | `docs/games/D2-storyboard.md` + `D2-find-the-defective.md` + `levels/D2.json` + `prototypes/D2/` | ✅ 已交付 v0.8.0 |
 | **D3 爱心超市：收银员与记账员**（小数乘法 + 用字母表示数，原 A8 并入） | `docs/games/D3-storyboard.md` + `D3-heart-supermarket.md` + `levels/D3.json` + `prototypes/D3/` | ✅ **已交付 v0.15.0**（训练 7 卡 + 6 关：3 收银 + 3 记账） |
+| **A9 拆符号：去括号与乘法分配律** | `docs/games/A9-storyboard.md` + `A9-bracket-breaker.md` + `levels/A9.json` + `prototypes/A9/` | ✅ **已交付 v0.21.0**（训练 6 卡 + 6 关：＋ 照抄 / − 全反 / × 每件都乘） |
 | 其余知识点（A4~A7、B2/B3、C1/C2） | `docs/04-game-index.md` | 已归纳成游戏形式，逐个开工 |
 | 综合练习里剩下的**4 个小游戏**（旋转 / 对称轴 / 速算 / 拼算式） | `suite/space-thinking.html` | ✅ 在 Hub 里各是一张卡（S1~S4），不再打包成一张「综合练习」 |
 
@@ -248,7 +249,8 @@ elementary-math-games/
 ├─ prototypes/
 │  ├─ A1/                          index.html + styles.css + game.js
 │  ├─ A2/                          三屏原型（开始页 / 四步主屏 / 结算）
-│  └─ A3/                          index.html + styles.css + game.js
+│  ├─ A3/                          index.html + styles.css + game.js
+│  └─ A9/                          index.html + styles.css + game.js（拆符号）
 ├─ suite/
 │  └─ space-thinking.html          综合练习页（只留 4 个小游戏；Hub 里各是一张卡，用 ?game= 直达）
 ├─ .github/ISSUE_TEMPLATE/         🐞 数学错误 / 📚 教材差异 / 💡 游戏建议

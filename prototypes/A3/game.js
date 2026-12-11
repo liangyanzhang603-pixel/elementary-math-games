@@ -427,11 +427,11 @@
     var flip = c.kind === 'flip';
     var d = trainData(st === 'solo');
     el.trainPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
-    el.trainStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    el.trainStagePill.textContent = st === 'see' ? '① 看' : '② 自己做';
     [].forEach.call(el.trainSteps.querySelectorAll('.sdot'), function (p) {
       var k = p.dataset.s;
       p.classList.toggle('on', k === st);
-      p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
+      p.classList.toggle('done', st === 'solo' && k === 'see');
     });
     el.tTitle.textContent = c.pill || c.title;
     el.tExpr.hidden = flip;
@@ -440,7 +440,7 @@
     if (!flip) el.tExpr.textContent = (st === 'solo' && d.expr) ? d.expr : c.expr;
     el.tBridge.hidden = flip || st === 'see';
     el.tActions.hidden = st !== 'see';
-    el.tNext.textContent = '跟我做 →';
+    el.tNext.textContent = '自己做';
     el.tCoach.textContent = '';
     el.tTraces.hidden = true;
     el.tBody.innerHTML = '';
@@ -902,10 +902,10 @@
   el.tNext.onclick = function () {
     if (S.train.stage !== 'see') return;
     var c = TRAIN.cards[S.train.i];
-    S.train.stage = 'guided';
+    S.train.stage = 'solo';
     S.train.step = 0;
-    S.train.steps = c.kind === 'flip' ? (c.steps || []).slice() : [];
-    resetTrain(false);
+    S.train.steps = c.kind === 'flip' ? ((c.solo && c.solo.steps) || []).slice() : [];
+    resetTrain(true);
     clearSay(el.tFeedback);
     renderTrain();
   };

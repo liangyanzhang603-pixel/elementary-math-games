@@ -2020,7 +2020,7 @@
   function openTrain(idx) {
     S.train = { i: Math.max(0, Math.min(idx || 0, TRAIN.cards.length - 1)), card: null, stage: 'see', step: 0, steps: [], calc: '' };
     S.train.card = TRAIN.cards[S.train.i];
-    S.train.steps = trainSteps(S.train.card, false);
+    S.train.steps = trainSteps(S.train.card, true);
     tClear();
     show('pTrain');
     renderTrain();
@@ -2032,11 +2032,11 @@
     if (tActs) tActs.hidden = (st !== 'see');
     var d = (st === 'solo' && c.solo) ? c.solo : c;          /* AX-20 */
     el.tPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
-    el.tStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    el.tStagePill.textContent = st === 'see' ? '① 看' : '② 自己做';
     [].forEach.call(el.tSteps.querySelectorAll('.psdot'), function (p) {
       var k = p.dataset.s;
       p.classList.toggle('on', k === st);
-      p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
+      p.classList.toggle('done', st === 'solo' && k === 'see');
     });
     el.tTitle.textContent = c.pill || c.title;
     paintTrainDiagram();
@@ -2048,7 +2048,7 @@
       (c.why || []).forEach(function (line) { var li = document.createElement('li'); li.innerHTML = line; ul.appendChild(li); });
       el.tBody.appendChild(ul);
       el.tNext.hidden = false;
-      el.tNext.textContent = '跟我做';
+      el.tNext.textContent = '自己做';
       return;
     }
     var step = S.train.steps[S.train.step];
@@ -2255,7 +2255,7 @@
   }
   function trainNext() {
     if (S.train.stage === 'see') {
-      S.train.stage = 'guided';
+      S.train.stage = 'solo';
       S.train.step = 0;
       S.train.calc = '';
       tClear();

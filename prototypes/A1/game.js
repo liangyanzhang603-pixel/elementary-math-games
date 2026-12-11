@@ -528,7 +528,7 @@ var LEVELS = FALLBACK.levels;
     S.train.card = TRAIN.cards[S.train.i];
     S.train.stage = 'see';
     S.train.step = 0;
-    S.train.steps = trainSteps(S.train.card, false);
+    S.train.steps = trainSteps(S.train.card, true);
     S.train.locked = false;
     S.train.cardDone = false;
     S.train.stageDone = false;
@@ -648,12 +648,12 @@ var LEVELS = FALLBACK.levels;
     var tActs = document.querySelector('#pTrain .actions');
     if (tActs) tActs.hidden = (st !== 'see');
     el.trainPill2.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
-    el.trainStagePill2.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    el.trainStagePill2.textContent = st === 'see' ? '① 看' : '② 自己做';
     [].forEach.call(el.trainSteps.querySelectorAll('.sdot'), function (d) {
       var k = d.dataset.s;
       var cur = k === st;
       d.classList.toggle('on', cur);
-      d.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && (k === 'see' || k === 'guided')));
+      d.classList.toggle('done', st === 'solo' && k === 'see');
     });
     el.tTitle.textContent = c.pill || c.title;
     renderTrainExpr();
@@ -682,7 +682,7 @@ var LEVELS = FALLBACK.levels;
         el.tBody.appendChild(ul);
       }
       el.tNext.hidden = false;
-      el.tNext.textContent = '跟我做';
+      el.tNext.textContent = '自己做';
       return;
     }
 
@@ -691,7 +691,7 @@ var LEVELS = FALLBACK.levels;
     if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
     var q = document.createElement('p');
     q.className = 'tq';
-    q.textContent = (S.train.step + 1) + '. ' + step.q;
+    q.textContent = '①②③④⑤⑥⑦⑧⑨⑩'[S.train.step] + ' ' + step.q;
     el.tBody.appendChild(q);
     var box = document.createElement('div');
     box.className = 'opts';
@@ -764,7 +764,7 @@ var LEVELS = FALLBACK.levels;
   function trainNext() {
     var st = S.train.stage;
     if (st === 'see') {
-      S.train.stage = 'guided';
+      S.train.stage = 'solo';
       S.train.step = 0;
       tClear();
       renderTrain();

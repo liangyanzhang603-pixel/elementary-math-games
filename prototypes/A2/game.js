@@ -756,7 +756,7 @@ function firstUnfinishedCard() {
       card: null, stage: 'see', step: 0, steps: [], trace: [], cardDone: false, locked: false
     };
     S.train.card = TRAIN.cards[S.train.i];
-    S.train.steps = trainSteps(S.train.card, false);
+    S.train.steps = trainSteps(S.train.card, true);
     tClear();
     show('pTrain');
     renderTrain();
@@ -849,11 +849,11 @@ function firstUnfinishedCard() {
     if (tActs) tActs.hidden = (st !== 'see');
     var d = (st === 'solo' && c.solo) ? c.solo : c;   /* 自己来用新题的算式 */
     el.trainPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
-    el.trainStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    el.trainStagePill.textContent = st === 'see' ? '① 看' : '② 自己做';
     [].forEach.call(el.trainSteps.querySelectorAll('.psdot'), function (d) {
       var k = d.dataset.s;
       d.classList.toggle('on', k === st);
-      d.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && (k === 'see' || k === 'guided')));
+      d.classList.toggle('done', st === 'solo' && k === 'see');
     });
     el.tTitle.textContent = c.pill || c.title;
     renderTrainExpr();
@@ -870,13 +870,13 @@ function firstUnfinishedCard() {
       whys.forEach(function (t) { var li = document.createElement('li'); li.innerHTML = t; ul.appendChild(li); });
       el.tBody.appendChild(ul);
       el.tNext.hidden = false;
-      el.tNext.textContent = '跟我做';
+      el.tNext.textContent = '自己做';
       return;
     }
     var step = S.train.steps[S.train.step];
     if (!step) { el.tNext.hidden = false; el.tNext.textContent = '下一步'; return; }
     var q = document.createElement('p');
-    q.className = 'tq'; q.textContent = (S.train.step + 1) + '. ' + step.q;
+    q.className = 'tq'; q.textContent = '①②③④⑤⑥⑦⑧⑨⑩'[S.train.step] + ' ' + step.q;
     el.tBody.appendChild(q);
     var box = document.createElement('div');
     box.className = 'opts';
@@ -936,7 +936,7 @@ function firstUnfinishedCard() {
   }
   function trainNext() {
     if (S.train.stage === 'see') {
-      S.train.stage = 'guided';
+      S.train.stage = 'solo';
       S.train.step = 0;
       tClear();
       renderTrain();

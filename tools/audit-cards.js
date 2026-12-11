@@ -511,13 +511,86 @@ function readFallback(code) {
   const body = src.slice(s, i);
   try { return JSON.parse(body); } catch (e) { return null; }
 }
+/* ===== A9 拆符号（v0.21.0）：left + op + inner，拆开值必须与原式相等 ===== */
+const A9_FLIP = { '+': '−', '−': '+' };
+const a9Sum = d => (d.inner || []).reduce((a, x) => a + (x.sign === '−' ? -1 : 1) * Number(x.n), 0);
+const a9Value = d => d.op === '×' ? Number(d.left) * a9Sum(d) : d.op === '−' ? Number(d.left) - a9Sum(d) : Number(d.left) + a9Sum(d);
+function checkA9One(id, d) {
+  if (['plus', 'minus', 'times'].indexOf(d.kind) < 0) { errs.push(id + ' kind 非法：' + d.kind); return; }
+  if (['+', '−', '×'].indexOf(d.op) < 0) { errs.push(id + ' op 非法：' + d.op); return; }
+  if (!(Number(d.left) > 0)) errs.push(id + ' left 应为正数');
+  if (!(d.inner || []).length) { errs.push(id + ' inner 不能为空'); return; }
+  d.inner.forEach((x, k) => {
+    if (!(Number(x.n) > 0)) errs.push(id + ' 第 ' + (k + 1) + ' 件 n 应为正数');
+    if (['+', '−'].indexOf(x.sign) < 0) errs.push(id + ' 第 ' + (k + 1) + ' 件 sign 非法');
+  });
+  const v = a9Value(d);
+  if (Number(d.value) !== v) errs.push(id + ' value ' + d.value + ' ≠ 复算 ' + v);
+  const okVal = (d.inner || []).reduce((a, x) => {
+    const sign = d.op === '−' ? A9_FLIP[x.sign] : x.sign;
+    const base = d.op === '×' ? Number(d.left) * Number(x.n) : Number(x.n);
+    return a + (sign === '−' ? -1 : 1) * base;
+  }, 0);
+  const total = d.op === '×' ? okVal : Number(d.left) + okVal;
+  if (total !== v) errs.push(id + ' 正确拆法的值 ' + total + ' ≠ ' + v);
+  if (!d.pill) errs.push(id + ' 缺黄灯 pill');
+  else if (String(d.pill).replace(/\s+/g, '').length > 10) errs.push(id + ' 黄灯文字超过 10 字：' + d.pill);
+}
+function checkA9Basics(id, c) {
+  if (['sign', 'find', 'pair', 'fast'].indexOf(c.kind) < 0) { errs.push(id + ' 基本功 kind 非法：' + c.kind); return; }
+  if (!c.pill) errs.push(id + ' 缺黄灯 pill');
+  else if (String(c.pill).replace(/\s+/g, '').length > 10) errs.push(id + ' 黄灯文字超过 10 字：' + c.pill);
+  const chkSteps = (tag, list) => {
+    if (!Array.isArray(list) || !list.length) { errs.push(tag + ' 缺 steps'); return; }
+    list.forEach((st, i) => {
+      if (!st.q) errs.push(tag + ' 第 ' + (i + 1) + ' 问缺 q');
+      if (!Array.isArray(st.opts) || st.opts.length < 2) errs.push(tag + ' 第 ' + (i + 1) + ' 问 opts 至少 2 个');
+      else if (st.opts.map(String).indexOf(String(st.ok)) < 0) errs.push(tag + ' 第 ' + (i + 1) + ' 问 ok 不在选项里');
+      if (st.opts && st.opts.length && new Set(st.opts.map(String)).size !== st.opts.length) errs.push(tag + ' 第 ' + (i + 1) + ' 问选项有重复');
+    });
+  };
+  chkSteps(id + '/跟做', c.steps);
+  if (!c.solo || !Array.isArray(c.solo.steps) || !c.solo.steps.length) { errs.push(id + ' 自己来缺 steps'); return; }
+  chkSteps(id + '/自己来', c.solo.steps);
+  const key = list => list.map(st => st.q + '|' + st.ok).join('//');
+  if (key(c.steps) === key(c.solo.steps)) errs.push(id + ' 「跟做」与「自己来」题目与答案完全相同');
+}
+
+function checkA9Card(id, c) {
+  if (c.steps) { checkA9Basics(id, c); return; }
+  checkA9One(id + '/跟做', c);
+  if (!c.solo) return;
+  checkA9One(id + '/自己来', c.solo);
+  const same = String(c.left) === String(c.solo.left) && String(c.op) === String(c.solo.op) && JSON.stringify(c.inner) === JSON.stringify(c.solo.inner);
+  if (same) errs.push(id + ' 「跟做」与「自己来」是同一道题');
+  if (Number(c.value) === Number(c.solo.value)) errs.push(id + ' 两轮答案相同（' + c.value + '）');
+}
+function checkA9Levels(levels, cards) {
+  if (levels.length !== 6) errs.push('A9 正式关应为 6 关，实际 ' + levels.length);
+  const used = {};
+  cards.forEach(c => {
+    [c, c.solo].forEach(d => {
+      if (!d || d.left === undefined) return;
+      used[d.left + '|' + d.op + '|' + JSON.stringify(d.inner)] = c.id + (d === c ? '/跟做' : '/自己来');
+    });
+  });
+  levels.forEach(L => {
+    checkA9One('A9/' + L.id, L);
+    if (!L.scene) errs.push('A9/' + L.id + ' 缺 scene');
+    if (!L.badge) errs.push('A9/' + L.id + ' 缺 badge');
+    if (!L.why || !L.hint) errs.push('A9/' + L.id + ' 缺 hint/why');
+    const k = L.left + '|' + L.op + '|' + JSON.stringify(L.inner);
+    if (used[k]) errs.push('A9/' + L.id + ' 与训练卡 ' + used[k] + ' 是同一道题（正式关要用新题）');
+  });
+}
+
 files.forEach(file => {
   const D = JSON.parse(fs.readFileSync(path.join(root, 'levels', file), 'utf8'));
   const cards = (D.training && D.training.cards) || [];
   const g = D.game || file.replace('.json', '');
   if (!cards.length) { return; }   // 还没接训练的游戏跳过
   /* AX-23：已接黄灯的游戏，训练卡与每关都必须有 pill（A3 在 checkA3Card 里另查） */
-  const NEED_PILL = ['A1', 'A2', 'A3', 'B1', 'D2', 'D3', 'C1'];
+  const NEED_PILL = ['A1', 'A2', 'A3', 'B1', 'D2', 'D3', 'C1', 'A9'];
   cards.forEach(c => {
     const id = g + '/' + c.id;
     if (NEED_PILL.indexOf(g) >= 0 && !c.pill) errs.push(id + ' 缺黄灯文字 pill（AX-23）');
@@ -528,6 +601,8 @@ files.forEach(file => {
     if (g === 'C1') { checkC1Card(id, c); return; }
 
     if (g === 'A3') { checkA3Card(id, c); return; }
+
+    if (g === 'A9') { checkA9Card(id, c); return; }
 
     if (c.kind === 'concept' || (c.opts && !c.a)) {
       const sameQ = c.q === c.solo.q;
@@ -695,6 +770,9 @@ files.forEach(file => {
       if (used[key]) errs.push(g + '/' + L.id + ' 的 ' + L.a + ' ÷ ' + L.b + ' 与训练卡 ' + used[key] + ' 重复（正式关要用新题）');
     });
   }
+  /* A9 专项（v0.21.0）：数值自洽 + 正式关不得与训练卡重复（AX-24） */
+  if (g === 'A9') checkA9Levels(D.levels || [], cards);
+
   /* D1 专项（v0.14.0）：正式关卡不得与训练卡（含「自己来」）重复（AX-24） */
   if (g === 'D1') {
     const used = {};

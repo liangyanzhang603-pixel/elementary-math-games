@@ -853,11 +853,11 @@
     var c = T.card;
     if (!c) return;
     $('tPill').textContent = (T.i + 1) + ' / ' + TRAIN.cards.length;
-    $('tStagePill').textContent = T.stage === 'see' ? '① 看' : (T.stage === 'guided' ? '② 跟做' : '③ 自己来');
+    $('tStagePill').textContent = T.stage === 'see' ? '① 看' : '② 自己做';
     [].forEach.call($('tSteps').querySelectorAll('.psdot'), function (p) {
       var k = p.dataset.s;
       p.classList.toggle('on', k === T.stage);
-      p.classList.toggle('done', (T.stage === 'guided' && k === 'see') || (T.stage === 'solo' && k !== 'solo'));
+      p.classList.toggle('done', T.stage === 'solo' && k === 'see');
     });
     $('tTitle').textContent = c.pill || c.title;
 
@@ -898,7 +898,7 @@
       (c.why || []).forEach(function (t) { var li = document.createElement('li'); li.innerHTML = t; ul.appendChild(li); });
       body.appendChild(ul);
       $('tNext').hidden = false;
-      $('tNext').textContent = '跟我做';
+      $('tNext').textContent = '自己做';
       return;
     }
     var step = trainQuestion(c, T.stage === 'solo');
@@ -987,7 +987,7 @@
     }
   }
   function trainNext() {
-    if (T.stage === 'see') { T.stage = 'guided'; T.step = 0; renderTrain(); return; }
+    if (T.stage === 'see') { T.stage = 'solo'; T.step = 0; renderTrain(); return; }
     openTrain(firstUnfinishedCard());
   }
 

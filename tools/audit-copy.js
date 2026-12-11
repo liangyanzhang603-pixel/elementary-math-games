@@ -23,7 +23,7 @@ const root = path.resolve(__dirname, '..');
 const only = process.argv.slice(2).map(s => String(s).toUpperCase());
 
 /* 已收口：这里加游戏编号才算「必须通过」 */
-const STRICT = ['B1'];
+const STRICT = ['B1', 'A9'];
 
 const BAN = ['请', '点击', '需要', '注意', '以下', '操作', '执行'];
 const MAX_LINE = 28;    /* 整条 */
@@ -105,6 +105,14 @@ files.forEach(file => {
 
   /* 反馈符号：游戏脚本里不许再有 ❌（状态图标 ✅ 不算文案） */
   const js = path.join(root, 'prototypes', g, 'game.js');
+  /* 题号：不许用「1.」形式（会被看成小数 1.7），必须用 ① ② ③（家长 2026-12-06 指出） */
+  if (fs.existsSync(js)) {
+    const srcNo = fs.readFileSync(js, 'utf8');
+    const m1 = srcNo.match(/['"]\d+\.\s/g) || [];
+    const m2 = srcNo.match(/\+\s*'\.\s*'/g) || [];
+    if (m1.length + m2.length) (STRICT.indexOf(g) >= 0 ? errs : todo).push(g + '/game.js 题号用了「1.」形式（改成 ① ② ③）：' + (m1.length + m2.length) + ' 处');
+  }
+
   if (fs.existsSync(js)) {
     const src = fs.readFileSync(js, 'utf8');
     const bad = (src.match(/❌/g) || []).length;

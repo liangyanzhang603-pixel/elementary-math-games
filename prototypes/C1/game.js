@@ -1626,11 +1626,11 @@
     var solo = st === 'solo';
     var d = solo ? (c.solo || {}) : c;
     el.tPill.textContent = (S.train.i + 1) + ' / ' + TRAIN.cards.length;
-    el.tStagePill.textContent = st === 'see' ? '① 看' : (st === 'guided' ? '② 跟做' : '③ 自己来');
+    el.tStagePill.textContent = st === 'see' ? '① 看' : '② 自己做';
     [].forEach.call(el.tSteps.querySelectorAll('.psdot'), function (p) {
       var k = p.dataset.s;
       p.classList.toggle('on', k === st);
-      p.classList.toggle('done', (st === 'guided' && k === 'see') || (st === 'solo' && k !== 'solo'));
+      p.classList.toggle('done', st === 'solo' && k === 'see');
     });
     el.tTitle.textContent = c.pill || c.title;
     var qsNow = d.questions || [];
@@ -1638,7 +1638,7 @@
     renderStage(groupStage(d, qNow || {}), el.tStage, { small: true, take: qNow ? (qNow.take || null) : null });
     el.tBody.innerHTML = '';
     el.tActions.hidden = st !== 'see';
-    el.tNext.textContent = '跟我做 →';
+    el.tNext.textContent = '自己做';
     if (el.tFrac) el.tFrac.hidden = true;
 
     if (st === 'see') {
@@ -1656,7 +1656,7 @@
     paintGroup(gp1, q, d);
     if (gp1.textContent) el.tBody.appendChild(gp1);
     var p = document.createElement('p');
-    p.className = 'tq'; p.textContent = groupNo(qs, S.train.qi) + '. ' + q.q;
+    p.className = 'tq'; p.textContent = ('①②③④⑤⑥⑦⑧⑨⑩'[groupNo(qs, S.train.qi) - 1] || '') + ' ' + q.q;
     el.tBody.appendChild(p);
     if (isStepQ(q)) { el.tFrac.hidden = false; fracReset(); return; }
     var box = document.createElement('div');
@@ -1828,7 +1828,7 @@
     S.take = q.take || null;
     if (q.way !== undefined && q.way !== S.way) { S.way = q.way; renderStageView(true); }
     renderStageView(true);
-    el.askQ.textContent = groupNo(L.ask, S.qi) + '. ' + q.q;
+    el.askQ.textContent = ('①②③④⑤⑥⑦⑧⑨⑩'[groupNo(L.ask, S.qi) - 1] || '') + ' ' + q.q;
     el.askOpts.innerHTML = '';
     el.askOpts.hidden = isStepQ(q);
     el.aFrac.hidden = !isStepQ(q);
@@ -2001,7 +2001,7 @@
   el.trainBack.onclick = function () { renderP0(); show('p0'); };
   el.tSkip.onclick = function () { renderP0(); show('p0'); };
   el.tNext.onclick = function () {
-    if (S.train && S.train.stage === 'see') { S.train.stage = 'guided'; S.train.qi = 0; clearSay(el.tFeedback); renderTrain(); }
+    if (S.train && S.train.stage === 'see') { S.train.stage = 'solo'; S.train.qi = 0; clearSay(el.tFeedback); renderTrain(); }
   };
   el.btnBack.onclick = function () { renderP0(); show('p0'); clearSay(el.feedback); };
   el.btnTrial.onclick = function () { trialOnce(true); };

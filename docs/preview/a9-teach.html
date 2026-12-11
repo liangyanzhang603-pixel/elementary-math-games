@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>A9 拆符号 · 讲法预览</title>
+<link rel="icon" href="data:," />
+<style>
+  :root{--ink:#1d2340;--ink2:#5a6486;--line:#e2e8f6;--pri:#4f6ef7;--pri-d:#3a55d9;
+    --ok:#16a34a;--okbg:#e8f8ee;--bad:#e5484d;--badbg:#fdecec;--gold:#ffd645;--warm:#fff8e6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+    background:radial-gradient(900px 500px at 8% -10%,#e3ebff,rgba(227,235,255,0) 62%),
+      radial-gradient(700px 500px at 100% 0%,#f3ecff,rgba(243,236,255,0) 58%),
+      linear-gradient(165deg,#f2f5ff,#f7f9ff 55%,#f3f0ff);min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:14px 12px 40px}
+  .hero{text-align:center;margin:6px 0 14px}
+  .badge{display:inline-block;background:#eef2ff;color:#3a55d9;border:1px solid #ccd8ff;border-radius:999px;
+    padding:4px 10px;font-size:11.5px;font-weight:800}
+  h1{font-size:22px;margin:8px 0 4px;font-weight:900}
+  .sub{margin:0;font-size:12.5px;color:#6b7594;font-weight:700}
+  section{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;
+    box-shadow:0 10px 26px rgba(40,60,140,.08)}
+  h2{font-size:15px;margin:0 0 4px;font-weight:900;color:#22306b}
+  h2 .no{display:inline-flex;width:22px;height:22px;border-radius:8px;background:var(--pri);color:#fff;
+    align-items:center;justify-content:center;font-size:12px;margin-right:6px}
+  .note{font-size:12px;color:#7a86a6;margin:0 0 10px;line-height:1.7}
+  .row{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+  .card{width:52px;height:52px;border-radius:14px;border:2px solid #cfd9f5;background:#f7f9ff;
+    display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#3a55d9}
+  .card.minus{border-color:#f7c5c6;background:#fff6f6;color:#b02a2f}
+  .bump{font-size:17px;line-height:1}
+  .eq{font-size:14px;font-weight:900;color:#9aa3c0}
+  .res{width:52px;height:52px;border-radius:14px;border:2px dashed #b9c6ea;background:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#9aa3c0;
+    cursor:pointer;font-family:inherit;transition:transform .1s ease}
+  .res:active{transform:scale(.95)}
+  .res.on{border-style:solid}
+  .res.on.plus{border-color:#16a34a;background:var(--okbg);color:#0f7b3f}
+  .res.on.minus{border-color:#e5484d;background:var(--badbg);color:#b02a2f}
+  .tag{font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 8px;background:#eef2ff;color:#3a55d9}
+  .tag.same{background:#eafaf0;color:#0f7b3f}
+  .tag.diff{background:#fdecec;color:#b02a2f}
+  .btnrow{display:flex;gap:8px;margin-top:12px}
+  button.btn{min-height:46px;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:800;
+    padding:0 14px;cursor:pointer;flex:1}
+  button.primary{background:linear-gradient(135deg,#6f88ff,#4f6ef7);color:#fff;box-shadow:0 8px 18px rgba(79,110,247,.25)}
+  button.ghost{background:#f2f5fd;color:#41527d;box-shadow:inset 0 0 0 1px #dde5f8}
+  .lamp{display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#1c2340;border-radius:999px;
+    padding:6px 14px;font-size:15px;font-weight:900;margin:2px auto 10px;box-shadow:0 4px 12px rgba(245,165,36,.28)}
+  .lamp::before{content:'';width:9px;height:9px;border-radius:50%;background:#ff9f1a;animation:blink 1.6s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  .table{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:none}
+  .table.on{display:block}
+  .table table{width:100%;border-collapse:collapse;font-size:13px}
+  .table th,.table td{padding:7px 4px;text-align:center;border-bottom:1px solid #eef2fb}
+  .table th{background:#f7f9ff;font-size:11.5px;color:#5a6486;font-weight:900}
+  .table td b{color:#3a55d9}
+  .table td .p{color:#0f7b3f;font-weight:900}
+  .table td .m{color:#b02a2f;font-weight:900}
+  .rule{background:var(--warm);border:1px solid #ffe1a8;border-radius:12px;padding:10px 12px;font-size:13px;
+    font-weight:800;color:#7a5a12;text-align:center;margin-top:10px;display:none}
+  .rule.on{display:block}
+  /* 第 1 课：逐项映射 */
+  .mapping{display:flex;align-items:center;justify-content:center;gap:4px;font-size:20px;font-weight:900;
+    flex-wrap:nowrap;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+  .mapping .op{color:#8b97b6}
+  .mapping .par{color:#3a55d9}
+  .mapping .term{color:#22306b}
+  .mapping .term.hidden{opacity:.25}
+  .arrows{display:flex;justify-content:center;gap:0;margin:2px 0;font-size:11px;color:#9aa3c0;font-weight:900}
+  .arrows span{width:74px;text-align:center}
+  .hits{display:flex;justify-content:center;gap:14px;margin:4px 0;flex-wrap:wrap}
+  .hit{background:#f7f9ff;border:1px solid #e2e8f6;border-radius:12px;padding:6px 10px;font-size:12.5px;
+    font-weight:800;color:#41527d;min-width:120px;text-align:center;opacity:.3}
+  .hit.on{opacity:1}
+  .hit b{font-size:14px}
+  .hit .plus{color:#0f7b3f}
+  .hit .minus{color:#b02a2f}
+  .resultline{text-align:center;font-size:22px;font-weight:900;color:#22306b;margin:10px 0 0;
+    font-variant-numeric:tabular-nums;min-height:32px}
+  .resultline .good{color:#0f7b3f}
+  /* 数轴 */
+  svg{display:block;width:100%;height:auto;background:#f7f9ff;border:1px solid #e6ebf7;border-radius:14px;margin:8px 0}
+  .cap{font-size:12.5px;font-weight:800;color:#2c3560;text-align:center;min-height:20px}
+  .cap b{color:#3a55d9}
+  /* 错例卡 */
+  .wrongcard{border-radius:14px;padding:10px 12px;font-size:14px;font-weight:900;margin:8px 0;
+    background:#fff6f6;border:1px solid #f7c5c6;color:#b02a2f;cursor:pointer}
+  .wrongcard .why{display:none;font-size:12px;font-weight:700;color:#8a5a5a;margin-top:6px}
+  .wrongcard.open .why{display:block}
+  .rightcard{border-radius:14px;padding:10px 12px;font-size:14px;font-weight:900;
+    background:var(--okbg);border:1px solid #b7ebc9;color:#0f7b3f}
+  footer{text-align:center;font-size:11.5px;color:#9aa3c0;line-height:1.9;margin-top:16px}
+  @media (max-width:360px){
+    .card,.res{width:44px;height:44px;font-size:20px;border-radius:12px}
+    .mapping{font-size:17px}
+    .arrows span{width:58px}
+    .hit{min-width:104px;font-size:11.5px;padding:5px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="badge">A9 拆符号 · 讲法预览（不是游戏）</span>
+    <h1>括号前是 ＋ 和 − ，拆开怎么变？</h1>
+    <p class="sub">四步：撞牌填表 → 用表拆括号 → 数轴验 → 常见错对照</p>
+  </div>
+
+  <!-- ========== 第 0 课：撞牌 ========== -->
+  <section>
+    <h2><span class="no">0</span>先让两张牌撞一撞</h2>
+    <p class="note">点每个「?」，看看两张牌撞出来的结果。四格填满，规律自己就出来了。<br>
+    <span class="tag">💥 = 两张牌撞一下</span>　这里不用乘号，乘号留给以后学乘法。</p>
+    <div id="flipRows"></div>
+    <div class="table" id="signTable">
+      <table>
+        <thead><tr><th>括号前</th><th>牌</th><th>出来</th><th>记法</th></tr></thead>
+        <tbody>
+          <tr><td>＋</td><td>＋</td><td class="p">＋</td><td>＋＋ 得 ＋</td></tr>
+          <tr><td>＋</td><td>−</td><td class="m">−</td><td>＋− 得 −</td></tr>
+          <tr><td>−</td><td>＋</td><td class="m">−</td><td>−＋ 得 −</td></tr>
+          <tr><td>−</td><td>−</td><td class="p">＋</td><td>−− 得 ＋</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rule" id="ruleLine">规律：<b>同号得正，异号得负</b></div>
+    <div class="btnrow">
+      <button class="btn ghost" id="btnRevealAll" type="button">全部揭示</button>
+      <button class="btn ghost" id="btnResetSign" type="button">重来</button>
+    </div>
+  </section>
+
+  <!-- ========== 第 1 课：用表拆括号 ========== -->
+  <section>
+    <h2><span class="no">1</span>用这张表拆括号</h2>
+    <p class="note">括号前是 <b>−</b>，括号里每一项都要跟它撞一次：<b>− 碰 ＋ 得 −</b>，<b>− 碰 − 得 ＋</b>。</p>
+    <div class="lamp">减号：每项都反过来</div>
+    <div class="mapping">
+      <span class="term">95</span><span class="op">−</span><span class="par">(</span>
+      <span class="term">28</span><span class="op" id="mOp1">−</span><span class="term">12</span>
+      <span class="par">)</span>
+    </div>
+    <div class="hits">
+      <div class="hit" id="hit1">− 碰 ＋ 得 <b>?</b></div>
+      <div class="hit" id="hit2">− 碰 − 得 <b>?</b></div>
+    </div>
+    <div class="resultline" id="mResult"></div>
+    <div class="btnrow">
+      <button class="btn primary" id="btnNextHit" type="button">下一项</button>
+      <button class="btn ghost" id="btnResetHit" type="button">重来</button>
+    </div>
+  </section>
+
+  <!-- ========== 第 2 课：数轴验 ========== -->
+  <section>
+    <h2><span class="no">2</span>数轴走一遍，看数字对不对</h2>
+    <p class="note">括号里是「28 − 12」= 净拿走 16。先拿 28 就多拿了 12，<b>多拿的要还回来</b>。</p>
+    <div id="nlBox"></div>
+    <p class="cap" id="nlCap"></p>
+    <div class="btnrow">
+      <button class="btn primary" id="btnNlNext" type="button">走一步</button>
+      <button class="btn ghost" id="btnNlReset" type="button">重来</button>
+    </div>
+  </section>
+
+  <!-- ========== 第 3 课：常见错 ========== -->
+  <section>
+    <h2><span class="no">3</span>最容易错的两个地方</h2>
+    <p class="note">点一下卡片，看看错在哪。</p>
+    <div class="wrongcard" id="wc1">
+      <div>❌ <span style="font-family:inherit">12 − (5 ＋ 3) = 12 − 5 ＋ 3 = 14</span></div>
+      <div class="why">只翻了第一件。括号前是 −，<b>5 和 3 都要变 −</b>：12 − 5 − 3 = 4。</div>
+    </div>
+    <div class="wrongcard" id="wc2">
+      <div>❌ <span style="font-family:inherit">12 − (5 − 3) = 12 − 5 − 3 = 4</span></div>
+      <div class="why">括号里的 − 没翻。<b>− 碰 − 得 ＋</b>：12 − 5 ＋ 3 = 10。</div>
+    </div>
+    <div class="rightcard">✓ 12 − (5 ＋ 3) = 12 − 5 − 3 = 4　　12 − (5 − 3) = 12 − 5 ＋ 3 = 10</div>
+  </section>
+
+  <footer>
+    这是「讲法预览」：只有撞牌、逐项映射、数轴、错例四块，没有游戏流程。<br>
+    看完觉得讲法对，我再把它做成游戏里的 ①看 + 第 0 课。
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  /* 牌面本来就是全角符号，直接用 */
+
+  /* ---------- 第 0 课：撞牌 ---------- */
+  var PAIRS = [
+    { a: '＋', b: '＋', r: '＋' },
+    { a: '＋', b: '−', r: '−' },
+    { a: '−', b: '＋', r: '−' },
+    { a: '−', b: '−', r: '＋' }
+  ];
+  var revealed = [false, false, false, false];
+
+  function renderFlip() {
+    var box = $('flipRows');
+    box.innerHTML = '';
+    PAIRS.forEach(function (p, i) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var isMinus = p.a === '−';
+      var rCls = p.r === '＋' ? 'plus' : 'minus';
+      row.innerHTML =
+        '<span class="card' + (isMinus ? ' minus' : '') + '">' + p.a + '</span>' +
+        '<span class="bump">💥</span>' +
+        '<span class="card' + (p.b === '−' ? ' minus' : '') + '">' + p.b + '</span>' +
+        '<span class="eq">得</span>' +
+        '<button class="res' + (revealed[i] ? ' on ' + rCls : '') + '" data-i="' + i + '" type="button">' +
+        (revealed[i] ? p.r : '?') + '</button>' +
+        '<span class="tag ' + (p.a === p.b ? 'same' : 'diff') + '">' + (p.a === p.b ? '同号' : '异号') + '</span>';
+      row.querySelector('.res').onclick = function () {
+        revealed[i] = true;
+        renderFlip();
+        checkAll();
+      };
+      box.appendChild(row);
+    });
+  }
+  function checkAll() {
+    var all = revealed.every(Boolean);
+    $('signTable').classList.toggle('on', all);
+    $('ruleLine').classList.toggle('on', all);
+  }
+  $('btnRevealAll').onclick = function () { revealed = [true, true, true, true]; renderFlip(); checkAll(); };
+  $('btnResetSign').onclick = function () { revealed = [false, false, false, false]; renderFlip(); checkAll(); };
+
+  /* ---------- 第 1 课：逐项映射 ---------- */
+  var hitStep = 0;
+  function renderHit() {
+    var h1 = $('hit1'), h2 = $('hit2');
+    var on1 = hitStep >= 1, on2 = hitStep >= 2;
+    h1.classList.toggle('on', on1);
+    h2.classList.toggle('on', on2);
+    h1.innerHTML = '− 碰 ＋ 得 <b class="minus">' + (on1 ? '−' : '?') + '</b>';
+    h2.innerHTML = '− 碰 − 得 <b class="plus">' + (on2 ? '＋' : '?') + '</b>';
+    var txt = '';
+    if (on1 && !on2) txt = '95 − 28 ⋯ 还有第二项没算';
+    else if (on2) txt = '95 <span class="good">− 28 ＋ 12</span>　（两边都等于 79）';
+    $('mResult').innerHTML = txt;
+    $('btnNextHit').textContent = hitStep >= 2 ? '再来一次' : '下一项';
+  }
+  $('btnNextHit').onclick = function () {
+    hitStep = hitStep >= 2 ? 0 : hitStep + 1;
+    renderHit();
+  };
+  $('btnResetHit').onclick = function () { hitStep = 0; renderHit(); };
+
+  /* ---------- 第 2 课：数轴 ---------- */
+  var NL = { stops: [95, 67, 79], steps: [{ n: 28, d: -1 }, { n: 12, d: 1 }], at: 0 };
+  function nlSVG(at) {
+    var W = 320, H = 108, y = 66, x0 = 26, x1 = W - 26;
+    var min = 60, max = 100;
+    function X(v) { return x0 + (v - min) / (max - min) * (x1 - x0); }
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="数轴">';
+    s += '<line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '" stroke="#c9d3ee" stroke-width="2"/>';
+    for (var i = 0; i <= at; i++) {
+      var x = X(NL.stops[i]);
+      s += '<line x1="' + x + '" y1="' + (y - 6) + '" x2="' + x + '" y2="' + (y + 6) + '" stroke="#4f6ef7" stroke-width="2"/>';
+      s += '<text x="' + x + '" y="' + (y + 24) + '" text-anchor="middle" font-size="12.5" font-weight="900" fill="#22306b">' + NL.stops[i] + '</text>';
+    }
+    s += '<circle cx="' + X(NL.stops[0]) + '" cy="' + y + '" r="4.5" fill="#4f6ef7"/>';
+    for (var j = 1; j <= at; j++) {
+      var xa = X(NL.stops[j - 1]), xb = X(NL.stops[j]);
+      var dir = xb >= xa ? 1 : -1;
+      var col = NL.steps[j - 1].d < 0 ? '#e5484d' : '#16a34a';
+      var ay = y - 32;
+      s += '<line x1="' + xa + '" y1="' + ay + '" x2="' + (xb - dir * 7) + '" y2="' + ay + '" stroke="' + col + '" stroke-width="2.4"/>';
+      s += '<polygon points="' + xb + ',' + ay + ' ' + (xb - dir * 7) + ',' + (ay - 4.5) + ' ' + (xb - dir * 7) + ',' + (ay + 4.5) + '" fill="' + col + '"/>';
+      s += '<text x="' + ((xa + xb) / 2) + '" y="' + (ay - 10) + '" text-anchor="middle" font-size="12" font-weight="900" fill="' + col + '">' +
+        (NL.steps[j - 1].d < 0 ? '− ' : '＋ ') + NL.steps[j - 1].n + '</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+  function renderNl() {
+    $('nlBox').innerHTML = nlSVG(NL.at);
+    var cap = ['从 <b>95</b> 出发', '往左 28 → <b>67</b>（先拿走 28）', '再往右 12 → <b>79</b>（多拿的还回来）'];
+    $('nlCap').innerHTML = cap[NL.at];
+    $('btnNlNext').textContent = NL.at >= 2 ? '再来一次' : '走一步';
+  }
+  $('btnNlNext').onclick = function () { NL.at = NL.at >= 2 ? 0 : NL.at + 1; renderNl(); };
+  $('btnNlReset').onclick = function () { NL.at = 0; renderNl(); };
+
+  /* ---------- 第 3 课：错例 ---------- */
+  $('wc1').onclick = function () { this.classList.toggle('open'); };
+  $('wc2').onclick = function () { this.classList.toggle('open'); };
+
+  /* ---------- 初始化 ---------- */
+  renderFlip();
+  checkAll();
+  renderHit();
+  renderNl();
+})();
+</script>
+</body>
+</html>

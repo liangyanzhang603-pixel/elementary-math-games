@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#eef4ff" />
+<title>A9 拆符号 · 五年级运算定律</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <a class="hubback" id="hubback" href="../../index.html" hidden>← 游戏列表</a>
+
+  <!-- ================= P0 开始页 ================= -->
+  <section class="screen on" id="p0" data-state="fresh">
+    <div class="hero">
+      <span class="badge">A9 · 五年级 · 运算定律</span>
+      <h1>🧰 拆符号</h1>
+      <p class="sub">拆包台 · 括号拆开，符号说了算</p>
+    </div>
+
+    <div class="npc">
+      <span class="face">🧑‍🏭</span>
+      <p class="bubble" id="npcLine">我是包叔。<br><b>先学 6 张卡，再接单。</b></p>
+    </div>
+
+    <button class="btn ghost big" id="btnTrain" type="button" hidden>🎓 学一学 ✅</button>
+    <button class="btn primary big" id="btnStart" type="button">🎓 学一学 0/6</button>
+
+    <div class="lvs">
+      <div class="lvshead"><h2>今天的 6 张单</h2><span class="meta">难度 ★★☆ · 6 关</span></div>
+      <div class="lvgrid" id="lvgrid"></div>
+    </div>
+
+    <details class="rules">
+      <summary>ⓘ 规则（点一下看）</summary>
+      <div class="rulepics">
+        <span class="rp"><b>📦 ＋</b>照抄</span>
+        <span class="rp"><b>📦 −</b>全反</span>
+        <span class="rp"><b>📦 ×</b>每件都乘</span>
+      </div>
+      <p>括号前是 ＋，符号照抄；是 −，括号里每件都反过来；是 ×，外面那个数要乘括号里每一件。拆完两边一样多。</p>
+    </details>
+
+    <footer class="foot">
+      <span id="ver">v0.21.0</span> · 离线可玩 · 不收集任何数据
+      <button class="link" id="btnClear" type="button">清除进度</button>
+    </footer>
+  </section>
+
+  <!-- ================= 训练屏 ================= -->
+  <section class="screen" id="pTrain">
+    <div class="pthead">
+      <button class="back" id="trainBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="tPill">1 / 6</span>
+      <span class="pill quiet" id="tStagePill">① 看</span>
+      <div class="sp"></div>
+    </div>
+
+    <div class="pstepbar" id="tSteps">
+      <span class="psdot" data-s="see">① 看</span>
+      <i class="pline"></i>
+      <span class="psdot" data-s="solo">② 自己做</span>
+    </div>
+
+    <div class="tcard">
+      <div class="lampwrap"><h2 class="lamp" id="tTitle">教什么</h2></div>
+      <div class="tExprBox">
+        <div class="exprline orig" id="tExprOrig">原题</div>
+        <div class="exprline cur" id="tExprCur"></div>
+        <div class="traces" id="tTraces"></div>
+      </div>
+      <div id="tBody"></div>
+    </div>
+
+    <div class="feedback" id="tFeedback"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="tNext" type="button">跟我做</button>
+    </div>
+  </section>
+
+  <!-- ================= P1 游戏主屏 ================= -->
+  <section class="screen" id="p1">
+    <div class="topbar">
+      <button class="back" id="btnBack" type="button" aria-label="返回">←</button>
+      <span class="pill" id="lvPill">第 1 / 6 关</span>
+      <div class="sp"></div>
+      <span class="stars" id="stars">⭐⭐⭐</span>
+    </div>
+
+    <div class="lampwrap"><span class="lamp" id="lvLamp">教什么</span></div>
+
+    <div class="exprblock" id="exprBlock">
+      <div class="exprgrid">
+        <span class="lab" id="origLab">原题</span>
+        <span class="exprline orig" id="exprOrig"></span>
+        <span class="arrow" id="exprArrow"></span>
+        <span class="exprline now" id="exprNow"></span>
+        <span class="badgechip" id="exprBadge" hidden></span>
+      </div>
+    </div>
+
+    <div class="stepbar" id="stepbar">
+      <span class="sd" data-s="see">① 看</span>
+      <span class="sd" data-s="split">② 拆</span>
+      <span class="sd" data-s="check">③ 验</span>
+    </div>
+
+    <div class="stage" id="pSee">
+      <div class="seehead" id="seeHead"></div>
+      <div class="seeart" id="seeArt" title="点一下重播"></div>
+      <p class="seecap" id="seeCap"></p>
+      <p class="stagetip" id="seeTip"></p>
+      <div class="actrow">
+        <button class="btn primary" id="btnGoSplit" type="button">拆开</button>
+      </div>
+    </div>
+
+    <div class="panel" id="pSplit" hidden>
+      <p class="q" id="splitQ">袋子里还有 2 件</p>
+      <div class="bag" id="bag"></div>
+      <p class="note" id="splitNote"></p>
+      <div class="actrow">
+        <button class="btn primary" id="btnOut" type="button" disabled>出库</button>
+      </div>
+    </div>
+
+    <div class="panel" id="pCheck" hidden>
+      <div class="calcrow"><span class="cl">原式</span><b id="calcOrig"></b><span class="cr" id="calcOrigRes"></span></div>
+      <div class="calcrow"><span class="cl">现在</span><b id="calcNow"></b><span class="cr" id="calcNowRes"></span></div>
+      <p class="note" id="checkNote"></p>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="btnbar">
+      <button class="btn ghost" id="btnUndo" type="button">↶ 撤销</button>
+      <button class="btn ghost" id="btnReset" type="button">↺ 重来</button>
+      <button class="btn ghost" id="btnHint" type="button">💡 提示</button>
+      <button class="btn primary" id="btnNext" type="button" hidden>下一关 →</button>
+    </div>
+  </section>
+
+  <!-- ================= P2 记录单 ================= -->
+  <section class="screen" id="p2">
+    <h2 class="p2title">📋 拆包记录单 <span id="p2cnt">0 / 6</span></h2>
+    <div class="slip" id="slipList"></div>
+    <p class="total" id="p2total"></p>
+    <div class="btnrow">
+      <button class="btn primary" id="btnAgain" type="button">↺ 再来一轮</button>
+      <button class="btn ghost" id="btnHome" type="button">回到开始页</button>
+    </div>
+  </section>
+
+  <!-- ================= 浮层：提示卡 ================= -->
+  <div class="layer" id="hintLayer" hidden>
+    <div class="card">
+      <h3>🧑‍🏭 包叔说</h3>
+      <p id="hintText"></p>
+      <p class="tiny" id="hintNote">用过提示，本关最多 1 星。</p>
+      <button class="btn primary" id="btnHintOk" type="button">知道了</button>
+    </div>
+  </div>
+
+</div>
+<script src="../../data/profiles.js"></script>
+<script src="game.js"></script>
+<script>
+/* 从入口页（index.html）点进来时，显示「← 游戏列表」 */
+(function () {
+  if (location.search.indexOf('from=hub') < 0) return;
+  var a = document.getElementById('hubback');
+  if (!a) return;
+  a.hidden = false;
+  a.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;min-height:38px;' +
+    'padding:0 14px;border-radius:12px;background:#f2f5fd;color:#41527d;font:800 13px/1 system-ui;' +
+    'text-decoration:none;box-shadow:inset 0 0 0 1px #dde5f8';
+})();
+</script>
+</body>
+</html>

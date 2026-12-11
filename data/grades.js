@@ -14,7 +14,7 @@
 window.GRADES = {
   version: 1,
   appName: '小学数学游戏',
-  appVersion: 'v0.20.1',
+  appVersion: 'v0.21.0',
   defaultGrade: 5,
   grades: [
     {
@@ -39,7 +39,7 @@ window.GRADES = {
     },
     {
       id: 5, name: '五年级', short: '五', status: 'active',
-      note: '现在可以玩：小数点借还、除号搬家、移项过桥、方格纸剪拼、种树规划师、爱心超市（上）+ 天平找次品（下）+ 转一转 / 找对称轴 / 数学王者赛 / 数学家模拟器。',
+      note: '现在可以玩：小数点借还、除号搬家、移项过桥、拆符号、方格纸剪拼、种树规划师、爱心超市（上）+ 天平找次品（下）+ 转一转 / 找对称轴 / 数学王者赛 / 数学家模拟器。',
       terms: [
         {
           term: '上', name: '五年级上册',
@@ -50,6 +50,9 @@ window.GRADES = {
               status: 'ready', play: 'prototypes/A2/index.html', progress: 'a2.done', levels: 5 },
             { code: 'A3', name: '移项过桥', topic: '简易方程', star: '★★☆', icon: '🌉',
               status: 'ready', play: 'prototypes/A3/index.html', progress: 'a3.done', levels: 6 },
+            { code: 'A9', name: '拆符号', topic: '去括号与乘法分配律', star: '★★☆', icon: '🧰',
+              status: 'ready', play: 'prototypes/A9/index.html', progress: 'a9.done', levels: 6,
+              pitch: '括号是打包箱：＋ 照抄、− 全反、× 每件都乘；每件的符号自己选，拆完两边一样多才过关。' },
             { code: 'D3', name: '爱心超市', topic: '小数乘法 + 用字母表示数', star: '★★★', icon: '🏪',
               status: 'ready', play: 'prototypes/D3/index.html', progress: 'd3.done', levels: 6,
               pitch: '前台收银：挑货算小计→合计→找零；后台记账：价签没写数字，用字母写式子（4a / 5p+8 / 100−6t）。' },
